@@ -1,4 +1,4 @@
-﻿using OurCraft.Blocks;
+﻿using OurCraft.Blocks.BlockData;
 using OurCraft.Terrain_Generation;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;

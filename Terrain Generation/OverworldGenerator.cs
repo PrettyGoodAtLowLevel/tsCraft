@@ -3,6 +3,7 @@ using OurCraft.Utility;
 using System.Runtime.CompilerServices;
 using OurCraft.Terrain_Generation.Noise;
 using OurCraft.Terrain_Generation.Registries;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.Terrain_Generation
 {
@@ -68,6 +69,17 @@ namespace OurCraft.Terrain_Generation
             //combine noise outputs
             float offset = conOffset + eroOffset + (rivOffset * rivFactor);
             return new NoiseRegion(offset, finalAmp, GetBiome((int)ft, (int)fh, (int)fv), maxDepth, caveSizeFactor);
+        }
+
+        public static int GetTrueTerrainHeight(int x, int z, out NoiseRegion region)
+        {
+            region = GetTerrainRegion(x, z);
+            for(int y = (int)region.heightOffset + region.maxDepth; y > MIN_HEIGHT - 1 ; y--)
+            {
+                float density = GetDensity(x, y, z, region.heightOffset, region.amplification);
+                if (density > 0.0f) return y + 1;    
+            }
+            return MIN_HEIGHT;
         }
 
         //indexes into the biome table with the current temp, humidity, and vegetation

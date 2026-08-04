@@ -3,6 +3,7 @@ using OurCraft.Utility;
 using System.Text.Json;
 using OurCraft.Terrain_Generation.Registries;
 using OpenTK.Mathematics;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.Terrain_Generation
 {

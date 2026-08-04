@@ -1,6 +1,8 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
+using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.World.WorldData;
 
 namespace OurCraft.Blocks.Block_Implementations
@@ -35,6 +37,18 @@ namespace OurCraft.Blocks.Block_Implementations
 
             var stateToPlace = DefaultState.With(AXIS, axis); 
             world.SetBlockState(globalPos + hitNormal, stateToPlace);
+        }
+
+        public override ushort RotateMeta(ushort meta, StructureRotationType rotation)
+        {
+            if (rotation == StructureRotationType.NORTH || rotation == StructureRotationType.SOUTH) return meta;          
+
+            return AXIS.Decode(meta) switch
+            {
+                Axis.X => AXIS.Encode(meta, Axis.Z),
+                Axis.Z => AXIS.Encode(meta, Axis.X),
+                _ => meta //y axis
+            };
         }
 
         //interprets the axis of the log block

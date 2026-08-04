@@ -1,12 +1,13 @@
 ﻿using OpenTK.Mathematics;
-using OpenTK.Windowing.Common.Input;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Blocks;
+using OurCraft.Blocks.BlockData;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
 using OurCraft.Terrain_Generation.Noise;
+using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using System.Security.Cryptography;
@@ -120,9 +121,27 @@ namespace OurCraft.Entities.Components.Gameplay
                     ent?.OnInteract(world, state);
                 }
             }
+
+            if (kb.IsKeyPressed(Keys.C))
+            {
+                if (hitBlock)
+                {
+                    PlayerStructurePlacer? p = GameObject.GetComponent<PlayerStructurePlacer>();
+                    if (p != null) p.structureBoundsMin = hit.blockPos;
+                }
+            }
+
+            if (kb.IsKeyPressed(Keys.V))
+            {
+                if (hitBlock)
+                {
+                    PlayerStructurePlacer? p = GameObject.GetComponent<PlayerStructurePlacer>();
+                    if (p != null) p.structureBoundsMax = hit.blockPos;
+                }
+            }
         }
 
-        void UpdateNeighborBlocks(Vector3i blockPos, Vector3i faceNormal, ChunkManager world)
+        static void UpdateNeighborBlocks(Vector3i blockPos, Vector3i faceNormal, ChunkManager world)
         {
             BlockState bottom, top,  front, back, left, right;
 
@@ -264,7 +283,7 @@ namespace OurCraft.Entities.Components.Gameplay
                 Chunk? chunk = world.GetChunk(coord);
 
                 if (chunk != null) Console.WriteLine("Current Player Chunk State: " + chunk.GetState()
-                + " Chunk Currently Generating? : " + chunk.generating);                
+                + " Chunk Currently Generating? : " + chunk.generating + " Chunk Block Entity Count: " + chunk.BlockEntities.Count);                
                 world.Debug();
             }
         }

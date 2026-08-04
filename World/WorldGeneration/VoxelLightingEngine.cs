@@ -1,9 +1,9 @@
 ﻿using OpenTK.Mathematics;
 using System.Collections.Concurrent;
 using OurCraft.Utility;
-using OurCraft.Blocks;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.Voxel_Lighting;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.World.WorldGeneration
 {

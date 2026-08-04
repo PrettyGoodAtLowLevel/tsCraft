@@ -1,0 +1,11 @@
+﻿{
+	"Type": "Structure",
+	"PlacementType": "OnSurface",
+	"Name":"Spruce Abode",
+	"CellSize":256,
+	"CellChance":3,
+	"RelativeSize":20,
+	"StructureFiles":[
+		"spruceTower.structure"	
+	]
+}

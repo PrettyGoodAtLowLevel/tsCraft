@@ -1,4 +1,6 @@
-﻿namespace OurCraft.Blocks.Meshing.ModelShapes
+﻿using OurCraft.Blocks.BlockData;
+
+namespace OurCraft.Blocks.Meshing.ModelShapes
 {
     //void block shape, doesnt exist
     public class EmptyBlockShape : BlockShape

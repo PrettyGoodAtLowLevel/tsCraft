@@ -1,4 +1,4 @@
-﻿using OpenTK.Mathematics;
+﻿using OurCraft.Blocks.BlockData;
 using OurCraft.World.WorldData;
 
 namespace OurCraft.Blocks.BlockEntities
@@ -10,14 +10,7 @@ namespace OurCraft.Blocks.BlockEntities
 
         public override void OnInteract(ChunkManager world, BlockState state)
         {
-            Console.Clear();
-            Console.WriteLine("---chest entity interaction----");
-            Console.WriteLine(CustomName);
-            storage.Add(2);
-            Console.WriteLine("Storage Count: " + storage.Count);          
-            world.SetBlock(GlobalPosition + Vector3i.UnitY, Block.AIR);
-            Console.WriteLine(state);
-            Console.WriteLine("-------------------------------");
+            Console.WriteLine(GlobalPosition + ", " + CustomName);
         }
     }
 }

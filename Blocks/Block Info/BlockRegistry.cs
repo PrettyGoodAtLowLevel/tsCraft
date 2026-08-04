@@ -1,4 +1,5 @@
 ﻿using OurCraft.Blocks.Block_Info;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.Blocks
 {
@@ -74,8 +75,9 @@ namespace OurCraft.Blocks
             BlockLoader.RegisterDefaultBlock("Building/RedStoneBlock.json");
             BlockLoader.RegisterDefaultBlock("Building/EmeraldBlock.json");
             BlockLoader.RegisterDefaultBlock("Building/LapizBlock.json");
-
+            
             BlockLoader.RegisterChestBlock("Building/ChestBlock.json");
+            BlockLoader.RegisterDefaultBlock("Building/StructureVoid.json");
         }
     }
 }

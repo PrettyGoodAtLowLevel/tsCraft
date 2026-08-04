@@ -1,0 +1,18 @@
+﻿{
+  "Type": "BasicVillage",
+  "PlacementType": "OnSurface",
+  "Name": "Basic Village",
+  "CellSize": 512,
+  "CellChance": 1,
+  "RelativeSize": 128,
+
+  "StructureFiles": [
+    "village_farm1.structure",
+    "village_farm2.structure",
+
+    "village_house_1.structure",
+    "village_house_2.structure",
+    "village_house_3.structure"
+  ]
+}
+

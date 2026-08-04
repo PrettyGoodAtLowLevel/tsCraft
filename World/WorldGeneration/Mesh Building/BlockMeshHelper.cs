@@ -1,5 +1,5 @@
 ﻿using OurCraft.Blocks.Meshing;
-using OurCraft.Blocks;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.World.WorldGeneration.Mesh_Building
 {

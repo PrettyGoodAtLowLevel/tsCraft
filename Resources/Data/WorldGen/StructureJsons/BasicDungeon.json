@@ -1,0 +1,13 @@
+﻿{
+	"Type": "BasicDungeon",
+	"PlacementType": "Underground",
+	"Name": "Basic Dungeon",
+	"CellSize": 512,
+	"CellChance": 1,
+	"RelativeSize": 256,
+	"StructureFiles": [
+		"stoneStartChamber.structure",
+		"stoneHallZ.structure",
+		"stoneHallX.structure"
+	]
+}

@@ -32,7 +32,7 @@ void main()
 {
     vec4 texColor = texture(textures[TextureID], TexCoords);
 
-    if(texColor.a < 0.01) discard;
+    if(texColor.a < 0.1) discard;
 
     //lighting
     vec3 skyLighting = pow(skyLight,2.0) * skyColor;

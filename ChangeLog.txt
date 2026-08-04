@@ -65,3 +65,47 @@
 		-Overall Difficulty - 2/10 (Took like less than an hour to clean everything up)
 
 	Overall Update Difficulty - 6/10 (Solid Changes + Moderate Additions, however most features only took a day or two)
+
+-Update 0.6 Total
+
+	-Added in Structure File System
+		-new file system for this game other than json has been added
+		-other than .cs, .vert, .frag, and .json, we now have .structure
+		-.structure saves the width, height, and depth of the structure
+		-.stucture than writes all the blocks used in the structure with strings
+		-.structure than writes all blocks with an int representing the pallette of blocks used with yzx order
+		-.structures saves all blocks in a given area, does not skip any blocks
+
+		-Overall Difficulty - 5/10 (had to learn file writing but pretty easy nonetheless)
+
+	-Added in structure rotation and structure voids
+		-pretty simple, structures can be placed in a rotated way and structure voids are a new block
+		-structures have 4 rotations (on the y axis) NORTH, EAST, SOUTH, WEST
+		-each rotation is 90 degrees and is based on the corner of the structure, not the center (maybe will change later)
+		-structure voids are special type of block that when placing structures, tells the structure to not replace any block when placing
+
+		-Overall Difficulty - 5/10 (rotation math was tricky, structure voids were very simple)
+
+	-Added Structure Discovery to World Generation
+		-structures can now be spawned in during world generation phase, not just by player commands
+		-structures use a cell system, each structure with a different cell size
+		-a cell means in a n * n area, there is only one structure of that type there
+		-max cell size is 8192 (512 chunks), and the smallest is 128 (8 chunks)
+		-each chunk scans every structure and every cell to determine if a structure is there
+		-each structure being found in a cell is by hashing the cell coordinates and world seed
+		-things like if the structure exists, world coordinates, and the seed are all found from the hash
+		-structures then check if they can exist in that area, and if they collide with the chunk
+		-after structures are found in a chunk, each structure places its pieces in the chunk
+
+		-Overall Difficulty - 7/10 (reused hard math concepts from before, but slight tweaks needed)
+
+	-Added in structure placing during World Generation
+		-each saved structure piece can now be placed in a chunk
+		-peices are culled first by checking their overall bounding box intersects with a chunk
+		-then the area of the intersection is calculated based on piece rotation, and only that part is placed in the chunk
+		-structure creation can also request for supports to be made, natural supports to be made, and roads to be made
+		
+
+		-Overall Difficulty - 8/10 (hard math needed)
+
+	-Overall Update Difficulty - 9/10 (hard math and lots of parts needed to get structures done in a clean way)

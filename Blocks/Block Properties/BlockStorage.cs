@@ -1,4 +1,6 @@
-﻿namespace OurCraft.Blocks.Block_Properties
+﻿using OurCraft.Blocks.BlockData;
+
+namespace OurCraft.Blocks.Block_Properties
 {
     //holds only the unique block states in a subchunk
     public class BlockPalette

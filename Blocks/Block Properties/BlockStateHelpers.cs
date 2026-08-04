@@ -1,4 +1,6 @@
-﻿namespace OurCraft.Blocks.Block_Properties
+﻿using OurCraft.Blocks.BlockData;
+
+namespace OurCraft.Blocks.Block_Properties
 {
     //interface for decoding and encoding block property values into ushort metadata
     public interface IBlockProperty

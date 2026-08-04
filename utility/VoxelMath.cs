@@ -1,4 +1,5 @@
 ﻿using OpenTK.Mathematics;
+using OurCraft.Terrain_Generation.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration;
 using System.Runtime.CompilerServices;
@@ -166,6 +167,7 @@ namespace OurCraft.Utility
             unchecked
             {
                 int hash = 17;
+                hash = hash * 31 + NoiseRouter.seed / 300;
                 hash = hash * 31 + cellX;
                 hash = hash * 31 + cellZ;
 

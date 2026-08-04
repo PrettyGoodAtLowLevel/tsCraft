@@ -1,10 +1,10 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks;
 using OurCraft.Blocks.Block_Implementations;
 using OurCraft.Blocks.Block_Properties;
 using OurCraft.Utility;
 using OurCraft.Terrain_Generation.Noise;
 using OurCraft.World.WorldData;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.Terrain_Generation.SurfaceFeatures
 {
@@ -37,14 +37,9 @@ namespace OurCraft.Terrain_Generation.SurfaceFeatures
 
             switch(axis)
             {
-                case 0:
-                    PlaceXLog(startPos, target, count);
-                    break;
-                case 1:
-                    PlaceZLog(startPos, target, count);
-                    break;
-                default:
-                    break;
+                case 0: PlaceXLog(startPos, target, count); break;
+                case 1: PlaceZLog(startPos, target, count); break;
+                default: break;
             }
         }
 

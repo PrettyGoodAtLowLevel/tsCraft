@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Terrain Generation\Structures\" />
+    <Folder Include="Resources\Data\WorldGen\Structures\" />
   </ItemGroup>
 
 </Project>

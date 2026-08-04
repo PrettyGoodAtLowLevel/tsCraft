@@ -1,4 +1,5 @@
 ﻿using OurCraft.Terrain_Generation;
+using OurCraft.Terrain_Generation.Noise;
 using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
@@ -150,6 +151,7 @@ namespace OurCraft.World.WorldGeneration.Terrain_Gen
             unchecked
             {
                 int hash = 17;
+                hash = hash * 31 + NoiseRouter.seed % 100000;
                 hash = hash * 31 + cellX;
                 hash = hash * 31 + cellZ;
                 hash = hash * 31 + size;

@@ -1,11 +1,11 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks;
 using OurCraft.Utility;
 using System.Collections.Concurrent;
 using OurCraft.World.WorldGeneration;
 using OurCraft.World.WorldUpdates;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.World.WorldData
 {
@@ -215,7 +215,7 @@ namespace OurCraft.World.WorldData
 
                     terrainGenThread.Submit(() =>
                      {
-                         using (Profiler.Scope("Structure Gen")) ChunkGenerator.PlaceFeatures(chunk, this);
+                         using (Profiler.Scope("Structure Gen")) ChunkGenerator.PlaceFeaturesAndStructures(chunk, this);
 
                          LightEnqueue(chunk.ChunkPos);
                          structureQueuedChunks.TryRemove(coord, out byte _);
@@ -782,7 +782,7 @@ namespace OurCraft.World.WorldData
 
         //setblock that doesnt handle block entities, use carefully
         public void SetBlockState(Vector3d pos, BlockState state)
-        {
+        {     
             if (pos.Y < 0 || pos.Y >= WorldConstants.CHUNK_HEIGHT) return;
             //world to chunk coord
             int chunkX = (int)Math.Floor(pos.X / WorldConstants.CHUNK_WIDTH);
@@ -794,7 +794,7 @@ namespace OurCraft.World.WorldData
             int ly = (int)Math.Floor(pos.Y);
             int lz = ModPow2((int)Math.Floor(pos.Z), WorldConstants.CHUNK_WIDTH);
             if (chunk == null || chunk.GetState() != ChunkState.Render_Ready) return;
-
+            
             //update light
             BlockState prev = chunk.GetBlockStateSafe(lx, ly, lz);
             chunk.SetBlockState(lx, ly, lz, state);

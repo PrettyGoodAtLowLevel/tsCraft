@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks;
+using OurCraft.Blocks.BlockData;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;

@@ -2,9 +2,10 @@
 using OurCraft.Blocks.Block_Properties;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
+using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.World.WorldData;
 
-namespace OurCraft.Blocks
+namespace OurCraft.Blocks.BlockData
 {
     //block states use a property system to encode their values
     //values can be stuff like "facing:north", "powered:true"
@@ -53,6 +54,7 @@ namespace OurCraft.Blocks
         //state tracking
         public void DebugState() => GetBlock.DebugState(this);       
         public T GetProperty<T>(IBlockProperty<T> property) => property.Decode(MetaData);
+        public ushort RotateMeta(StructureRotationType rotation) => GetBlock.RotateMeta(MetaData, rotation);
 
         //debug & hashing
         public override string ToString()

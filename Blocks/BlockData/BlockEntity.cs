@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.World.WorldData;
 
-namespace OurCraft.Blocks
+namespace OurCraft.Blocks.BlockData
 {
     //block, with extra complex behavior and meta data
     public abstract class BlockEntity

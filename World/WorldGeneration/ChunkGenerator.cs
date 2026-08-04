@@ -1,5 +1,6 @@
 ﻿using OurCraft.Terrain_Generation;
 using OurCraft.Terrain_Generation.Noise;
+using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.Terrain_Gen;
@@ -33,6 +34,7 @@ namespace OurCraft.World.WorldGeneration
                     int globalX = chunk.ChunkPos.X * CHUNK_WIDTH + x;
                     int globalZ = chunk.ChunkPos.Z * CHUNK_WIDTH + z;
                     NoiseRegion noiseRegion = OverworldGenerator.GetTerrainRegion(globalX, globalZ);
+                    //NoiseRegion noiseRegion = new NoiseRegion(130, 0, BiomeRegistry.EmptyBiome, 0, 0);
                     noiseRegions[x, z] = noiseRegion;
                 }
             }
@@ -42,21 +44,22 @@ namespace OurCraft.World.WorldGeneration
             foreach (var subChunk in chunk.SubChunks) BiomePainter.SurfacePaint(subChunk, noiseRegions);
             foreach (var subChunk in chunk.SubChunks) CaveGenerator.CarveCaves(subChunk, noiseRegions);
 
-            DepositGenerator.GenerateDeposits(chunk);
+            DepositGenerator.GenerateDeposits(chunk);        
+            StructureGenerator.StructureStart(chunk);
+            StructurePlacer.PlaceStructures(chunk);
             FeatureGenerator.FeatureSeed(chunk, noiseRegions);
-            //StructureGenerator.StructureStart(chunk, noiseRegions);
 
             chunk.SetState(ChunkState.Terrain_Set);
         }
 
         //sorts all intersected structures within a chunk, and places the intersected blocks
-        public static void PlaceFeatures(Chunk target, ChunkManager world, int radius = 1)
+        public static void PlaceFeaturesAndStructures(Chunk target, ChunkManager world, int radius = 1)
         {
             var featuresToPlace = FeatureGenerator.CollectFeatures(target, world, radius);
             FeatureGenerator.SortFeatures(featuresToPlace);
 
-            //place all features
-            foreach (var pf in featuresToPlace) pf.feature.PlaceFeature(pf.startPos, target, world);
+            //place all features and create all structures           
+            foreach (var pf in featuresToPlace) pf.feature.PlaceFeature(pf.startPos, target, world);         
 
             //init lightmap
             target.MaxSolidY = ChunkInitializer.GetChunkMaxSolidY(target) + 2;

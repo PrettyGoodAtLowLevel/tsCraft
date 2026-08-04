@@ -1,7 +1,8 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks;
+using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics.ChunkRendering;
 using OurCraft.Terrain_Generation;
+using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
 
 namespace OurCraft.World.WorldData
@@ -31,6 +32,7 @@ namespace OurCraft.World.WorldData
         public readonly Dictionary<int, BlockEntity> BlockEntities = [];
         public ushort[,,] lightMap = new ushort[0, 0, 0];       
         public List<PlacedFeature> placedFeatures = [];
+        public List<StructureStart> placedStructures = [];
         public int MaxSolidY { get; set; } = CHUNK_HEIGHT - 1;
 
         //state data
@@ -79,6 +81,26 @@ namespace OurCraft.World.WorldData
 
             //set the actual voxel.
             SetBlockState(localPos.X, localPos.Y, localPos.Z, newState);
+
+            //create new entity if needed.
+            if (newState.HasBlockEntity)
+            {
+                BlockEntity entity = newState.GetBlock.CreateBlockEntity(newState,
+                new Vector3i(localPos.X + ChunkPos.X * CHUNK_WIDTH, localPos.Y, localPos.Z + ChunkPos.Z * CHUNK_WIDTH));
+                AddBlockEntity(localBlockEntIndex, entity);
+            }
+        }
+
+        public void SetBlockUnsafe(Vector3i localPos, BlockState newState) //really slow, avoid in hot paths
+        {
+            BlockState oldState = GetBlockStateSafe(localPos.X, localPos.Y, localPos.Z);
+            int localBlockEntIndex = VoxelMath.ToBlockEntityIndex(localPos.X, localPos.Y, localPos.Z);
+
+            //remove old entity if needed.
+            if (oldState.HasBlockEntity) RemoveBlockEntity(localBlockEntIndex);
+
+            //set the actual voxel.
+            SetBlockStateUnsafe(localPos.X, localPos.Y, localPos.Z, newState);
 
             //create new entity if needed.
             if (newState.HasBlockEntity)

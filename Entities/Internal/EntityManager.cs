@@ -83,6 +83,7 @@ namespace OurCraft.Entities.Internal
 
             PlayerController c = player.AddComponent<PlayerController>();
             PlayerInteractions i = player.AddComponent<PlayerInteractions>();
+            player.AddComponent<PlayerStructurePlacer>();
             player.AddComponent<PhysicsObj>();                       
             player.AddComponent<SkyColorChanger>();
 
@@ -107,6 +108,7 @@ namespace OurCraft.Entities.Internal
         {
             PlayerControllerSystem.Update(world, kb, ms);
             PlayerInteractionSystem.Update(world, kb, ms);
+            PlayerStructurePlacerSystem.Update(world, kb, ms);
 
             ConstantMovementSystem.Update(world, kb, ms);
             PhysicsSystem.Update(world, kb, ms);
@@ -156,4 +158,5 @@ namespace OurCraft.Entities.Internal
     public class DayNightCycleSystem : BaseSystem<SkyColorChanger> { }
     public class ViewModelSwaySystem : BaseSystem<ViewModelSway> { }
     public class ViewBobbingSystem : BaseSystem<ViewBobbing> { }
+    public class PlayerStructurePlacerSystem : BaseSystem<PlayerStructurePlacer> { }
 }

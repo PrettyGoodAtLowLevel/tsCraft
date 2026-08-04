@@ -4,6 +4,7 @@ using OurCraft.Utility;
 using OurCraft.Terrain_Generation.Noise;
 using OurCraft.Terrain_Generation.Registries;
 using OurCraft.World.WorldData;
+using OurCraft.Blocks.BlockData;
 
 namespace OurCraft.World.WorldGeneration.Terrain_Gen
 {

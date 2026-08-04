@@ -2,9 +2,10 @@
 using OurCraft.Blocks.Block_Properties;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
+using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.World.WorldData;
 
-namespace OurCraft.Blocks
+namespace OurCraft.Blocks.BlockData
 {
     //tightly packed neighbor block state data
     public struct NeighborBlocks
@@ -78,6 +79,9 @@ namespace OurCraft.Blocks
         public virtual void DebugState(BlockState state) { Console.Write("\n" + DefaultState.Name); }
         public string GetBlockName() => name;
         public bool HasProperty(IBlockProperty prop) => PropertyLookup.ContainsKey(prop);
+        //rotations are very common metadata so included here
+        public virtual ushort RotateMeta(ushort meta, StructureRotationType rotation) => meta;
+        
 
         //lighting
         public virtual bool IsLightSource(BlockState state) => false; 
@@ -94,7 +98,7 @@ namespace OurCraft.Blocks
         public virtual BlockPhysics GetBlockPhysics(BlockState state)
         {
             BlockPhysics physics = new()
-            { friction = this.friction, bounce = this.bounce, wallFriction = this.wallFriction };
+            { friction = friction, bounce = bounce, wallFriction = wallFriction };
             return physics;
         }
     }

@@ -14,7 +14,7 @@ using OurCraft.World.WorldData;
 
 namespace OurCraft
 {
-    //brah d
+    //main application layer
     public class Game : GameWindow
     {
         //UwU rawr OwO
@@ -30,6 +30,7 @@ namespace OurCraft
             BlockRegistry.InitBlocks();
 
             OverworldGenerator.SetGlobalBlocks();
+            StructureRegistry.InitStructures();
             SurfaceFeatureRegistry.InitSurfaceFeatures();
             DepositRegistry.InitDeposits();
             BiomeRegistry.Init();       

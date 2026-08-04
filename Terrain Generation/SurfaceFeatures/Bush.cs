@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks;
 using OurCraft.Blocks.Block_Implementations;
 using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 
