@@ -4,6 +4,8 @@ using OurCraft.Utility;
 using OurCraft.Terrain_Generation.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;
+using OurCraft.Terrain_Generation.Data;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.World.WorldGeneration.Terrain_Gen
 {
@@ -31,11 +33,12 @@ namespace OurCraft.World.WorldGeneration.Terrain_Gen
                         BlockState current = chunk.GetBlockStateUnsafe(x, y, z);
                         BlockState above = y + 1 < CHUNK_HEIGHT ? chunk.GetBlockStateUnsafe(x, y + 1, z) : Block.AIR;
 
-                        if (current != OverworldGenerator.GetSurfaceBlock(biome, y) || above != Block.AIR) continue;
+                        if (current != OverworldGenerator.GetSurfaceBlock(biome, y) || above.IsPhysicsSolid) continue;
 
                         Vector3i worldPos = new(x + ccx, y, z + ccz);
                         foreach (BiomeSurfaceFeature feature in biome.features)
-                        {
+                        {                           
+                            if (!CullFeature(feature.feature, y)) continue;
                             int rand = NoiseRouter.GetStructureRandomness(worldPos.X, worldPos.Y, worldPos.Z, seed, feature.chance);
 
                             if (rand == 1 && feature.feature.CanPlaceFeature(worldPos + Vector3i.UnitY, chunk))
@@ -60,7 +63,7 @@ namespace OurCraft.World.WorldGeneration.Terrain_Gen
                 for (int dz = -radius; dz <= radius; dz++)
                 {
                     Chunk? neighbor = world.GetChunk(new ChunkCoord(target.ChunkPos.X + dx, target.ChunkPos.Z + dz));
-                    if (neighbor == null || !neighbor.HasBlocks()) continue;
+                    if (neighbor == null || !neighbor.TerrainSet()) continue;
 
                     foreach (var sf in neighbor.placedFeatures)
                     {
@@ -95,6 +98,15 @@ namespace OurCraft.World.WorldGeneration.Terrain_Gen
                 if (cz != 0) return cz;
                 return a.startPos.Y.CompareTo(b.startPos.Y);
             });
+        }
+
+        //checks if a feature can be placed or not
+        public static bool CullFeature(SurfaceFeature feature, int y)
+        {
+            if (feature.canPlaceUnderWater && feature.canPlaceOnLand) return true;
+            if (y > OverworldGenerator.SEA_LEVEL && feature.canPlaceUnderWater) return false;
+            if (y < OverworldGenerator.SEA_LEVEL && feature.canPlaceOnLand) return false;
+            return true;
         }
     }
 }

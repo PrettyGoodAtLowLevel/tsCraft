@@ -2,6 +2,7 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.World.WorldUpdates
 {

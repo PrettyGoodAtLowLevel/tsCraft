@@ -1,7 +1,6 @@
 ﻿using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
-
 using OurCraft.Blocks;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Entities.Internal;
@@ -10,7 +9,7 @@ using OurCraft.Graphics.Settings;
 using OurCraft.Terrain_Generation;
 using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Utility;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft
 {
@@ -18,8 +17,8 @@ namespace OurCraft
     public class Game : GameWindow
     {
         //UwU rawr OwO
-        readonly ThreadPoolSystem terrainGenThreads;
-        readonly ThreadPoolSystem lightingThread;
+        readonly ThreadPoolSystem lightThread;
+        readonly ThreadPoolSystem chunkWorkerThread;
         readonly ChunkManager world;        
         readonly Renderer renderer;
 
@@ -28,20 +27,20 @@ namespace OurCraft
         {          
             BlockTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/BlockTextures/", debug:false);       
             BlockRegistry.InitBlocks();
-
             OverworldGenerator.SetGlobalBlocks();
-            StructureRegistry.InitStructures();
-            SurfaceFeatureRegistry.InitSurfaceFeatures();
-            DepositRegistry.InitDeposits();
-            BiomeRegistry.Init();       
+
+            StructureRegistry.InitStructures(FileConstants.WORLD_GEN_DATA_PATH + "StructureJsons/");
+            SurfaceFeatureRegistry.InitSurfaceFeatures(FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures");
+            DepositRegistry.InitDeposits(FileConstants.WORLD_GEN_DATA_PATH + "Deposits/");
+            BiomeRegistry.Init(FileConstants.WORLD_GEN_DATA_PATH + "Biomes/");       
             
             EntityManager.InitPlayer();
             Time.Reset();
 
-            terrainGenThreads = new(threadCount: 4, "chunkGen");
-            lightingThread = new(threadCount: 1, "lighting");
+            lightThread = new(threadCount: 1, "lighting");
+            chunkWorkerThread = new(threadCount: 4, "chunkWorker");
 
-            world = new ChunkManager(renderDistance:10, simDistance:6, ref terrainGenThreads, ref lightingThread);          
+            world = new ChunkManager(renderDistance:12, simDistance:6, chunkWorkerThread, lightThread);          
             renderer = new Renderer(ref world, RenderingConstants.SCREEN_WIDTH, RenderingConstants.SCREEN_HEIGHT);
             ShaderLoader.LoadShaders();
         }
@@ -65,11 +64,18 @@ namespace OurCraft
         protected override void OnUpdateFrame(FrameEventArgs args)
         {
             base.OnUpdateFrame(args);
+
+            //entity updates
             using (Profiler.Scope("Fixed Update")) EntityManager.FixedUpdate(world);
-            using (Profiler.Scope("Update")) EntityManager.Update(world, KeyboardState, MouseState);
-            using (Profiler.Scope("World Update")) world.Update();
+            using (Profiler.Scope("Update")) EntityManager.Update(world, KeyboardState, MouseState);     
+            
+            //world update
+            world.Update();
+
+            //time update
             Time.Increment(args);
-    
+
+            if (KeyboardState.IsKeyPressed(Keys.D0)) renderer.DebugChunkRender();
             if (KeyboardState.IsKeyPressed(Keys.Escape)) Close();
         }
 
@@ -77,8 +83,7 @@ namespace OurCraft
         protected override void OnUnload()
         {
             base.OnUnload();
-            terrainGenThreads.Dispose();
-            lightingThread.Dispose();
+            lightThread.Dispose();
         }
 
         //any logic when rezising the screen

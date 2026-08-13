@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using OurCraft.Terrain_Generation.Noise;
 using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Blocks.BlockData;
+using OurCraft.Terrain_Generation.Data;
 
 namespace OurCraft.Terrain_Generation
 {
@@ -41,17 +42,17 @@ namespace OurCraft.Terrain_Generation
             float caveSize = NoiseRouter.GetCaveSizeNoise(x, z);
 
             //evaluate splines for terrain offset
-            float conOffset = SplineRegistry.regionSpline.Evaluate(continentalness);
-            float eroOffset = SplineRegistry.erosionSpline.Evaluate(erosion);
-            float rivOffset = SplineRegistry.riverSpline.Evaluate(river);
-            float rivFactor = SplineRegistry.riverFactorSpline.Evaluate(erosion);
+            float conOffset = SplineRouter.regionSpline.Evaluate(continentalness);
+            float eroOffset = SplineRouter.erosionSpline.Evaluate(erosion);
+            float rivOffset = SplineRouter.riverSpline.Evaluate(river);
+            float rivFactor = SplineRouter.riverFactorSpline.Evaluate(erosion);
 
             //evaluate splines for terrain intensity
             float amplification =
-            SplineRegistry.weirdnessSpline.Evaluate(weirdness) +         //small bumps
-            SplineRegistry.fractureSpline.Evaluate(fracture) +           //rare fantasy terrain
-            SplineRegistry.erosionAmplificationSpline.Evaluate(erosion); //mountain roughness bias
-            float caveSizeFactor = SplineRegistry.caveSizeSpline.Evaluate(caveSize);
+            SplineRouter.weirdnessSpline.Evaluate(weirdness) +         //small bumps
+            SplineRouter.fractureSpline.Evaluate(fracture) +           //rare fantasy terrain
+            SplineRouter.erosionAmplificationSpline.Evaluate(erosion); //mountain roughness bias
+            float caveSizeFactor = SplineRouter.caveSizeSpline.Evaluate(caveSize);
 
             //clamp amplification
             float finalAmp = Math.Min(amplification, MAX_AMP);
@@ -62,17 +63,21 @@ namespace OurCraft.Terrain_Generation
             float humid = NoiseRouter.GetHumidityNoise(x, z);
             float veg = NoiseRouter.GetVegetationNoise(x, z);
 
-            float ft = SplineRegistry.temperatureSpline.Evaluate(temp);
-            float fh = SplineRegistry.humiditySpline.Evaluate(humid);
-            float fv = SplineRegistry.vegetationSpline.Evaluate(veg);
+            float ft = SplineRouter.temperatureSpline.Evaluate(temp);
+            float fh = SplineRouter.humiditySpline.Evaluate(humid);
+            float fv = SplineRouter.vegetationSpline.Evaluate(veg);
 
             //combine noise outputs
             float offset = conOffset + eroOffset + (rivOffset * rivFactor);
             return new NoiseRegion(offset, finalAmp, GetBiome((int)ft, (int)fh, (int)fv), maxDepth, caveSizeFactor);
         }
 
+        //helper to get the real height of the terrain with 3d density noise in mind (not cave noise tho)
         public static int GetTrueTerrainHeight(int x, int z, out NoiseRegion region)
         {
+            if (WorldGenSettings.GetTerrainType() == TerrainType.Flat)
+            { region = new NoiseRegion(130, 0, BiomeRegistry.EmptyBiome, 0, 0);  return 130;  }
+
             region = GetTerrainRegion(x, z);
             for(int y = (int)region.heightOffset + region.maxDepth; y > MIN_HEIGHT - 1 ; y--)
             {
@@ -91,13 +96,15 @@ namespace OurCraft.Terrain_Generation
         //get biome from xz
         public static Biome GetBiome(int x, int z)
         {
+            if (WorldGenSettings.GetTerrainType() == TerrainType.Flat) return BiomeRegistry.EmptyBiome;
+
             float temp = NoiseRouter.GetTemperatureNoise(x, z);
             float humid = NoiseRouter.GetHumidityNoise(x, z);
             float veg = NoiseRouter.GetVegetationNoise(x, z);
 
-            float ft = SplineRegistry.temperatureSpline.Evaluate(temp);
-            float fh = SplineRegistry.humiditySpline.Evaluate(humid);
-            float fv = SplineRegistry.vegetationSpline.Evaluate(veg);
+            float ft = SplineRouter.temperatureSpline.Evaluate(temp);
+            float fh = SplineRouter.humiditySpline.Evaluate(humid);
+            float fv = SplineRouter.vegetationSpline.Evaluate(veg);
 
             return BiomeRegistry.GetBiome((int)ft, (int)fh, (int)fv);
         }

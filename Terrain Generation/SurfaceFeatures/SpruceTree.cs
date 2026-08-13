@@ -5,6 +5,7 @@ using OurCraft.Utility;
 using OurCraft.Terrain_Generation.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Terrain_Generation.SurfaceFeatures
 {
@@ -28,7 +29,7 @@ namespace OurCraft.Terrain_Generation.SurfaceFeatures
             if (!Chunk.PosValid(localX, startPos.Y + MAX_SPRUCE_HEIGHT, localZ)) return false;
             for (int i = 0; i < MAX_SPRUCE_HEIGHT; i++)
             {
-                if (target.GetBlockStateUnsafe(localX, startPos.Y + i, localZ) != Block.AIR) return false;
+                if (target.GetBlockStateUnsafe(localX, startPos.Y + i, localZ).IsPhysicsSolid) return false;
             }
             return true;
         }

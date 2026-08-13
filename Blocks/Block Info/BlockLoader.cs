@@ -5,7 +5,6 @@ using OurCraft.Blocks.BlockTypes;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Blocks.Meshing.ModelShapes;
 using OurCraft.Utility;
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace OurCraft.Blocks.Block_Info
@@ -62,6 +61,7 @@ namespace OurCraft.Blocks.Block_Info
             block.friction = result.Friction;
             block.bounce = result.Bounce;
             block.wallFriction = result.WallFriction;
+            block.climbable = result.Climbable;
 
             block.isLightSource = result.IsLightSource;
             block.blocksLight = result.IsLightOpaque;
@@ -176,6 +176,7 @@ namespace OurCraft.Blocks.Block_Info
             block.friction = result.Friction;
             block.bounce = result.Bounce;
             block.wallFriction = result.WallFriction;
+            block.climbable = result.IsClimbable;
 
             block.isLightSource = result.IsLightSource;
             block.blocksLight = result.IsLightOpaque;

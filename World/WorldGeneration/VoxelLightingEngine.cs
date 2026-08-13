@@ -4,6 +4,7 @@ using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.Voxel_Lighting;
 using OurCraft.Blocks.BlockData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.World.WorldGeneration
 {
@@ -30,9 +31,6 @@ namespace OurCraft.World.WorldGeneration
             //do block lights
             BlockLightingEngine.SeedBlockLights(world, chunk, blockLights);
             BlockLightingEngine.PropagateBlockLights(world, blockLights);
-
-            chunk.SetState(ChunkState.Lit);
-            chunk.generating = false;
         }
 
         //adds a block light into the world after inital load

@@ -8,7 +8,6 @@ namespace OurCraft.Graphics.Settings
         //master toggles
         public bool UseExposure = true;
         public bool UseBloom = true;
-        public bool UseGodRays = true;
 
         //quality
         public GraphicsQuality Quality = GraphicsQuality.HIGH;
@@ -16,7 +15,6 @@ namespace OurCraft.Graphics.Settings
         //sub-settings
         public ExposureSettings Exposure = new();
         public BloomSettings Bloom = new();
-        public GodRaySettings GodRays = new();
         public ColorGradingSettings ColorGrading = new();
         public SkySettings Sky = new();
     }
@@ -77,7 +75,7 @@ namespace OurCraft.Graphics.Settings
         public float Intensity = 1.0f;
 
         //brightness threshold before bloom starts
-        public float Threshold = 1.0f;
+        public float Threshold = 1.2f;
 
         //soft transition into bloom
         public float SoftKnee = 1.0f;
@@ -85,21 +83,6 @@ namespace OurCraft.Graphics.Settings
         //1 = full res, 2 = half res, etc.
         public int DownsampleFactor = 2;
         public int BlurIterations = 6;
-    }
-
-    //god rays
-    public class GodRaySettings
-    {
-        public float Intensity = 0.15f;
-        public float AdaptationSpeed = 5.0f;
-
-        public float Density = 0.8f;
-        public float Decay = 0.95f;
-        public float Weight = 0.5f;
-        public float Exposure = 0.6f;
-
-        public int Samples = 64;
-        public Vector3 Color = new Vector3(0.8f, 0.7f, 0.6f);
     }
 
     //post color grading

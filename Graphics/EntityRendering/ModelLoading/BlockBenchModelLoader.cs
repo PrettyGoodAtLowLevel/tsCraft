@@ -48,6 +48,18 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
             model.texture.Load(texturePath);
 
             model.root = root;
+            model.parts = new Dictionary<string, Transform>(boneMap);
+            model.defaultPose = [];
+
+            foreach (var pair in boneMap)
+            {
+                model.defaultPose[pair.Key] = new Transform
+                {
+                    localPosition = pair.Value.localPosition,
+                    localRotation = pair.Value.localRotation,
+                    localScale = pair.Value.localScale
+                };
+            }
             return model;
         }
 

@@ -5,7 +5,7 @@ using OurCraft.Terrain_Generation.Registries;
 using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
 
-namespace OurCraft.Terrain_Generation
+namespace OurCraft.Terrain_Generation.Data
 {
     //these enums are soley used for a lookup chart and dont effect the behavior of the biome, only the placement
     //measures overall temperature
@@ -87,6 +87,7 @@ namespace OurCraft.Terrain_Generation
     public class BiomeJson
     {
         //general info
+        public bool UseInWorldGen { get; set; } = true;
         public string Name { get; set; } = "NewBiome";
         public string Temperature { get; set; } = "Temperate";
         public string Humidity { get; set; } = "Normal";
@@ -159,12 +160,10 @@ namespace OurCraft.Terrain_Generation
     //helper for loading biome json and converting it to runtime biome data
     public static class BiomeLoader
     {
-        private readonly static string biomePath = FileConstants.WORLD_GEN_DATA_PATH + "Biomes/";
-
         //loads a json config in c# off a file from json file
         public static BiomeJson LoadBiomeConfig(string fileName)
         {
-            string filePath = biomePath + fileName;
+            string filePath = fileName;
             string json = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<BiomeJson>(json)!;
         }

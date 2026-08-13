@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Internal;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Physics.PhysicsData
 {
@@ -26,6 +26,7 @@ namespace OurCraft.Physics.PhysicsData
         //physics settings
         public PhysicsMaterial physicsMaterial;
         public float gravityModifer = 2.25f;
+        public float mass = 1.0f;
 
         public double dragX = 1.5;
         public double dragZ = 1.5;
@@ -41,6 +42,7 @@ namespace OurCraft.Physics.PhysicsData
         public bool sneaking = false;
         public bool inFluid = false;
         public bool underWater = false;
+        public bool touchingClimbable = false;
         public Vector3d HeadPosition { get => position + headOffset; }
 
         internal override void Register()
@@ -92,17 +94,182 @@ namespace OurCraft.Physics.PhysicsData
             Transform.localPosition = GetRenderPos();
         }
 
-        //instantly changes the velocity to a rigid body
+        //instantly changes the velocity to a rigid body, respects mass
         public void AddImpulse(Vector3d force)
+        {
+            velocity += force / Math.Max(mass, 0.0001);
+        }
+
+        //adds a force over time to a rigid body, respects mass
+        public void AddForce(Vector3d force)
+        {
+            acceleration += force / Math.Max(mass, 0.0001);
+        }
+
+        //instantly changes the velocity to a rigid body, disregards mass
+        public void AddVelocityChange(Vector3d force)
         {
             velocity += force;
         }
 
-        //adds a force over time to a rigid body
-        public void AddForce(Vector3d force)
+        //adds a force over time to a rigid body, disregards mass
+        public void AddAcceleration(Vector3d force)
         {
             acceleration += force;
         }
+
+        //adds an explosion force to the rigidbody, strongest at the center, zero at the edge
+        public void AddExplosionForce(Vector3d explosionPosition, double force, double radius, bool respectMass = true)
+        {
+            Vector3d direction = GetCenter() - explosionPosition;
+            double distanceSq = direction.LengthSquared;
+
+            if (distanceSq < 1e-12)
+            {
+                //avoid undefined direction if we're exactly at the explosion.
+                direction = Vector3d.UnitY;
+                distanceSq = 0.0;
+            }
+
+            double distance = Math.Sqrt(distanceSq);
+            if (distance >= radius) return;
+
+            //strongest at the center, zero at the edge.
+            double falloff = 1.0 - (distance / radius);
+            direction /= Math.Max(distance, 0.0001);
+            direction.Y += 0.25; //slight bias upwards to make explosions feel more natural
+
+            double length = direction.Length;
+            if (length > 0.0001) direction /= length;
+
+            if (respectMass) AddImpulse(direction * (force * falloff));
+            else AddVelocityChange(direction * (force * falloff));
+        }
+
+        //gets the aabb of the rigidbody in world space
+        public AABB GetAABB()
+        {
+            return new AABB(position + boundsMin, position + boundsMax);
+        }
+
+        //gets the center of the aabb in world space
+        public Vector3d GetCenter()
+        {
+            return position + (boundsMin + boundsMax) * 0.5;
+        }
+
+        //gets the overall size of the rigidbody
+        public Vector3d GetSize()
+        {
+            return boundsMax - boundsMin;
+        }
+
+        //gets the half extents of the rigidbody
+        public Vector3d GetHalfExtents()
+        {
+            return (boundsMax - boundsMin) * 0.5;
+        }
+
+        //use this over transform.localPosition to avoid interpolation issues
+        public void SetPosition(Vector3d newPosition)
+        {
+            position = newPosition;
+            previousPosition = newPosition;
+            Transform.localPosition = newPosition;
+        }
+
+        //teleports the rigidbody to a new position, resets all forces and velocity
+        public void Teleport(Vector3d newPosition)
+        {
+            SetPosition(newPosition);
+
+            velocity = Vector3d.Zero;
+            acceleration = Vector3d.Zero;
+        }
+
+        //sets the velocity of the rigidbody, disregards mass
+        public void SetVelocity(Vector3d newVelocity)
+        {
+            velocity = newVelocity;
+        }
+
+        //adds to the velocity of the rigidbody, disregards mass
+        public void AddVelocity(Vector3d amount)
+        {
+            velocity += amount;
+        }
+
+        //resets all velocity of the rigidbody, disregards mass
+        public void ClearVelocity()
+        {
+            velocity = Vector3d.Zero;
+        }
+
+        //gets the speed of the rigidbody in the horizontal plane (XZ) *slow*
+        public double HorizontalSpeed
+        {
+            get => Math.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);
+        }
+
+        //gets the overall speed of the rigidbody in 3D space *slow*
+        public double Speed
+        {
+            get => velocity.Length;
+        }
+
+        //gets the horizontal velocity of the rigidbody in the horizontal plane (XZ)
+        public Vector3d HorizontalVelocity
+        {
+            get => new Vector3d(velocity.X, 0.0, velocity.Z);
+        }
+
+        //gets the normalized horizontal velocity of the rigidbody in the horizontal plane (XZ)
+        public Vector3d ForwardVelocity
+        {
+            get
+            {
+                Vector3d horizontal = new Vector3d(velocity.X, 0.0, velocity.Z);
+                double length = horizontal.Length;
+
+                if (length < 1e-8) return Vector3d.Zero;
+                return horizontal / length;
+            }
+        }
+
+        //sets the horizontal velocity of the rigidbody, disregards mass
+        public void SetHorizontalVelocity(Vector3d horizontal)
+        {
+            velocity.X = horizontal.X;
+            velocity.Z = horizontal.Z;
+        }
+
+        //sets the vertical velocity of the rigidbody, disregards mass
+        public void SetVerticalVelocity(double y)
+        {
+            velocity.Y = y;
+        }
+
+        //adds to the horizontal velocity of the rigidbody, disregards mass
+        public void AddHorizontalVelocity(Vector3d amount)
+        {
+            velocity.X += amount.X;
+            velocity.Z += amount.Z;
+        }
+
+        //adds to the vertical velocity of the rigidbody, disregards mass
+        public void AddVerticalVelocity(double amount)
+        {
+            velocity.Y += amount;
+        }
+
+        //checks if the body is on ground
+        public bool IsGrounded => grounded;
+
+        //checks if the body is moving at all
+        public bool IsMoving => velocity.X != 0.0 || velocity.Y != 0.0 || velocity.Z != 0.0;
+
+        //checks if the body is moving horizontally
+        public bool IsMovingHorizontally => velocity.X != 0.0 || velocity.Z != 0.0;
 
         //gets the interpolated rendering pos for our rigidbody
         public Vector3d GetRenderPos()

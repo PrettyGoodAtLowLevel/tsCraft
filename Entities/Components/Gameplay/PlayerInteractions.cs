@@ -7,9 +7,10 @@ using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
 using OurCraft.Terrain_Generation.Noise;
-using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
+using OurCraft.World.WorldGeneration;
 using System.Security.Cryptography;
 
 namespace OurCraft.Entities.Components.Gameplay
@@ -51,39 +52,42 @@ namespace OurCraft.Entities.Components.Gameplay
 
         void HandleBlockInteractions(ChunkManager world, MouseState ms, Transform orientation, KeyboardState kb)
         {
-            bool hitBlock = PhysicsHelpers.RaycastVoxel(orientation.WorldPosition, orientation.Forward, reach,
-            (x, y, z) => world.GetBlockState(new Vector3(x, y, z)) != Block.AIR && world.GetBlockState(new Vector3(x, y, z)) != waterBlock,
-            out VoxelRaycastHit hit);
+            bool hitSomething = RaycastSystem.Raycast(world, orientation.WorldPosition, orientation.Forward, reach, out RaycastHit hit, GameObject.GetComponent<PhysicsObj>());
 
             //gameplay
             if (ms.IsButtonPressed(MouseButton.Left))
             {
-                if (hitBlock)
+                if (hitSomething && hit.type == RaycastHitType.Block)
                 {
-                    BlockState old = world.GetBlockState(hit.blockPos);
+                    BlockState old = WorldData.GetBlockState(hit.blockPos, world);
                     old.OnRemove(hit.blockPos, world);
-                    world.SetBlock(hit.blockPos, Block.AIR);
+                    WorldData.SetBlock(hit.blockPos, Block.AIR, world);
 
                     UpdateNeighborBlocks(hit.blockPos, Vector3i.Zero, world);
+                }
+                else if (hitSomething && hit.type == RaycastHitType.Entity)
+                {
+                    PhysicsObj obj = hit.entity;
+                    obj.AddImpulse(orientation.Forward * 10);
                 }
             }
             if (ms.IsButtonPressed(MouseButton.Right))
             {
-                if (hitBlock)
+                if (hitSomething)
                 {
                     PhysicsObj? rb = GameObject.GetComponent<PhysicsObj>();
                     if (rb == null) return;
 
                     CollisionShape predictedShape = BlockRegistry.GetBlock(currentBlockID).GetPredictedCollisionShape(hit.blockPos, hit.faceNormal,
-                    world.GetBlockState(hit.blockPos), world);
+                    WorldData.GetBlockState(hit.blockPos, world), world);
 
                     foreach(var aabb in predictedShape.aabbs)
                     if (AABBHelpers.IntersectsLocal(aabb, AABBHelpers.GetAABB(rb.position, rb.boundsMin, rb.boundsMax), hit.blockPos + hit.faceNormal, Vector3d.Zero)) return;
 
                     //try to add block
                     BlockRegistry.GetBlock(currentBlockID).PlaceBlockState(hit.blockPos, hit.faceNormal,
-                    world.GetBlockState(hit.blockPos), world);
-                    world.GetBlockState(hit.blockPos + hit.faceNormal).OnPlaced(hit.blockPos + hit.faceNormal, world);
+                    WorldData.GetBlockState(hit.blockPos, world), world);
+                    WorldData.GetBlockState(hit.blockPos + hit.faceNormal, world).OnPlaced(hit.blockPos + hit.faceNormal, world);
 
                     UpdateNeighborBlocks(hit.blockPos, hit.faceNormal, world);
                 }
@@ -91,18 +95,18 @@ namespace OurCraft.Entities.Components.Gameplay
             //debug block and light value
             if (ms.IsButtonPressed(MouseButton.Middle))
             {
-                if (hitBlock)
+                if (hitSomething)
                 {
                     Console.Clear();
                     Vector3i hitBlockPos = hit.blockPos + hit.faceNormal;
-                    ushort light = world.GetLight(hitBlockPos);
+                    ushort light = WorldData.GetLight(hitBlockPos, world);
                     Vector3i blockLight = VoxelMath.UnpackLight16Block(light);
                     byte skyLight = VoxelMath.UnpackLight16Sky(light);
                     Console.WriteLine("Sampling light at pos: (" + hitBlockPos.X + ", " + hitBlockPos.Y + ", " + hitBlockPos.Z + ")");
                     Console.WriteLine("Light R: " + blockLight.X + " Light G: " + blockLight.Y + " Light B: " + blockLight.Z);
                     Console.WriteLine("SkyLight: " + skyLight);
                     Console.WriteLine("\nDebugging BlockState at: (" + hit.blockPos.X + ", " + hit.blockPos.Y + ", " + hit.blockPos.Z + ")");
-                    BlockState state = world.GetBlockState(hit.blockPos);
+                    BlockState state = WorldData.GetBlockState(hit.blockPos, world);
                     Console.WriteLine(state.ToString());
                     state.DebugState();
                 }
@@ -112,19 +116,19 @@ namespace OurCraft.Entities.Components.Gameplay
             if (kb.IsKeyPressed(Keys.E))
             {
                 Vector3i pos = hit.blockPos;
-                BlockState state = world.GetBlockState(pos);
+                BlockState state = WorldData.GetBlockState(pos, world);
                 state.OnInteract(pos, world);
                 
                 if (state.HasBlockEntity)
                 {
-                    BlockEntity? ent = world.TryGetBlockEntity(pos);
+                    BlockEntity? ent = WorldData.TryGetBlockEntity(pos, world);
                     ent?.OnInteract(world, state);
                 }
             }
 
             if (kb.IsKeyPressed(Keys.C))
             {
-                if (hitBlock)
+                if (hitSomething)
                 {
                     PlayerStructurePlacer? p = GameObject.GetComponent<PlayerStructurePlacer>();
                     if (p != null) p.structureBoundsMin = hit.blockPos;
@@ -133,7 +137,7 @@ namespace OurCraft.Entities.Components.Gameplay
 
             if (kb.IsKeyPressed(Keys.V))
             {
-                if (hitBlock)
+                if (hitSomething)
                 {
                     PlayerStructurePlacer? p = GameObject.GetComponent<PlayerStructurePlacer>();
                     if (p != null) p.structureBoundsMax = hit.blockPos;
@@ -145,12 +149,12 @@ namespace OurCraft.Entities.Components.Gameplay
         {
             BlockState bottom, top,  front, back, left, right;
 
-            bottom = world.GetBlockState(blockPos + faceNormal - Vector3i.UnitY);
-            top = world.GetBlockState(blockPos + faceNormal + Vector3i.UnitY);
-            front = world.GetBlockState(blockPos + faceNormal + Vector3i.UnitZ);
-            back = world.GetBlockState(blockPos + faceNormal - Vector3i.UnitZ);
-            left = world.GetBlockState(blockPos + faceNormal - Vector3i.UnitX);
-            right = world.GetBlockState(blockPos + faceNormal + Vector3i.UnitX);
+            bottom = WorldData.GetBlockState(blockPos + faceNormal - Vector3i.UnitY, world);
+            top = WorldData.GetBlockState(blockPos + faceNormal + Vector3i.UnitY, world);
+            front = WorldData.GetBlockState(blockPos + faceNormal + Vector3i.UnitZ, world);
+            back = WorldData.GetBlockState(blockPos + faceNormal - Vector3i.UnitZ, world);
+            left = WorldData.GetBlockState(blockPos + faceNormal - Vector3i.UnitX, world);
+            right = WorldData.GetBlockState(blockPos + faceNormal + Vector3i.UnitX, world);
 
             bottom.OnNeighborChanged(blockPos + faceNormal - Vector3i.UnitY, world);
             top.OnNeighborChanged(blockPos + faceNormal + Vector3i.UnitY, world);
@@ -209,7 +213,7 @@ namespace OurCraft.Entities.Components.Gameplay
 
                 Entity entCenter = EntityManager.AddEntity("phys " + rand);
                 entCenter.Transform.localPosition = orientation.WorldPosition;        
-                EntityRender model = entCenter.AddComponent<EntityRender>();
+               /* EntityRender model = entCenter.AddComponent<EntityRender>();
 
                 if (rand % 12 == 0) model.LoadModel("EntityModels/horse.json", "Textures/Mc Skins/horseBlack.png");
                 else if (rand % 12 == 1) model.LoadModel("EntityModels/cloveModel.json", "Textures/Mc Skins/Clove val mc skin.png");
@@ -226,7 +230,7 @@ namespace OurCraft.Entities.Components.Gameplay
 
                 model.model.root.localScale *= Vector3.One * (1.8f / 2);
                 model.model.root.localPosition += Vector3d.UnitY * -(1.8f / 2);
-                
+                */
 
                 //physics
                 PhysicsObj rb = entCenter.AddComponent<PhysicsObj>();
@@ -258,6 +262,7 @@ namespace OurCraft.Entities.Components.Gameplay
                 Console.WriteLine("Rigid Body Acceleration: (" + rb.acceleration.X + ", " + rb.acceleration.Y + ", " + rb.acceleration.Z + ")");
                 Console.WriteLine("Rigid Body Grounded: " + rb.grounded);
                 Console.WriteLine("Rigid Body in fluid: " + rb.inFluid);
+                Console.WriteLine("Rigid Body Touching Climbable? " + rb.touchingClimbable);
                 Console.WriteLine("Rigid Body Underwater: " + rb.underWater);
                 Console.WriteLine("Rigid Body Sneaking: " + rb.sneaking);
                 Console.WriteLine("Rigid Body In Noclip: " + rb.noClip);
@@ -269,7 +274,7 @@ namespace OurCraft.Entities.Components.Gameplay
             if (ks.IsKeyPressed(Keys.X))
             {
                 slowTime = !slowTime;
-                if (slowTime) Time.TimeScale = 0.05;
+                if (slowTime) Time.TimeScale = 0.25;
                 else Time.TimeScale = 1.0;
             }
         }
@@ -283,7 +288,10 @@ namespace OurCraft.Entities.Components.Gameplay
                 Chunk? chunk = world.GetChunk(coord);
 
                 if (chunk != null) Console.WriteLine("Current Player Chunk State: " + chunk.GetState()
-                + " Chunk Currently Generating? : " + chunk.generating + " Chunk Block Entity Count: " + chunk.BlockEntities.Count);                
+                + " Chunk Currently Generating? : " + chunk.terrainGenerating + " Chunk Block Entity Count: " + chunk.BlockEntities.Count +
+                "\nChunk Build Count: " + chunk.buildCount + " Chunk sent to remesh? " + chunk.hasBeenSentToRemesh +
+                " Chunk Built With Neighbors? " + chunk.builtWithAllNeighbors);
+                //ChunkEnqueuer.RemeshEnqueue(coord, world);
                 world.Debug();
             }
         }
@@ -307,7 +315,7 @@ namespace OurCraft.Entities.Components.Gameplay
 
             Console.WriteLine();
             Console.WriteLine("--------Rendering--------");
-            //Console.WriteLine("Current FPS: " + (int)(1 / Time.UnscaledDeltaTime));
+            Console.WriteLine("Current FPS: " + (int)(1 / Time.UnscaledDeltaTime));
             Console.WriteLine("Average Render Time: " + (float)Profiler.GetProfileEntry("Rendering").AverageMs + " ms");
             Console.WriteLine("Average Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Opaque").AverageMs + " ms");
             Console.WriteLine("Average Trasnparent Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Transparent").AverageMs + " ms");

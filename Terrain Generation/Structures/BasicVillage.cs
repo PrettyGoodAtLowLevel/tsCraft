@@ -3,6 +3,7 @@ using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.Terrain_Gen;
+using OurCraft.Terrain_Generation.Data;
 
 namespace OurCraft.Terrain_Generation.Structures
 {

@@ -17,7 +17,7 @@ namespace OurCraft.Blocks.Meshing.ModelShapes
         }      
 
         //just build a full cube block, nothing crazy
-        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, ChunkMeshData mesh, ChunkSectionNeighbors nc)
+        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {           
             BlockMeshBuilder.BuildFromCachedModel(cachedModel, pos, nb, mesh, nc);
         }

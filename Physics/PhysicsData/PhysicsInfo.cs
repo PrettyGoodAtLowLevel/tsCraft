@@ -6,6 +6,10 @@ namespace OurCraft.Physics.PhysicsData
     //which axis of collision are we resolving
     public enum CollisionAxis { X, Y, Z }
 
+    //finds what type of raycast hit we have, either a block or an entity
+    public enum RaycastHitType
+    { Block, Entity }
+
     //information about a block hit of a raycast
     public struct VoxelRaycastHit
     {
@@ -19,6 +23,24 @@ namespace OurCraft.Physics.PhysicsData
 
             str += $"BlockPos: {blockPos}, FaceNormal {faceNormal}, Distance {distance}";
             return str;
+        }
+    }
+
+    //represents a raycast hit, either a block or an entity
+    public struct RaycastHit
+    {
+        public RaycastHitType type;
+
+        public Vector3i blockPos;
+        public Vector3i faceNormal;
+
+        public PhysicsObj entity;
+        public double distance;
+
+        public readonly override string ToString()
+        {
+            if (type == RaycastHitType.Block) return $"Block: {blockPos}, Normal: {faceNormal}, Distance: {distance}";
+            return $"Entity: {entity}, Distance: {distance}";
         }
     }
 
@@ -69,6 +91,7 @@ namespace OurCraft.Physics.PhysicsData
     public struct BlockPhysics
     {
         public bool isFluid = false;
+        public bool isClimbable = false;
         public float friction = 10.0f;
         public float wallFriction = 0.0f;
         public float bounce = 0.0f;

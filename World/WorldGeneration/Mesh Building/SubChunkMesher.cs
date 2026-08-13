@@ -11,7 +11,6 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
     public static class SubChunkMesher
     {
         const int HEIGHT_IN_SUBCHUNKS = WorldConstants.CHUNK_HEIGHT_IN_SUBCHUNKS;
-        const int WIDTH_IN_SUBCHUNKS = WorldConstants.CHUNK_WIDTH_IN_SUBCHUNKS;
         const int SUBCHUNK_SIZE = WorldConstants.SUBCHUNK_SIZE_IN_BLOCKS;
 
         //based on the amount of changes in the chunk, find all the subchunks that were effected
@@ -39,6 +38,9 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
         {
             if (sub.IsAllAir()) return; //dont create mesh if chunk is completely air
 
+            sub.TransparentGeoGPU.ClearCpuNoTrim();
+            sub.SolidGeoGPU.ClearCpuNoTrim();
+
             int cyp = sub.ChunkYPos * SUBCHUNK_SIZE;
             for (int y = SUBCHUNK_SIZE - 1; y >= 0; y--)
             {
@@ -55,8 +57,9 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
         //clears subchunk cpu side mesh and recreates it
         public static void RemeshSubChunk(SubChunk sub, ChunkSectionNeighbors nc)
         {
-            sub.ClearMesh();
+            sub.ClearCpuMesh();
             MeshSubChunk(sub, nc);
+            ChunkUploader.UploadSubChunkMesh(sub);
         }
 
         //tries to add face data to a chunk mesh based on a bitmask of the adjacent blocks also samples lighting values for blocks exposed to light
@@ -76,7 +79,7 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
             nb.left.BlockShape.IsFullOpaqueBlock && nb.right.BlockShape.IsFullOpaqueBlock
             && block.blockShape.IsFullOpaqueBlock) return;
 
-            ChunkMeshData meshRef = block.blockShape.IsTranslucent ? sub.TransparentGeo : sub.SolidGeo;
+            SubChunkMesh meshRef = block.blockShape.IsTranslucent ? sub.TransparentGeoGPU : sub.SolidGeoGPU;
             block.blockShape.AddBlockMesh(meshPos, nb, meshRef, nc);
         }
     }

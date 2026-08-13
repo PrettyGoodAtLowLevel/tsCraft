@@ -4,6 +4,7 @@ using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.Terrain_Generation.Data;
 
 namespace OurCraft.World.WorldGeneration.Terrain_Gen
 {

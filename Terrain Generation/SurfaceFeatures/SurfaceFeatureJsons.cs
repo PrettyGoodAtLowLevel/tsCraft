@@ -1,6 +1,5 @@
 using OurCraft.Blocks;
 using OurCraft.Terrain_Generation.SurfaceFeatures;
-using OurCraft.Utility;
 using System.Text.Json;
 using OurCraft.Terrain_Generation.Registries;
 
@@ -17,9 +16,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<OakTreeJson>(json, options);
@@ -47,9 +44,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<SpruceTreeJson>(json, options);
@@ -75,9 +70,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<FallenLogJson>(json, options);
@@ -103,9 +96,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<JungleTreeJson>(json, options);
@@ -133,9 +124,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<MegaSpruceTreeJson>(json, options);
@@ -163,9 +152,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<PlantJson>(json, options);
@@ -192,9 +179,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<CactusJson>(json, options);
@@ -222,9 +207,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<BushJson>(json, options);
@@ -237,7 +220,6 @@ namespace OurCraft.Terrain_Generation
 
             Bush bush = new Bush(BlockRegistry.GetDefaultBlockState(result.PlaceOn),
             BlockRegistry.GetDefaultBlockState(result.LogBlock), BlockRegistry.GetDefaultBlockState(result.LeavesBlock));
-
             SurfaceFeatureRegistry.AddFeature(bush, result.Name);
         }
     }
@@ -250,9 +232,7 @@ namespace OurCraft.Terrain_Generation
 
         public static void LoadJsonConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<BoulderJson>(json, options);

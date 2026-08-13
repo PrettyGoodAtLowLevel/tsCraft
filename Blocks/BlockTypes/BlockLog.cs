@@ -3,7 +3,7 @@ using OurCraft.Blocks.Block_Properties;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Terrain_Generation.StructureInfo;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.Block_Implementations
 {
@@ -36,7 +36,7 @@ namespace OurCraft.Blocks.Block_Implementations
             else if (Math.Abs(hitNormal.Z) > 0.5f) axis = Axis.Z;
 
             var stateToPlace = DefaultState.With(AXIS, axis); 
-            world.SetBlockState(globalPos + hitNormal, stateToPlace);
+            WorldData.SetBlockState(globalPos + hitNormal, stateToPlace, world);
         }
 
         public override ushort RotateMeta(ushort meta, StructureRotationType rotation)

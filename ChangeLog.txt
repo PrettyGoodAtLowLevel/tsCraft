@@ -105,7 +105,90 @@
 		-then the area of the intersection is calculated based on piece rotation, and only that part is placed in the chunk
 		-structure creation can also request for supports to be made, natural supports to be made, and roads to be made
 		
-
 		-Overall Difficulty - 8/10 (hard math needed)
 
 	-Overall Update Difficulty - 9/10 (hard math and lots of parts needed to get structures done in a clean way)
+
+-Update 0.7 Total
+
+	-Added Global Index Buffer
+		-Global Index Buffer is now a single EBO that is used for all chunk meshes
+		-This is possible since chunks are only generated out of quads, which follow the same index pattern
+		-This skips Chunks needing to generate indices at all
+		-Global Index Buffer is generated once at runtime and uploaded to the GPU
+		-When a chunk needs to upload, the global buffer is only bound along with the chunk's VBO and VAO
+
+		-Overall Difficulty - 3/10 (Some Code Shifting, but overall very simple optimization)
+
+	-Removed Unneeded Vertex Data on the CPU
+		-Originally, each chunk mesh stored the vertex data on the CPU, which was unneeded and led to lots of memory usage
+		-Now, each chunk mesh only stores the vertex data on the GPU, and the CPU side is cleared after upload, only kept for temporary storage during mesh generation
+		-However, that means now that the chunk cannot batch data, requiring each subchunk to have a seperate draw call, decreasing FPS
+		
+		-Overall Difficulty - 3/10 (Some Code Shifting, but overall very simple change)
+
+	-Added in a Global Chunk Mesh Buffer
+		-The Global Chunk Mesh Buffer is a single VBO, VAO, and EBO that is used for all chunk meshes
+		-This requires for a custom GPU allocator, but i found the code needed for that online, so it was easy to implement
+		-This allows for all chunk meshes to be batched into a single draw call, which is a huge optimization
+		-This also allows for the CPU to not store any vertex data, and only the GPU to store it, which is a huge memory optimization
+		-Now Chunks are only drawn in 1-2 draw calls instead of 1000s using GL.DrawMultiDrawElementsIndirect, which is a huge FPS increase, especially with large worlds
+		-Instead of 1000 draw calls, 1000 draw commands are sent to the GPU, which is much faster and more efficient than 1000 draw calls
+		-Frustum culling still works, but now instead of culling chunks, it culls subchunks, instead of skipping draw calls, it skips draw commands, which is much more efficient and allows for better FPS
+
+		-Overall Difficulty - 8/10 (Hard to implement with some gotchas, but very worth it for the FPS increase)
+
+	-Added in Frustum Culling for Entities
+		-Extremely simple, just checks if the entity is in the frustum before drawing it, and skips it if not
+
+		-Overall Difficulty - 2/10 (Very simple, just a few lines of code since we already have the main frustum culling logic)
+
+	-Refactored the Chunk Manager and cleaned it up even more
+		-The Old Chunk Manager was a mess that was using code from over a year ago, and was not very readable or maintainable
+		-The Chunk Manager was first split up into many Helper classes, and then the main class was cleaned up and refactored to be more readable and maintainable
+		-A new Data Type for the chunk manager was added as well, the HashQueue, a queue that uses a hash set to prevent duplicates, which is used for the chunk manager to track chunks that need to be loaded, unloaded, and meshed
+		-The Chunk Manager also now uses a HashMap to track loaded chunks, which is much faster than the old list implementation, and allows for faster chunk loading and unloading
+		-Chunk Remeshing was also fixed, originally, if a chunk was scheduled to remesh when it was currently meshing, it would be skipped and never remeshed, now it will be scheduled to remesh after the current mesh is done
+
+		-Overall Difficulty - 7/10 (Hard to refactor and clean up, but very worth it for the maintainability and readability of the code)
+
+	-Overall Update Difficulty - 8/10 (Hard to implement and refactor, but very worth it for the FPS increase and maintainability of the code)
+
+-Update 0.8 Total
+	
+	-Added in 3 new Biomes
+		-Added in Cold Taiga,
+		-Added in Oasis,
+		-Added in Seasonal Forest
+		-Cold Taiga is a mix of the Taiga and Frozen Peaks Biomes, with a mix of snow and grass, and a mix of trees from both biomes
+		-Oasis is a mix of Desert and Jungle Biomes, with a mix of sand and grass, and a mix of trees from both biomes
+		-Seasonal Forest is a mix of Forest and Plains Biomes, with a mix of grass and trees from both biomes, and a mix of flowers from both biomes
+
+		-Overall Difficulty - 2/10 (Very simple, just a few json files to add new biomes)
+
+	-Added in Entity-Entity Collision System
+		-Entities can now detect collisions with other entities, and react accordingly
+		-When Entities collide, they will bounce off each other, and try to push each other away, but if they are too heavy or moving too fast, then they become stuck, similar to Minecrafts system
+		-This system can be exploited to create Minecrafts iconic "Cow Cannon", aka the "Entity Cannon", which is a fun little easter egg in the game
+		-Entity Entity collision detection is normally very expensive, due to the naive implementation of checking every entity against every other entity O(n^2)
+		-But this is optimized by using a spatial hash map, which allows for only checking entities that are in the same cell, and not all entities in the world against each other
+		-Entities also have mass, that determines how much they can push each other, and how much they can be pushed by other entities, which is used in the collision system
+
+		-Overall Difficulty - 7/10 (Hard to implement, but lots of code found online so just had to adjust to my engine)
+
+	-Added in Climbing detection
+		-Extremely simple, just checks if the entity is colliding with a climbable block, and if so, enables the physics objects "touchingClimbable" flag
+		-Actual climbing logic is handled in seperate components that read from physics objects, allowing for climbing to be implemented in many different ways, such as a player climbing, or a spider climbing, etc
+
+		-Overall Difficulty - 1/10 (Exteremly simple, repeated code)
+
+	-Added in better Physics API
+		-Physics Object now has many helper methods for getting and setting velocity, position, and rotation, as well as getting and setting the physics objects mass, friction, and bounciness
+		-OverlapBox, OverlapSphere, and CheckBoxBlock, and CheckSphereBlock, were added, which allow for checking if a box or sphere overlaps with any other physics objects, or if a box or sphere overlaps with any blocks in the world
+		-RaycastBlock and RaycastEntity were added, which allow for raycasting against blocks and entities in the world, and returns the first hit object, as well as the hit position and normal
+		-The raycast system is also optimized by using a spatial hash map, which allows for only checking blocks and entities that are in the same cell, and not all blocks and entities in the world against each other
+
+		-Overall Difficulty - 7/10 (Some code found online, but had to adjust to my engine and add some optimizations due to raycasts being complicated)
+	
+
+	-Overall Update Difficulty - 7/10 (Bunch of system code. However, most Code found online, even AI was easily able to help with this)

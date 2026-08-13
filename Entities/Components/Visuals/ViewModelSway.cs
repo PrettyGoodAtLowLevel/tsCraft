@@ -2,7 +2,7 @@
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Visuals
 {

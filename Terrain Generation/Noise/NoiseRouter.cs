@@ -1,6 +1,7 @@
 ﻿using FastNoiseLiteRef;
 using OurCraft.Terrain_Generation.Registries;
 using System.Security.Cryptography;
+using OurCraft.Terrain_Generation.Data;
 
 namespace OurCraft.Terrain_Generation.Noise
 {
@@ -208,10 +209,10 @@ namespace OurCraft.Terrain_Generation.Noise
             float veg = GetVegetationNoise(x, z);
 
             float amp =
-            SplineRegistry.weirdnessSpline.Evaluate(w) +
-            SplineRegistry.fractureSpline.Evaluate(fracture) +
-            SplineRegistry.erosionAmplificationSpline.Evaluate(ero);
-            float caveAmp = SplineRegistry.caveSizeSpline.Evaluate(ca);
+            SplineRouter.weirdnessSpline.Evaluate(w) +
+            SplineRouter.fractureSpline.Evaluate(fracture) +
+            SplineRouter.erosionAmplificationSpline.Evaluate(ero);
+            float caveAmp = SplineRouter.caveSizeSpline.Evaluate(ca);
 
             //convert into a less messy float format
             string formattedReg = DebugRegionalNoise(reg);
@@ -221,9 +222,9 @@ namespace OurCraft.Terrain_Generation.Noise
             string formattedCA = DebugCaveSize(caveAmp);
 
             //find the current biome based on noisemap values
-            float ft = SplineRegistry.temperatureSpline.Evaluate(temp);
-            float fh = SplineRegistry.humiditySpline.Evaluate(humid);
-            float fv = SplineRegistry.vegetationSpline.Evaluate(veg);          
+            float ft = SplineRouter.temperatureSpline.Evaluate(temp);
+            float fh = SplineRouter.humiditySpline.Evaluate(humid);
+            float fv = SplineRouter.vegetationSpline.Evaluate(veg);          
             Biome biome = OverworldGenerator.GetBiome((int)ft, (int)fh, (int)fv);        
 
             //print

@@ -13,6 +13,7 @@ namespace OurCraft.Blocks.Block_Info
 
         public bool DetectsCollision { get; set; } = false;
         public bool PhysicsSolid { get; set; } = false;
+        public bool Climbable { get; set; } = false;
         public bool IsFluid { get; set; } = false;
         public float Friction { get; set; } = PhysicsConstants.DEFAULT_FRICTION;
         public float Bounce { get; set; } = PhysicsConstants.DEFAULT_BOUNCE;
@@ -39,6 +40,7 @@ namespace OurCraft.Blocks.Block_Info
 
         public bool DetectsCollision { get; set; } = false;
         public bool PhysicsSolid { get; set; } = false;
+        public bool IsClimbable { get; set; } = false;
         public bool IsFluid { get; set; } = false;
         public float Friction { get; set; } = PhysicsConstants.DEFAULT_FRICTION;
         public float Bounce { get; set; } = PhysicsConstants.DEFAULT_BOUNCE;

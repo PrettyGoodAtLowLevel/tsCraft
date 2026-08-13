@@ -115,7 +115,7 @@ namespace OurCraft.World.WorldGeneration.Terrain_Gen
                                 int globalY = cyp + localY;
 
                                 //undergroundBoost depends only on Y
-                                float undergroundBoost = SplineRegistry.caveOpenSpline.Evaluate(globalY);
+                                float undergroundBoost = SplineRouter.caveOpenSpline.Evaluate(globalY);
 
                                 float caveVal = y0;
                                 float caveStep = (y1 - y0) / step;

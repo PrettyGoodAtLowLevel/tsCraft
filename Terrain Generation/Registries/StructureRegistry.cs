@@ -1,4 +1,4 @@
-﻿using OurCraft.Terrain_Generation.StructureInfo;
+﻿using OurCraft.Terrain_Generation.Data;
 using OurCraft.Terrain_Generation.Structures;
 
 namespace OurCraft.Terrain_Generation.Registries
@@ -9,11 +9,13 @@ namespace OurCraft.Terrain_Generation.Registries
         static readonly Dictionary<string, Structure> structureMap = [];
 
         //loads all structures
-        public static void InitStructures()
+        public static void InitStructures(string rootFolder)
         {
-            Structure.RegisterStructure("SpruceAbode.json");
-            Structure.RegisterStructure("BasicDungeon.json");
-            Structure.RegisterStructure("BasicVillage.json");
+            string[] files = Directory.GetFiles(rootFolder, "*.json", SearchOption.AllDirectories);
+            foreach (string file in files)
+            {
+                Structure.RegisterStructure(file);
+            }
         }
 
         //attempts to get a structure

@@ -1,4 +1,5 @@
 {
+  "UseInWorldGen": true,
   "Name": "Plains",
   "Temperature": "Warm",
   "Humidity": "Dry",

@@ -92,7 +92,7 @@ namespace OurCraft.Utility
     {
         public const string DEFAULT_PATH = "C:/Users/alial/OneDrive/Desktop/OurCraft/";
 
-        public const string SHADERS_PATH = DEFAULT_PATH + "Shaders/";
+        public const string SHADERS_PATH = RESOURCES_PATH + "Shaders/";
         public const string DEBUG_SHADERS_PATH = SHADERS_PATH + "DebugDrawing/";
         public const string ENTITY_SHADERS_PATH = SHADERS_PATH + "EntityDrawing/";
         public const string POST_PROCESSING_PATH = SHADERS_PATH + "Post Processing/";

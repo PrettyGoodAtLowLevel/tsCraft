@@ -2,8 +2,9 @@
 using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Terrain_Generation.Structures;
 using OurCraft.World.WorldData;
+using OurCraft.Terrain_Generation.StructureInfo;
 
-namespace OurCraft.Terrain_Generation.StructureInfo
+namespace OurCraft.Terrain_Generation.Data
 {
     //empty for now since i dont have proper structure save system
     //boilerplate class

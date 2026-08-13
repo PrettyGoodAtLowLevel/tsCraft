@@ -21,7 +21,7 @@ namespace OurCraft.Blocks.Meshing.ModelShapes
         }
 
         //add log type mesh
-        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, ChunkMeshData mesh, ChunkSectionNeighbors nc)
+        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {
             Axis axis = nb.thisState.GetProperty(BlockLog.AXIS);
 

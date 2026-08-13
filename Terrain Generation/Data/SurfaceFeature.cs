@@ -2,8 +2,9 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
-namespace OurCraft.Terrain_Generation
+namespace OurCraft.Terrain_Generation.Data
 {
     //things like trees, rocks, and small structures
     public abstract class SurfaceFeature
@@ -12,6 +13,8 @@ namespace OurCraft.Terrain_Generation
 
         public Vector3i localMin = Vector3i.Zero;
         public Vector3i localMax = Vector3i.Zero;
+        public bool canPlaceUnderWater = false;
+        public bool canPlaceOnLand = true;
         public bool notCrossChunk = false; //only if surface feature is 1 by 1 on xz
 
         public SurfaceFeature() { }
@@ -36,7 +39,7 @@ namespace OurCraft.Terrain_Generation
             if (lx < 0 || lx >= Chunk.CHUNK_WIDTH) return;            //outside chunk on X
             if (lz < 0 || lz >= Chunk.CHUNK_WIDTH) return;            //outside chunk on Z
             if (ly < 0 || ly >= WorldConstants.CHUNK_HEIGHT) return;  //out of world
-            if (!replaceBlock && target.GetBlockStateUnsafe(lx, ly, lz) != Block.AIR) return; //cant replace block
+            if (!replaceBlock && target.GetBlockStateUnsafe(lx, ly, lz).IsPhysicsSolid) return; //cant replace block
 
             target.SetBlockStateUnsafe(lx, ly, lz, block);
         }

@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks;
 using OurCraft.Blocks.BlockData;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 using System.Diagnostics;
 
 namespace OurCraft.Terrain_Generation.StructureInfo
@@ -25,7 +25,7 @@ namespace OurCraft.Terrain_Generation.StructureInfo
                 {
                     for (int x = 0; x < width; x++)
                     {
-                        BlockState state = world.GetBlockState(new Vector3i(origin.X + x, origin.Y + y, origin.Z + z));
+                        BlockState state = WorldData.GetBlockState(new Vector3i(origin.X + x, origin.Y + y, origin.Z + z), world);
                         string blockName = state.Name;
                         if (!paletteLookup.TryGetValue(blockName, out ushort paletteIndex))
                         {
@@ -135,7 +135,7 @@ namespace OurCraft.Terrain_Generation.StructureInfo
 
                         ushort rotatedMeta = new BlockState(palette[paletteIndex], meta).RotateMeta(rotation);
                         BlockState state = new BlockState(palette[paletteIndex], rotatedMeta);
-                        world.SetBlock(new Vector3i(destination.X + rx, destination.Y + y, destination.Z + rz), state);
+                        WorldData.SetBlock(new Vector3i(destination.X + rx, destination.Y + y, destination.Z + rz), state, world);
                     }
                 }
             }

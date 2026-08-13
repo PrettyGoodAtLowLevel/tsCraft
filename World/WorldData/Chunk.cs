@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Graphics.ChunkRendering;
-using OurCraft.Terrain_Generation;
+using OurCraft.Graphics;
+using OurCraft.Terrain_Generation.Data;
 using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
 
@@ -17,10 +17,6 @@ namespace OurCraft.World.WorldData
         public const int CHUNK_HEIGHT = WorldConstants.CHUNK_HEIGHT;
         public const int CHUNK_WIDTH = WorldConstants.CHUNK_WIDTH;
 
-        //rendering
-        public readonly BatchedChunkMesh batchedMesh;
-        public readonly BatchedChunkMesh transparentMesh;
-
         //positioning
         public ChunkCoord ChunkPos { get; private set; }
         public Vector3d ChunkMin { get; private set; }
@@ -34,10 +30,17 @@ namespace OurCraft.World.WorldData
         public List<PlacedFeature> placedFeatures = [];
         public List<StructureStart> placedStructures = [];
         public int MaxSolidY { get; set; } = CHUNK_HEIGHT - 1;
+        public int buildCount = 0;
+        public bool hasBeenSentToRemesh = false;
+        public bool builtWithAllNeighbors = false;
 
         //state data
         volatile ChunkState state;
-        public volatile bool generating = false;
+        public volatile bool terrainGenerating = false;
+        public volatile bool placingStructures = false;
+        public volatile bool lighting = false;
+        public volatile bool meshing = false;
+        public volatile bool needsRemesh = false;
         public List<int> changes = [];
         public bool[] DirtySubChunks { get; set; } = [];
 
@@ -45,29 +48,30 @@ namespace OurCraft.World.WorldData
         {
             ChunkPos = coord;
             state = ChunkState.Initialized;
-            batchedMesh = new BatchedChunkMesh();
-            transparentMesh = new BatchedChunkMesh();
 
             RenderWorldPos = new Vector3d(ChunkPos.X * CHUNK_WIDTH, 0, ChunkPos.Z * CHUNK_WIDTH);
             ChunkMin = new Vector3d(ChunkPos.X * CHUNK_WIDTH, 0, ChunkPos.Z * CHUNK_WIDTH);
             ChunkMax = ChunkMin + new Vector3d(CHUNK_WIDTH, CHUNK_HEIGHT, CHUNK_WIDTH);
         }
 
-        public void Delete()
+        public void DeleteGpuMesh()
         {
-            batchedMesh.Delete();
-            transparentMesh.Delete();
+            foreach (SubChunk sub in SubChunks)
+            {
+                Renderer.FreeSubChunk(sub);
+            }
         }
 
         //state tracking
         public void MarkForDeletion() => state = ChunkState.Deleted;
         public ChunkState GetState() => state;
         public void SetState(ChunkState state) => this.state = state;
-        public bool HasBlocks() => state != ChunkState.Deleted && state != ChunkState.Initialized; //terrain is built
+        public bool TerrainSet() => state != ChunkState.Deleted && state != ChunkState.Initialized; //terrain is built
         public bool HasAllBlocks() => state != ChunkState.Deleted && state != ChunkState.Initialized && state != ChunkState.Terrain_Set; //structures are placed
-        public bool IsMeshing() => generating;
+        public bool IsMeshing() => terrainGenerating;
         public bool IsLit() => state == ChunkState.Lit || state == ChunkState.Mesh_Built  || state == ChunkState.Render_Ready;
         public bool Modifiyable() => state == ChunkState.Render_Ready;
+        public bool Working() => terrainGenerating || placingStructures || lighting || meshing;
         public bool Deleted() => state == ChunkState.Deleted;
 
         //block manipulation
@@ -115,7 +119,7 @@ namespace OurCraft.World.WorldData
         {
             //fast modulus math
             const int sb = SubChunk.SUBCHUNK_SIZE - 1;
-            if (HasBlocks() == false || globalY < 0 || globalY >= CHUNK_HEIGHT) return Block.AIR;           
+            if (TerrainSet() == false || globalY < 0 || globalY >= CHUNK_HEIGHT) return Block.AIR;           
 
             //get subchunk position
             int subChunkY = globalY / SubChunk.SUBCHUNK_SIZE;

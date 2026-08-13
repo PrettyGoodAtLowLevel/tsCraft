@@ -6,6 +6,7 @@ namespace OurCraft.Entities.Components.Rendering
     public class EntityRender : Component
     {
         public EntityModel model = new();
+        public int relativeSize = 5;
 
         internal override void Register()
         {

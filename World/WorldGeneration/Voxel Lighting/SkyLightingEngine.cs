@@ -2,6 +2,7 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 using System.Collections.Concurrent;
 
 namespace OurCraft.World.WorldGeneration.Voxel_Lighting
@@ -187,7 +188,7 @@ namespace OurCraft.World.WorldGeneration.Voxel_Lighting
 
                     //modify the chunk & enqueue world coordinates for BFS on newly set light
                     chunk.SetSkyLight(lx, wy, lz, finalLight);
-                    if (dirty) world.MarkPosDirty(new Vector3i(wx, wy, wz), chunk);
+                    if (dirty) ChunkLifeManager.MarkPosDirty(new Vector3i(wx, wy, wz), chunk, world);
                     skyLights.Enqueue(new SkyLightNode(wx, wy, wz, (byte)finalLight));
                 }
             }
@@ -231,7 +232,7 @@ namespace OurCraft.World.WorldGeneration.Voxel_Lighting
                     if (shouldRemove)
                     {
                         chunk.SetSkyLight(lx, wy, lz, MIN_SKY);
-                        world.MarkPosDirty(new Vector3i(wx, wy, wz), chunk);
+                        ChunkLifeManager.MarkPosDirty(new Vector3i(wx, wy, wz), chunk, world);
                         removeQueue.Enqueue(new RemoveSkyNode(wx, wy, wz, existing));
                     }
                     else reAddQueue.Enqueue(new SkyLightNode(wx, wy, wz, existing));                    

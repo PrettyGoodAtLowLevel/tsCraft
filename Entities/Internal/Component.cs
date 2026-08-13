@@ -1,6 +1,6 @@
 ﻿using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 #pragma warning disable
 
 namespace OurCraft.Entities.Internal

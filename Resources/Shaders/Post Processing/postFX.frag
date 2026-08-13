@@ -1,6 +1,5 @@
 ﻿#version 330 core
 
-uniform sampler2D godRaysTex;
 uniform sampler2D bloomTex;
 uniform sampler2D sceneTex;
 
@@ -10,13 +9,23 @@ uniform float saturation;
 uniform float vignetteStrength;
 uniform float exposure = 1.0;
 uniform float bloomIntensity = 1.0;
-uniform float godRaysIntensity = 0.12;
 
 uniform vec3 tintColor;
 uniform float tintIntensity;
 
 in vec2 TexCoords;
 out vec4 FragColor;
+
+vec3 ACESFilm(vec3 x)
+{
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
 
 void main()
 {
@@ -51,11 +60,7 @@ void main()
     vec3 bloom = texture(bloomTex, TexCoords).rgb;
     color += bloom * bloomIntensity;
 
-    //add god rays
-    vec3 god = texture(godRaysTex, TexCoords).rgb;
-    color += god * godRaysIntensity;
-
     vec3 mapped = vec3(1.0) - exp(-color * exposure);
-    mapped = pow(mapped, vec3(1.0 / 1.1));
-    FragColor = vec4(mapped, 1.0);
+    mapped = pow(mapped, vec3(1.0 / 1.3));
+    FragColor = vec4(ACESFilm(mapped), 1.0);
 }

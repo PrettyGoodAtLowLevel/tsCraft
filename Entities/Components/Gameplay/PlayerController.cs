@@ -5,7 +5,7 @@ using OurCraft.Graphics;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
 using OurCraft.Utility;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Gameplay
 {
@@ -203,7 +203,11 @@ namespace OurCraft.Entities.Components.Gameplay
         void JumpInput(KeyboardState kb, float deltaTime, PhysicsObj rb)
         {
             if (rb == null) return;
-            if (kb.IsKeyPressed(Keys.D3)) rb.AddImpulse(Vector3d.UnitY * 120);
+            if (kb.IsKeyPressed(Keys.D3)) //funny little explosion force for testing
+            {
+                List<PhysicsObj> bodies = PhysicsQueries.OverlapSphere(rb.position, 20f);
+                foreach(var body in bodies) body.AddExplosionForce(rb.position, 200, 20);
+            }
             if (rb.inFluid || flying)
             {
                 if (kb.IsKeyDown(Keys.Space)) moveDir += Vector3.UnitY;

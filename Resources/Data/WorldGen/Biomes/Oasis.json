@@ -1,0 +1,98 @@
+﻿{
+  "UseInWorldGen": true,
+  "Name": "Oasis",
+  "Temperature": "Hot",
+  "Humidity": "Normal",
+  "Vegetation": "Sparse",
+
+  "SkyConfig": {
+    "SkyLightColor": {
+      "R": 0.85,
+      "G": 0.72,
+      "B": 0.55
+    },
+
+    "ZenithColor": {
+      "R": 0.19,
+      "G": 0.3,
+      "B": 0.45
+    },
+
+    "MidSkyColor": {
+      "R": 0.42,
+      "G": 0.55,
+      "B": 0.62
+    },
+
+    "HorizonColor": {
+      "R": 0.76,
+      "G": 0.68,
+      "B": 0.46
+    },
+
+    "HorizonHazeColor": {
+      "R": 0.82,
+      "G": 0.68,
+      "B": 0.42
+    }
+  },
+
+  "Heights": {
+    "Regular": 130,
+    "Ocean": 110,
+    "Shore": 127,
+    "Peak": 235
+  },
+
+  "Blocks": {
+    "Water": "Water",
+    "WaterSurface": "Water",
+    "Surface": "Sand",
+    "SubSurface": "Sand",
+    "PeakSurface": "Stone",
+    "PeakSubSurface": "Stone",
+    "ShoreSurface": "Sand",
+    "ShoreSubSurface": "Dirt",
+    "OceanSurface": "Gravel Block",
+    "OceanSubSurface": "Gravel Block"
+  },
+
+  "SurfaceFeatures": [
+    {
+      "Name": "Stone Boulder",
+      "Chance": 4000
+    },
+    {
+      "Name": "Fallen Jungle Log",
+      "Chance": 3000
+    },
+    {
+      "Name": "Cactus",
+      "Chance": 2500
+    },
+    {
+      "Name": "Jungle Bush",
+      "Chance": 2000
+    },
+    {
+      "Name": "Jungle Tree",
+      "Chance": 1100
+    },
+    {
+      "Name": "Jungle Oak Tree",
+      "Chance": 1000
+    }
+  ],
+
+  "Deposits": [
+    "Dirt Ore",
+    "Gravel Ore",
+
+    "Redstone Ore",
+    "Lapiz Ore",
+    "Emerald Ore",
+
+    "Surface Dirt",
+    "Surface Gravel"
+  ]
+}

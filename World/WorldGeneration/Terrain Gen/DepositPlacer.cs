@@ -1,5 +1,5 @@
 ﻿using OurCraft.Blocks.BlockData;
-using OurCraft.Terrain_Generation;
+using OurCraft.Terrain_Generation.Data;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 

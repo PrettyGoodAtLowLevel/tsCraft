@@ -2,6 +2,7 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 using System.Collections.Concurrent;
 
 namespace OurCraft.World.WorldGeneration.Voxel_Lighting
@@ -197,7 +198,7 @@ namespace OurCraft.World.WorldGeneration.Voxel_Lighting
 
                     //modify the chunk & enqueue world coordinates for BFS on newly set light
                     chunk.SetBlockLight(lx, wy, lz, finalLight);
-                    if (dirty) world.MarkPosDirty(new Vector3i(wx, wy, wz), chunk);  //mark chunk y pos as dirty if we are repropagating
+                    if (dirty) ChunkLifeManager.MarkPosDirty(new Vector3i(wx, wy, wz), chunk, world);  //mark chunk y pos as dirty if we are repropagating
                     blockLights.Enqueue(new LightNode(wx, wy, wz, finalLight));
                 }
             }
@@ -279,7 +280,7 @@ namespace OurCraft.World.WorldGeneration.Voxel_Lighting
 
                     //write back survivors
                     chunk.SetBlockLight(lx, wy, lz, survivors);
-                    world.MarkPosDirty(new Vector3i(wx, wy, wz), chunk);
+                    ChunkLifeManager.MarkPosDirty(new Vector3i(wx, wy, wz), chunk, world);
 
                     //if any channel survived, re-add that partial light to restore propagation paths.
                     if (anySurvive) reAddQueue.Enqueue(new LightNode(wx, wy, wz, survivors));

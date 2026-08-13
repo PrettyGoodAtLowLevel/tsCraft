@@ -36,7 +36,6 @@ namespace OurCraft.Physics.PhysicsData
                 //scale, rotate, then translate
                 Vector3 scaledLocal = (Vector3)(localPosition * parent.WorldScale);
                 Vector3 rotated = Vector3.Transform(scaledLocal, parent.WorldRotation);
-
                 return parent.WorldPosition + rotated;
             }
         }
@@ -47,7 +46,6 @@ namespace OurCraft.Physics.PhysicsData
             get
             {
                 if (parent == null) return localRotation;
-
                 return parent.WorldRotation * localRotation;
             }
         }
@@ -58,17 +56,23 @@ namespace OurCraft.Physics.PhysicsData
             get
             {
                 if (parent == null) return localScale;
-
                 return parent.WorldScale * localScale; //component-wise
             }
         }
 
+        //empty ctor
         public Transform()
         {
             localPosition = Vector3d.Zero;
             localRotation = Quaternion.Identity;
             localScale = Vector3.One;
             parent = null;
+        }
+
+        //set the local rotation of the transform from euler to quaternion
+        public void SetRotation(float pitch, float yaw, float roll)
+        {
+            localRotation = Quaternion.FromEulerAngles(pitch, yaw, roll);
         }
 
         public override string ToString()

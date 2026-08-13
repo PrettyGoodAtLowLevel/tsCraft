@@ -2,89 +2,13 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utility;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Physics.System
 {
     //contains tons of helpers for voxel physics engine
     public static class PhysicsHelpers
     {
-        //uses dda algorithm to check if we are hitting a block or not
-        public static bool RaycastVoxel(Vector3d origin, Vector3 dir, float maxDistance, Func<int, int, int, bool> isSolidBlock, out VoxelRaycastHit hit)
-        {
-            hit = default;
-
-            int x = (int)Math.Floor(origin.X);
-            int y = (int)Math.Floor(origin.Y);
-            int z = (int)Math.Floor(origin.Z);
-
-            Vector3 direction = Vector3.Normalize(dir);
-            int stepX = Math.Sign(direction.X);
-            int stepY = Math.Sign(direction.Y);
-            int stepZ = Math.Sign(direction.Z);
-
-            double dx = direction.X == 0 ? float.MaxValue : Math.Abs(1f / direction.X);
-            double dy = direction.Y == 0 ? float.MaxValue : Math.Abs(1f / direction.Y);
-            double dz = direction.Z == 0 ? float.MaxValue : Math.Abs(1f / direction.Z);
-
-            double nextVoxelBoundaryX = stepX > 0 ? Math.Floor(origin.X) + 1 : Math.Floor(origin.X);
-            double nextVoxelBoundaryY = stepY > 0 ? Math.Floor(origin.Y) + 1 : Math.Floor(origin.Y);
-            double nextVoxelBoundaryZ = stepZ > 0 ? Math.Floor(origin.Z) + 1 : Math.Floor(origin.Z);
-
-            double tMaxX = direction.X == 0 ? double.MaxValue : (nextVoxelBoundaryX - origin.X) / direction.X;
-            double tMaxY = direction.Y == 0 ? double.MaxValue : (nextVoxelBoundaryY - origin.Y) / direction.Y;
-            double tMaxZ = direction.Z == 0 ? double.MaxValue : (nextVoxelBoundaryZ - origin.Z) / direction.Z;
-
-            double distanceTraveled = 0f;
-            while (distanceTraveled <= maxDistance)
-            {
-                if (isSolidBlock(x, y, z))
-                {
-                    hit.blockPos = new Vector3i(x, y, z);
-                    hit.distance = distanceTraveled;
-                    return true;
-                }
-
-                //decide which direction to step
-                if (tMaxX < tMaxY)
-                {
-                    if (tMaxX < tMaxZ)
-                    {
-                        x += stepX;
-                        distanceTraveled = tMaxX;
-                        tMaxX += dx;
-                        hit.faceNormal = new Vector3i(-stepX, 0, 0);
-                    }
-                    else
-                    {
-                        z += stepZ;
-                        distanceTraveled = tMaxZ;
-                        tMaxZ += dz;
-                        hit.faceNormal = new Vector3i(0, 0, -stepZ);
-                    }
-                }
-                else
-                {
-                    if (tMaxY < tMaxZ)
-                    {
-                        y += stepY;
-                        distanceTraveled = tMaxY;
-                        tMaxY += dy;
-                        hit.faceNormal = new Vector3i(0, -stepY, 0);
-                    }
-                    else
-                    {
-                        z += stepZ;
-                        distanceTraveled = tMaxZ;
-                        tMaxZ += dz;
-                        hit.faceNormal = new Vector3i(0, 0, -stepZ);
-                    }
-                }
-            }
-
-            return false;
-        }
-
         //clamps a body's velocity based on the max vel
         public static void ClampVelocity(PhysicsObj body)
         {
@@ -116,7 +40,7 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             for (int z = minZ; z <= maxZ; z++)
             {
-                BlockState block = world.GetBlockState(new Vector3(x, y, z));
+                BlockState block = WorldData.GetBlockState(new Vector3(x, y, z), world);
 
                 if (!block.DetectsCollision) continue;
                 if (!block.IsPhysicsSolid) continue;
@@ -144,6 +68,7 @@ namespace OurCraft.Physics.System
             || PointHasGroundBelow(world, new(box.max.X - e, y, box.max.Z - e), dropCheckDist);
         }
 
+        //checks if a point has solid ground below it within a certain distance
         static bool PointHasGroundBelow(ChunkManager world, Vector3d point, float dist)
         {
             int x = (int)Math.Floor(point.X);
@@ -153,7 +78,7 @@ namespace OurCraft.Physics.System
 
             for (int y = yBot; y <= yTop; y++)
             {
-                BlockState block = world.GetBlockState(new Vector3(x, y, z));
+                BlockState block = WorldData.GetBlockState(new Vector3(x, y, z), world);
                 if (block.DetectsCollision && block.IsPhysicsSolid) return true;
             }
             return false;
@@ -190,7 +115,7 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             {
                  Vector3d blockPos = new Vector3(x, y, z);
-                 BlockState block = world.GetBlockState(blockPos);
+                 BlockState block = WorldData.GetBlockState(blockPos, world);
 
                  if (!block.IsPhysicsSolid) continue;
 
@@ -247,7 +172,7 @@ namespace OurCraft.Physics.System
                     for (int y = minY; y <= maxY; y++)
                     {
                         Vector3d blockPos = new Vector3(x, y, z);
-                        BlockState block = world.GetBlockState(blockPos);
+                        BlockState block = WorldData.GetBlockState(blockPos, world);
                         if (!block.IsPhysicsSolid) continue;
 
                         CollisionShape blockShape = block.GetCollisionShape();
@@ -290,7 +215,7 @@ namespace OurCraft.Physics.System
 
             void SampleFace(int bx, int by, int bz, bool checkX, bool posDir)
             {
-                BlockState block = world.GetBlockState(new Vector3(bx, by, bz));
+                BlockState block = WorldData.GetBlockState(new Vector3(bx, by, bz), world);
                 if (!block.DetectsCollision || !block.IsPhysicsSolid) return;
 
                 foreach (var blockBox in block.GetCollisionShape().aabbs)

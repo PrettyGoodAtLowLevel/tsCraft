@@ -1,4 +1,5 @@
-﻿using OurCraft.Blocks.Block_Properties;
+﻿using OpenTK.Mathematics;
+using OurCraft.Blocks.Block_Properties;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics.ChunkRendering;
 using OurCraft.Terrain_Generation;
@@ -26,10 +27,12 @@ namespace OurCraft.World.WorldData
         public List<ushort> lightSources = [];
 
         //mesh data
-        public ChunkMeshData SolidGeo { get; private set; }
-        public ChunkMeshData TransparentGeo { get; private set; }
-        public ChunkMeshDataInfo SolidGeoData;
-        public ChunkMeshDataInfo TransparentGeoData;
+        public SubChunkMesh SolidGeoGPU { get; private set; }
+        public SubChunkMesh TransparentGeoGPU { get; set; }
+        public GPUMeshHandle SolidHandle;
+        public GPUMeshHandle TransparentHandle;
+        public Vector3d ChunkMin { get; private set; }
+        public Vector3d ChunkMax { get; private set; }
 
         public SubChunk(Chunk parent, int yPos)
         {
@@ -38,14 +41,23 @@ namespace OurCraft.World.WorldData
 
             palette = new BlockPalette();
             blockIndices = new ByteBlockStorage(SUBCHUNK_SIZE * SUBCHUNK_SIZE * SUBCHUNK_SIZE);
-            SolidGeo = new ChunkMeshData();
-            TransparentGeo = new ChunkMeshData(); 
+
+            SolidGeoGPU = new();
+            TransparentGeoGPU = new();
+
+            ChunkMin = new Vector3d(parent.ChunkPos.X * CHUNK_WIDTH, ChunkYPos * SUBCHUNK_SIZE, parent.ChunkPos.Z * CHUNK_WIDTH);
+            ChunkMax = ChunkMin + new Vector3d(CHUNK_WIDTH, SUBCHUNK_SIZE, CHUNK_WIDTH);
         }       
 
-        public void ClearMesh()
+        public void ClearCpuMesh()
         {
-            SolidGeo.ClearMesh();
-            TransparentGeo.ClearMesh();
+            SolidGeoGPU.ClearCpuData();
+            TransparentGeoGPU.ClearCpuData();
+        }
+
+        public bool HasMesh()
+        { 
+            return SolidGeoGPU.HasVertexData() || TransparentGeoGPU.HasVertexData();
         }
 
         public BlockState GetBlockState(int x, int y, int z)

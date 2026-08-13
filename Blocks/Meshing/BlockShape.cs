@@ -50,7 +50,7 @@ namespace OurCraft.Blocks.Meshing
         public bool IsTranslucent { get; set; } = false;
 
         //how does this block shape get added to the world based on state
-        public virtual void AddBlockMesh(Vector3 pos, NeighborBlocks nb, ChunkMeshData mesh, ChunkSectionNeighbors nc) { }
+        public virtual void AddBlockMesh(Vector3 pos, NeighborBlocks nb, SubChunkMesh mesh, ChunkSectionNeighbors nc) { }
 
         //gets the face type from a specified block state
         public virtual FaceType GetBlockFace(CubeFaces faceSide, BlockState state) { return FaceType.FULLBLOCK; }
@@ -60,20 +60,13 @@ namespace OurCraft.Blocks.Meshing
         {
             switch (name)
             {
-                case "Bottom":
-                    return CubeFaces.BOTTOM;
-                case "Top":
-                    return CubeFaces.TOP;
-                case "Front":
-                    return CubeFaces.FRONT;
-                case "Back":
-                    return CubeFaces.BACK;
-                case "Right":
-                    return CubeFaces.RIGHT;
-                case "Left":
-                    return CubeFaces.LEFT;
-                default:
-                    return CubeFaces.BOTTOM;
+                case "Bottom": return CubeFaces.BOTTOM;
+                case "Top": return CubeFaces.TOP;
+                case "Front": return CubeFaces.FRONT;
+                case "Back": return CubeFaces.BACK;
+                case "Right": return CubeFaces.RIGHT;
+                case "Left": return CubeFaces.LEFT;
+                default: return CubeFaces.BOTTOM;
             }
         }
 

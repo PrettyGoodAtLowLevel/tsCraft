@@ -1,4 +1,5 @@
 ﻿using OurCraft.Blocks.BlockData;
+using OurCraft.Terrain_Generation.Data;
 using OurCraft.Terrain_Generation.SurfaceFeatures;
 
 namespace OurCraft.Terrain_Generation.Registries
@@ -9,38 +10,28 @@ namespace OurCraft.Terrain_Generation.Registries
         static readonly Dictionary<string, SurfaceFeature> featureMap = [];      
 
         //loads all surface features, put surface features you want in game here
-        public static void InitSurfaceFeatures()
+        public static void InitSurfaceFeatures(string rootFolder)
         {
-            OakTreeJson.LoadJsonConfig("OakTree.json");
-            OakTreeJson.LoadJsonConfig("JungleOakTree.json");
-            OakTreeJson.LoadJsonConfig("BirchOakTree.json");
-            OakTreeJson.LoadJsonConfig("SpruceOakTree.json");
-            OakTreeJson.LoadJsonConfig("AutumnOakTree.json");
-            OakTreeJson.LoadJsonConfig("CrimsonOakTree.json");
+            string[] files = Directory.GetFiles(rootFolder, "*.json", SearchOption.AllDirectories);
 
-            SpruceTreeJson.LoadJsonConfig("SpruceTree.json");
-            SpruceTreeJson.LoadJsonConfig("FrozenSpruceTree.json");
-            SpruceTreeJson.LoadJsonConfig("CherrySpruceTree.json");
-            SpruceTreeJson.LoadJsonConfig("CrimsonSpruceTree.json");
-            SpruceTreeJson.LoadJsonConfig("AutumnSpruceTree.json");
+            foreach (string file in files)
+            {
+                RegisterFeature(file);
+            }
+        }
 
-            MegaSpruceTreeJson.LoadJsonConfig("MegaSpruceTree.json");
-            MegaSpruceTreeJson.LoadJsonConfig("AutumnMegaSpruceTree.json");
-            MegaSpruceTreeJson.LoadJsonConfig("CrimsonMegaSpruceTree.json");
-
-            JungleTreeJson.LoadJsonConfig("JungleTree.json");
-            
-            FallenLogJson.LoadJsonConfig("FallenOakLog.json");
-            FallenLogJson.LoadJsonConfig("FallenJungleLog.json");
-
-            PlantJson.LoadJsonConfig("GrassPlant.json");
-            CactusJson.LoadJsonConfig("Cactus.json");
-
-            BushJson.LoadJsonConfig("OakBush.json");
-            BushJson.LoadJsonConfig("JungleBush.json");
-
-            BoulderJson.LoadJsonConfig("StoneBoulder.json");
-            BoulderJson.LoadJsonConfig("IceBoulder.json");
+        //finds correct surface feature and then registers it to surface feature registry
+        public static void RegisterFeature(string fileName)
+        {
+            if (fileName.Contains("OakTree"))        { OakTreeJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("MegaSpruceTree")) { MegaSpruceTreeJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("SpruceTree"))     { SpruceTreeJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("Log"))            { FallenLogJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("Bush"))           { BushJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("Boulder"))        { BoulderJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("Cactus"))         { CactusJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("Plant"))          { PlantJson.LoadJsonConfig(fileName); return; }
+            if (fileName.Contains("JungleTree"))     { JungleTreeJson.LoadJsonConfig(fileName); return; }
         }
 
         //tries to get a feature, if not found returns empty feature

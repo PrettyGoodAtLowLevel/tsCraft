@@ -1,10 +1,10 @@
 ﻿using OurCraft.Utility;
 using System.Text.Json;
 
-namespace OurCraft.Terrain_Generation.Registries
+namespace OurCraft.Terrain_Generation.Noise
 {
     //contains all the spline data information for world gen
-    public static class SplineRegistry
+    public static class SplineRouter
     {
         //determines land vs ocean
         public static readonly SplineGraph regionSpline = SplineJson.LoadSpline("RegionSpline.json");

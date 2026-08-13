@@ -34,7 +34,6 @@ namespace OurCraft.Graphics.Settings
 
             Renderer.brightPassShader.Create("Post Processing/fullscreen.vert", "Post Processing/bloom.frag");
             Renderer.blurShader.Create("Post Processing/fullscreen.vert", "Post Processing/blur.frag");
-            Renderer.godRaysShader.Create("Post Processing/fullscreen.vert", "Post Processing/god_rays.frag");
 
             Renderer.skyShader.Create("Sky/sky.vert", "Sky/sky.frag");
             Renderer.shadowShader.Create("Shadows/shadow.vert", "Shadows/shadow.frag");
@@ -60,11 +59,6 @@ namespace OurCraft.Graphics.Settings
 
             Renderer.blurShader.Activate();
             Renderer.blurShader.SetInt("sceneTex", 1);
-
-            //setup textures
-            Renderer.godRaysShader.Activate();
-            Renderer.godRaysShader.SetInt("sceneTex", 0);
-            Renderer.godRaysShader.SetInt("depthTex", 1);
         }
 
         //sets up the shader uniforms for post processing
@@ -76,7 +70,6 @@ namespace OurCraft.Graphics.Settings
             Renderer.postShader.SetFloat("vignetteStrength", Renderer.Settings.ColorGrading.Vignette);
             Renderer.postShader.SetVector3("tintColor", Renderer.Settings.ColorGrading.TintColor);
             Renderer.postShader.SetFloat("tintIntensity", Renderer.Settings.ColorGrading.TintStrength);
-            Renderer.postShader.SetFloat("godRaysIntensity", Renderer.Settings.GodRays.Intensity);
             Renderer.postShader.SetFloat("bloomIntensity", Renderer.Settings.Bloom.Intensity);
 
             Renderer.brightPassShader.Activate();
@@ -86,14 +79,6 @@ namespace OurCraft.Graphics.Settings
             Renderer.blurShader.Activate();
             Renderer.blurShader.SetVector2("Resolution", new Vector2(Renderer.screenWidth / Renderer.Settings.Bloom.DownsampleFactor,
             Renderer.screenHeight / Renderer.Settings.Bloom.DownsampleFactor));
-
-            Renderer.godRaysShader.Activate();
-            Renderer.godRaysShader.SetFloat("density", Renderer.Settings.GodRays.Density);
-            Renderer.godRaysShader.SetFloat("decay", Renderer.Settings.GodRays.Decay);
-            Renderer.godRaysShader.SetFloat("exposure", Renderer.Settings.GodRays.Exposure);
-            Renderer.godRaysShader.SetFloat("weight", Renderer.Settings.GodRays.Weight);
-            Renderer.godRaysShader.SetInt("samples", Renderer.Settings.GodRays.Samples);
-            Renderer.godRaysShader.SetVector3("rayColor", Renderer.Settings.GodRays.Color);
         }
 
         //quick setup for chunk shaders to be used for both solid and transparent shaders

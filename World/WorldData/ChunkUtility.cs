@@ -50,6 +50,55 @@ namespace OurCraft.World.WorldData
         }
     }
 
+    //represents a region position
+    public struct RegionCoord : IEquatable<RegionCoord>
+    {
+        public int X { get; private set; }
+        public int Z { get; private set; }
+
+        public RegionCoord(int x, int z)
+        {
+            X = x; Z = z;
+        }
+
+        public static bool operator ==(RegionCoord one, RegionCoord other)
+        {
+            return one.X == other.X && one.Z == other.Z;
+        }
+
+        public static bool operator !=(RegionCoord one, RegionCoord other)
+        {
+            return !(one == other);
+        }
+
+        public override readonly string ToString()
+        {
+            return $"X: {X}, Z: {Z}";
+        }
+
+        //hashing
+        public readonly override bool Equals(object? obj)
+        {
+            return obj is RegionCoord other && Equals(other);
+        }
+
+        public readonly bool Equals(RegionCoord other)
+        {
+            return this == other;
+        }
+
+        public readonly override int GetHashCode()
+        {
+            unchecked //allows wraparound on overflow
+            {
+                int hash = 17;
+                hash = hash * 31 + X;
+                hash = hash * 31 + Z;
+                return hash;
+            }
+        }
+    }
+
     //represents a chunks generation state
     public enum ChunkState
     {

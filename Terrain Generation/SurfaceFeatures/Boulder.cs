@@ -1,8 +1,10 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Utility;
 using OurCraft.Terrain_Generation.Noise;
+using OurCraft.Terrain_Generation.Data;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Terrain_Generation.SurfaceFeatures
 {
@@ -17,6 +19,7 @@ namespace OurCraft.Terrain_Generation.SurfaceFeatures
             this.stoneBlock = stoneBlock;
             this.localMin = new Vector3i(-MAX_RADIUS, 0, -MAX_RADIUS);
             this.localMax = new Vector3i(MAX_RADIUS, MAX_RADIUS * 2, MAX_RADIUS);
+            canPlaceUnderWater = true;
         }
 
         //check if center + radius in chunk
@@ -30,7 +33,7 @@ namespace OurCraft.Terrain_Generation.SurfaceFeatures
             for (int i = 0; i < MAX_RADIUS * 2; i++)
             {
                 BlockState state = target.GetBlockStateUnsafe(localX, startPos.Y + i, localZ);
-                if (state != Block.AIR) return false;
+                if (state.IsPhysicsSolid) return false;
             }
             return true;
         }

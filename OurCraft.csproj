@@ -34,6 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Graphics\EntityRendering\ModelLoading\Animation\" />
     <Folder Include="Resources\Data\WorldGen\Structures\" />
   </ItemGroup>
 

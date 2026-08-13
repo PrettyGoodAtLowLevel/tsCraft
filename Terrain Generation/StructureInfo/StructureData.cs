@@ -1,4 +1,5 @@
 ﻿using OpenTK.Mathematics;
+using OurCraft.Terrain_Generation.Data;
 
 namespace OurCraft.Terrain_Generation.StructureInfo
 {

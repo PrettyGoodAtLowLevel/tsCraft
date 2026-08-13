@@ -4,7 +4,7 @@ using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.Terrain_Generation.StructureInfo;
 using OurCraft.Utility;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Gameplay
 {

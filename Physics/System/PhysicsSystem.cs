@@ -3,7 +3,7 @@ using OurCraft.Blocks.BlockData;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utility;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Physics.System
 {
@@ -40,6 +40,12 @@ namespace OurCraft.Physics.System
 
                 body.acceleration -= Gravity * body.gravityModifer;
             }
+
+            //build spatial hash from the newly resolved positions.
+            EntityPhysicsResolver.Broadphase(Components);
+
+            //add horizontal entity pushing acceleration.
+            EntityPhysicsResolver.ResolvePushes();
         }
 
         //adds air friction you skibidi
@@ -84,6 +90,7 @@ namespace OurCraft.Physics.System
 
             body.inFluid = false;
             body.underWater = false;
+            body.touchingClimbable = false;
             if (body.noClip) { body.position += move;  body.velocity = vel;  return; }
 
             //y axis
@@ -146,17 +153,19 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             for (int z = minZ; z <= maxZ; z++)
             {
-                 BlockState block = world.GetBlockState(new Vector3(x, y, z));
+                 BlockState block = WorldData.GetBlockState(new Vector3(x, y, z), world);
                  CollisionShape colShape = block.GetCollisionShape();
 
                  foreach (var aabb in colShape.aabbs)
                  {
                     if (!block.DetectsCollision) continue;
 
-                    if (!block.IsPhysicsSolid)
-                    {
-                        BlockPhysics blockPhysics = block.GetBlockPhysics();
+                    BlockPhysics blockPhysics = block.GetBlockPhysics();
+                    if (blockPhysics.isClimbable && AABBHelpers.IntersectsLocal(aabb, rbBox, new Vector3d(x, y, z), Vector3d.Zero))
+                        body.touchingClimbable = true;
 
+                    if (!block.IsPhysicsSolid)
+                    {                        
                         if (blockPhysics.isFluid && AABBHelpers.IntersectsLocal(aabb, rbBox, new Vector3d(x, y, z), Vector3d.Zero))
                         if (blockPhysics.isFluid && AABBHelpers.IntersectsLocal(aabb, rbBox, new Vector3d(x, y, z), Vector3d.Zero))
                         {

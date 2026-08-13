@@ -4,7 +4,7 @@ using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Utility;
 using System.Text.Json;
 
-namespace OurCraft.Terrain_Generation
+namespace OurCraft.Terrain_Generation.Data
 {
     //represents how a deposit is placed in the world and what shape it takes on
     public enum DepositShape
@@ -91,9 +91,7 @@ namespace OurCraft.Terrain_Generation
 
         public static DepositJson LoadDepositConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "Deposits/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<DepositJson>(json, options);

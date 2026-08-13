@@ -2,7 +2,8 @@
 using OurCraft.Blocks.Block_Properties;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
-using OurCraft.World.WorldData;
+using OurCraft.Physics.PhysicsData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.Block_Implementations
 {
@@ -17,13 +18,23 @@ namespace OurCraft.Blocks.Block_Implementations
         //nothing special just add the block on the face the player is looking at
         public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
         {
-            world.SetBlockState(globalPos + hitNormal, DefaultState);
+            WorldData.SetBlockState(globalPos + hitNormal, DefaultState, world);
         }
 
         //light can pass through non full blocks
         public override bool IsLightPassable(BlockState state)
         {
             return true;
+        }
+
+        public override bool DetectsCollision(BlockState state)
+        {
+            return true;
+        }
+
+        public override CollisionShape GetCollisionShape(BlockState state)
+        {
+            return CollisionShapeData.FullBlock;
         }
 
         //light can pass through this block
@@ -41,7 +52,7 @@ namespace OurCraft.Blocks.Block_Implementations
             BlockState leaves = BlockRegistry.GetDefaultBlockState("Oak Leaves");
             for(int y = pos.Y; y < pos.Y + 5; y++)
             {               
-                world.SetBlock(new Vector3d(pos.X, y, pos.Z), log.With(BlockLog.AXIS, Axis.Y));
+                WorldData.SetBlock(new Vector3d(pos.X, y, pos.Z), log.With(BlockLog.AXIS, Axis.Y), world);
             }
 
             //place first leaves
@@ -63,7 +74,7 @@ namespace OurCraft.Blocks.Block_Implementations
         }
 
         //place a ring of leaves with a set position and radius
-        public void PlaceRing(Vector3i startPos, int radius, int offsetY, BlockState leavesBlock, ChunkManager world, bool ignoreCenter = true)
+        public static void PlaceRing(Vector3i startPos, int radius, int offsetY, BlockState leavesBlock, ChunkManager world, bool ignoreCenter = true)
         {
             for (int x = startPos.X - radius; x <= startPos.X + radius; x++)
             {
@@ -74,13 +85,13 @@ namespace OurCraft.Blocks.Block_Implementations
 
                     //skip corners only (dx and dz both at extreme ends)
                     if (Math.Abs(dx) == radius && Math.Abs(dz) == radius || dx == 0 && dz == 0 && ignoreCenter) continue;
-                    world.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock);
+                    WorldData.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock, world);
                 }
             }
         }
 
         //place a sqaure shape of leaves with a set position and radius, keep corners
-        public void PlaceSquare(Vector3i startPos, int radius, int offsetY, BlockState leavesBlock, ChunkManager world, bool ignoreCenter = true)
+        public static void PlaceSquare(Vector3i startPos, int radius, int offsetY, BlockState leavesBlock, ChunkManager world, bool ignoreCenter = true)
         {
             for (int x = startPos.X - radius; x <= startPos.X + radius; x++)
             {
@@ -89,7 +100,7 @@ namespace OurCraft.Blocks.Block_Implementations
                     int dx = x - startPos.X;
                     int dz = z - startPos.Z;
                     if (dx == 0 && dz == 0 && ignoreCenter) continue;
-                    world.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock);
+                    WorldData.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock, world);
                 }
             }
         }

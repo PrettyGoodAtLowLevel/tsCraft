@@ -3,7 +3,7 @@ using OurCraft.Blocks.Block_Properties;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Terrain_Generation.StructureInfo;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.BlockData
 {

@@ -3,9 +3,9 @@ using OurCraft.Blocks.Block_Properties;
 using OurCraft.Physics;
 using OurCraft.Utility;
 using OurCraft.Blocks.Meshing;
-using OurCraft.World.WorldData;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Blocks.BlockData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.Block_Implementations
 {
@@ -41,8 +41,8 @@ namespace OurCraft.Blocks.Block_Implementations
             else if (hitNormal.Y == -1) stateToPlace = SlabType.Top;
 
             BlockState state = DefaultState.With(SLAB_TYPE, stateToPlace);
-            if (stateToPlace == SlabType.Double) world.SetBlockState(globalPos, state);
-            else world.SetBlockState(globalPos + hitNormal, state);
+            if (stateToPlace == SlabType.Double) WorldData.SetBlockState(globalPos, state, world);
+            else WorldData.SetBlockState(globalPos + hitNormal, state, world);
         }
 
         //get the AABB if slab was placed in world spot

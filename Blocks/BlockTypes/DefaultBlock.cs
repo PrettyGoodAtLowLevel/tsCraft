@@ -2,7 +2,7 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.Block_Implementations
 {
@@ -12,6 +12,7 @@ namespace OurCraft.Blocks.Block_Implementations
         public bool detectsCollision = false;
         public bool physicsSolid = false;
         public bool isFluid = false;
+        public bool climbable = false;
 
         public Vector3i blockLightLevel = Vector3i.Zero;
         public int skyLightAttenuation = 0;
@@ -23,7 +24,7 @@ namespace OurCraft.Blocks.Block_Implementations
 
         public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
         {
-            world.SetBlockState(globalPos + hitNormal, DefaultState);
+            WorldData.SetBlockState(globalPos + hitNormal, DefaultState, world);
         }
 
         public override bool IsLightPassable(BlockState state)
@@ -59,6 +60,7 @@ namespace OurCraft.Blocks.Block_Implementations
                 wallFriction = this.wallFriction,
                 bounce = this.bounce,
                 isFluid = this.isFluid,
+                isClimbable = this.climbable
             };
         }
 

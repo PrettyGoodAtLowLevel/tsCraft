@@ -1,4 +1,5 @@
 {
+  "UseInWorldGen": true,
   "Name": "Jungle",
   "Temperature": "Hot",
   "Humidity": "Humid",

@@ -3,6 +3,7 @@ using OurCraft.Terrain_Generation.Noise;
 using OurCraft.Terrain_Generation.Registries;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 using OurCraft.World.WorldGeneration.Terrain_Gen;
 
 namespace OurCraft.World.WorldGeneration
@@ -24,36 +25,22 @@ namespace OurCraft.World.WorldGeneration
             if (chunk.GetState() != ChunkState.Initialized) return;
             ChunkInitializer.InitSubChunks(chunk);
 
-            //create noise regions
-            NoiseRegion[,] noiseRegions = new NoiseRegion[CHUNK_WIDTH, CHUNK_WIDTH];
-
-            for (int z = 0; z < CHUNK_WIDTH; z++)
-            {
-                for (int x = 0; x < CHUNK_WIDTH; x++)
-                {
-                    int globalX = chunk.ChunkPos.X * CHUNK_WIDTH + x;
-                    int globalZ = chunk.ChunkPos.Z * CHUNK_WIDTH + z;
-                    NoiseRegion noiseRegion = OverworldGenerator.GetTerrainRegion(globalX, globalZ);
-                    //NoiseRegion noiseRegion = new NoiseRegion(130, 0, BiomeRegistry.EmptyBiome, 0, 0);
-                    noiseRegions[x, z] = noiseRegion;
-                }
-            }
+            //create noise regions           
+            bool flatWorld = WorldGenSettings.GetTerrainType() == TerrainType.Flat;
+            NoiseRegion[,] noiseRegions = GetNoiseRegions(flatWorld, chunk);
 
             //use noise regions & create blocks
             foreach (var subChunk in chunk.SubChunks) DensityGenerator.CreateDensityMap(subChunk, noiseRegions);
             foreach (var subChunk in chunk.SubChunks) BiomePainter.SurfacePaint(subChunk, noiseRegions);
-            foreach (var subChunk in chunk.SubChunks) CaveGenerator.CarveCaves(subChunk, noiseRegions);
+            if (!flatWorld) foreach (var subChunk in chunk.SubChunks) CaveGenerator.CarveCaves(subChunk, noiseRegions);
 
-            DepositGenerator.GenerateDeposits(chunk);        
-            StructureGenerator.StructureStart(chunk);
-            StructurePlacer.PlaceStructures(chunk);
-            FeatureGenerator.FeatureSeed(chunk, noiseRegions);
-
-            chunk.SetState(ChunkState.Terrain_Set);
+            if (WorldGenSettings.GenerateOres())DepositGenerator.GenerateDeposits(chunk);
+            if (WorldGenSettings.GenerateStructures()) { StructureGenerator.StructureStart(chunk); StructurePlacer.PlaceStructures(chunk); }
+            if (WorldGenSettings.GenerateFeatures())FeatureGenerator.FeatureSeed(chunk, noiseRegions);
         }
 
         //sorts all intersected structures within a chunk, and places the intersected blocks
-        public static void PlaceFeaturesAndStructures(Chunk target, ChunkManager world, int radius = 1)
+        public static void PlaceFeatures(Chunk target, ChunkManager world, int radius = 1)
         {
             var featuresToPlace = FeatureGenerator.CollectFeatures(target, world, radius);
             FeatureGenerator.SortFeatures(featuresToPlace);
@@ -64,8 +51,37 @@ namespace OurCraft.World.WorldGeneration
             //init lightmap
             target.MaxSolidY = ChunkInitializer.GetChunkMaxSolidY(target) + 2;
             ChunkInitializer.InitLightMap(target, target.MaxSolidY);
+        }
 
-            target.SetState(ChunkState.Structures_Placed);
+        //gets the noise regions of the chunk
+        public static NoiseRegion[,] GetNoiseRegions(bool flatWorld, Chunk chunk)
+        {
+            NoiseRegion[,] noiseRegions = new NoiseRegion[CHUNK_WIDTH, CHUNK_WIDTH];
+
+            if (flatWorld)
+            {
+                for (int z = 0; z < CHUNK_WIDTH; z++)
+                {
+                    for (int x = 0; x < CHUNK_WIDTH; x++)
+                    {
+                        NoiseRegion noiseRegion = new(130, 0, BiomeRegistry.EmptyBiome, 0, 0);
+                        noiseRegions[x, z] = noiseRegion;
+                    }
+                }
+                return noiseRegions;
+            }
+
+            for (int z = 0; z < CHUNK_WIDTH; z++)
+            {
+                for (int x = 0; x < CHUNK_WIDTH; x++)
+                {
+                    int globalX = chunk.ChunkPos.X * CHUNK_WIDTH + x;
+                    int globalZ = chunk.ChunkPos.Z * CHUNK_WIDTH + z;
+                    NoiseRegion noiseRegion = OverworldGenerator.GetTerrainRegion(globalX, globalZ);
+                    noiseRegions[x, z] = noiseRegion;
+                }
+            }
+            return noiseRegions;
         }
     }
 }

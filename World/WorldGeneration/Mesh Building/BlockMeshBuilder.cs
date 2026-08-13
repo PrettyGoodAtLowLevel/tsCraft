@@ -12,7 +12,7 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
     {
         //builds geometry from cached block model uses ao helper methods and uv sampling helpers
         public static void BuildFromCachedModel(CachedBlockModel model, Vector3 pos, NeighborBlocks nb,
-        ChunkMeshData mesh, ChunkSectionNeighbors nc)
+        SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {
             //neighbors array indexed by CubeFaces order used across your code
             BlockState[] neighbors = [nb.bottom, nb.top, nb.front, nb.back, nb.right, nb.left];
@@ -45,7 +45,7 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
         //adds a model face based on cuboid from/to and atlas uv rectangle (u0,v0,u1,v1).
         //uses the same AO corner ordering as blockmeshbuilder AddFullFace/AddSlab methods.        
         private static void AddModelFace(Vector3 blockPos, CachedCuboid cuboid, CubeFaces face, float u0, float v0, float u1, float v1,
-        ChunkMeshData mesh, bool sampleInner, ChunkSectionNeighbors nc, byte flags, ushort texID)
+        SubChunkMesh mesh, bool sampleInner, ChunkSectionNeighbors nc, byte flags, ushort texID)
         {
             CachedCuboid c = cuboid;
 
@@ -79,7 +79,7 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
 
         //addQuad that uses explicit atlas-normalized u/v rectangle (u0,v0,u1,v1).
         private static void AddQuadUV(Vector3 pos, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3,
-        float u0, float v0, float u1, float v1, ChunkMeshData mesh, bool sampleInner, CubeFaces face, ChunkSectionNeighbors nc, byte flags, ushort texID)
+        float u0, float v0, float u1, float v1, SubChunkMesh mesh, bool sampleInner, CubeFaces face, ChunkSectionNeighbors nc, byte flags, ushort texID)
         {
             //get ao and smooth lighting offsets
             int oX = face == CubeFaces.LEFT ? -1 : face == CubeFaces.RIGHT ? 1 : 0;
@@ -123,7 +123,7 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
         }
 
         //x shaped blocks are hard to represent in cuboids so this is a sole helper method for adding them
-        public static void BuildXGrass(Vector3 pos, ushort texID, ChunkMeshData mesh, ChunkSectionNeighbors nc)
+        public static void BuildXGrass(Vector3 pos, ushort texID, SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {
             float eps = 0.001f; //small inset to avoid z-fighting
             ushort light = ChunkNeighborHelpers.GetLightSafe((int)pos.X, (int)pos.Y, (int)pos.Z, 0, 0, 0, nc);
@@ -148,7 +148,7 @@ namespace OurCraft.World.WorldGeneration.Mesh_Building
         }
 
         //add quad from raw vertices
-        private static void AddGrassQuad(Vector3 pos, Vector3 v0, Vector3 v1, Vector3 v2, Vector3 v3, ushort texID, ChunkMeshData mesh, ushort lightValue)
+        private static void AddGrassQuad(Vector3 pos, Vector3 v0, Vector3 v1, Vector3 v2, Vector3 v3, ushort texID, SubChunkMesh mesh, ushort lightValue)
         {
             byte f0 = v0.Y > 0.5f ? (byte)AnimationType.Leaves : (byte)AnimationType.None;
             byte f1 = v1.Y > 0.5f ? (byte)AnimationType.Leaves : (byte)AnimationType.None;

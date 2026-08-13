@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.BlockData
 {

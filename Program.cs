@@ -1,6 +1,8 @@
-﻿using OpenTK.Windowing.Common;
+﻿using OpenTK.Graphics.OpenGL4;
+using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OurCraft;
+using OpenTK;
 
 //create modern OpenGL context
 var nativeSettings = new NativeWindowSettings()
@@ -15,7 +17,7 @@ var nativeSettings = new NativeWindowSettings()
 
     //default settings
     Profile = ContextProfile.Core,
-    Flags = ContextFlags.ForwardCompatible,
+    Flags = ContextFlags.Default,
 };
 
 using var game = new Game(nativeSettings);

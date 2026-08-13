@@ -19,7 +19,7 @@ namespace OurCraft.Blocks.Meshing.ModelShapes
         }
 
         //add block shape
-        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, ChunkMeshData mesh, ChunkSectionNeighbors nc)
+        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {
             BlockMeshBuilder.BuildXGrass(pos, (ushort)Tex, mesh, nc);
         }

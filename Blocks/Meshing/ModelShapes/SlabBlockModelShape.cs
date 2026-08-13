@@ -21,7 +21,7 @@ namespace OurCraft.Blocks.Meshing.ModelShapes
         }
 
         //add slab type mesh
-        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, ChunkMeshData mesh, ChunkSectionNeighbors nc)
+        public override void AddBlockMesh(Vector3 pos, NeighborBlocks nb, SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {
             SlabType type = nb.thisState.GetProperty(SlabBlock.SLAB_TYPE);
 

@@ -1,5 +1,6 @@
 ﻿{
-  "Name": "Empty",
+  "UseInWorldGen": false,
+  "Name": "EmptyBiome",
   "Temperature": "Warm",
   "Humidity": "Dry",
   "Vegetation": "Barren",

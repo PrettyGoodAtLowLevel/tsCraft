@@ -17,9 +17,7 @@ namespace OurCraft.Terrain_Generation.StructureInfo
         //loads json config into c# object
         public static StructureJson LoadConfig(string fileName)
         {
-            string filePath = FileConstants.WORLD_GEN_DATA_PATH + "StructureJsons/";
-            string path = filePath + fileName;
-            string json = File.ReadAllText(path);
+            string json = File.ReadAllText(fileName);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var result = JsonSerializer.Deserialize<StructureJson>(json, options);

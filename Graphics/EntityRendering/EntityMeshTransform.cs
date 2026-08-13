@@ -3,6 +3,7 @@ using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.EntityRendering
 {
+    //contains a mesh cuboid for an entity render part
     public class EntityMeshTransform
     {
         public EntityPart part;

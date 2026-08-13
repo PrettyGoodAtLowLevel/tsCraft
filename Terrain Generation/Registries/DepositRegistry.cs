@@ -1,4 +1,6 @@
-﻿namespace OurCraft.Terrain_Generation.Registries
+﻿using OurCraft.Terrain_Generation.Data;
+
+namespace OurCraft.Terrain_Generation.Registries
 {
     //contains all ores in a ore map
     public static class DepositRegistry
@@ -6,19 +8,14 @@
         static readonly Dictionary<string, Deposit> depositMap = [];
 
         //put all deposits you want to load here
-        public static void InitDeposits()
+        public static void InitDeposits(string rootFolder)
         {
-            Deposit.RegisterDeposit("GravelOre.json");
-            Deposit.RegisterDeposit("DirtOre.json");
+            string[] files = Directory.GetFiles(rootFolder, "*.json", SearchOption.AllDirectories);
 
-            Deposit.RegisterDeposit("LapizOre.json");
-            Deposit.RegisterDeposit("EmeraldOre.json");
-            Deposit.RegisterDeposit("RedstoneOre.json");
-
-            Deposit.RegisterDeposit("SurfaceGravel.json");
-            Deposit.RegisterDeposit("SurfaceDirt.json");
-
-            Deposit.RegisterDeposit("IcePatch.json");
+            foreach (string file in files)
+            {
+                Deposit.RegisterDeposit(file);
+            }
         }
 
         public static Deposit GetDeposit(string name)

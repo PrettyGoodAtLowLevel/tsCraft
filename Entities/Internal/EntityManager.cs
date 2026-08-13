@@ -6,7 +6,7 @@ using OurCraft.Entities.Components.Visuals;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
 using OurCraft.Utility;
-using OurCraft.World.WorldData;
+using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Internal
 {
@@ -91,7 +91,8 @@ namespace OurCraft.Entities.Internal
             viewModel.AddComponent<ViewModelSway>();
             EntityRender playerHand = viewModel.AddComponent<EntityRender>();          
             ViewBobbing viewBobbing = viewModel.AddComponent<ViewBobbing>();
-                   
+            PlayerHandAnimator handAnimator = viewModel.AddComponent<PlayerHandAnimator>();
+
             i.orientation = camera.Transform;
             c.OnStart();
 
@@ -99,6 +100,7 @@ namespace OurCraft.Entities.Internal
             playerHand.model.root.localScale *= Vector3.One * 0.65f;
             viewModel.Transform.localPosition = new Vector3d(0.125, -0.6, -0.115);
             viewBobbing.OnStart();
+            handAnimator.OnStart();
 
             SetPlayerEntity("Player");
         }
@@ -113,10 +115,11 @@ namespace OurCraft.Entities.Internal
             ConstantMovementSystem.Update(world, kb, ms);
             PhysicsSystem.Update(world, kb, ms);
 
-            DayNightCycleSystem.Update(world, kb, ms);
+            SkyColorSystem.Update(world, kb, ms);
 
             ViewModelSwaySystem.Update(world, kb, ms);
             ViewBobbingSystem.Update(world, kb, ms);
+            PlayerHandAnimatorSystem.Update(world, kb, ms);
         }
 
         //update physics every fixed timestep using accumlation
@@ -140,23 +143,21 @@ namespace OurCraft.Entities.Internal
     {
         public static List<DebugRenderBox> AllRenderBoxes => Components;
     }
-
     public class EntityRenderSystem : BaseSystem<EntityRender>
     {
         public static List<EntityRender> AllModels => Components;
     }
-
     public class CameraRenderSystem : BaseSystem<CameraRender>
     {
         public static CameraRender? Current { get; private set; }
         public static void SetActive(CameraRender camRender) => Current = camRender;
     }
-
     public class PlayerControllerSystem : BaseSystem<PlayerController> { }
     public class PlayerInteractionSystem : BaseSystem<PlayerInteractions> { }
     public class ConstantMovementSystem : BaseSystem<ConstantMovement> { }
-    public class DayNightCycleSystem : BaseSystem<SkyColorChanger> { }
+    public class SkyColorSystem : BaseSystem<SkyColorChanger> { }
     public class ViewModelSwaySystem : BaseSystem<ViewModelSway> { }
     public class ViewBobbingSystem : BaseSystem<ViewBobbing> { }
     public class PlayerStructurePlacerSystem : BaseSystem<PlayerStructurePlacer> { }
+    public class  PlayerHandAnimatorSystem : BaseSystem<PlayerHandAnimator> { }
 }

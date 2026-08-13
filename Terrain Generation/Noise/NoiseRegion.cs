@@ -1,4 +1,6 @@
-﻿namespace OurCraft.Terrain_Generation.Noise
+﻿using OurCraft.Terrain_Generation.Data;
+
+namespace OurCraft.Terrain_Generation.Noise
 {
     //represents a section of noise in the world
     public readonly struct NoiseRegion

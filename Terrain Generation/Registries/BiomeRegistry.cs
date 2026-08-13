@@ -1,4 +1,8 @@
-﻿namespace OurCraft.Terrain_Generation.Registries
+﻿using OpenTK.Graphics.ES20;
+using OurCraft.Terrain_Generation.Data;
+using System.Reflection.Metadata.Ecma335;
+
+namespace OurCraft.Terrain_Generation.Registries
 {
     //the biome data class holds all of the biomes and initializes them
     //it also provides a fast lookup table for searching through and finding biomes
@@ -10,22 +14,21 @@
         //for superflat worlds
         public static Biome EmptyBiome { get; private set; } = new Biome();
 
+        public static Dictionary<string, Biome> allBiomes = [];
         public readonly static List<Biome> worldGenBiomes = [];
         private static Biome[,,] biomeMap = new Biome[0, 0, 0];
 
         //loads up all the biomes 
-        public static void Init()
+        public static void Init(string rootFolder)
         {
-            EmptyBiome = LoadBiomeQuick("EmptyBiome.json", addToWorldGen:false);
+            string[] files = Directory.GetFiles(rootFolder, "*.json", SearchOption.AllDirectories);
+            foreach (string file in files)
+            {
+                LoadBiomeQuick(file);
+            }
 
-            LoadBiomeQuick("Forest.json");
-            LoadBiomeQuick("Tundra.json");
-            LoadBiomeQuick("FrozenPeaks.json");
-            LoadBiomeQuick("Taiga.json");        
-            LoadBiomeQuick("WeirdForest.json");
-            LoadBiomeQuick("Plains.json");
-            LoadBiomeQuick("Desert.json");
-
+            allBiomes.TryGetValue("EmptyBiome", out Biome? biome);
+            EmptyBiome = biome ?? new Biome();
             LoadBiomeTable();
         }
 
@@ -82,11 +85,45 @@
         }
 
         //helper method for quickly loading in biomes
-        public static Biome LoadBiomeQuick(string json, bool addToWorldGen = true)
+        public static Biome LoadBiomeQuick(string json)
         {
-            Biome biome = BiomeLoader.ToRuntimeBiome(BiomeLoader.LoadBiomeConfig(json));
-            if (addToWorldGen) worldGenBiomes.Add(biome);
+            BiomeJson biomeJson = BiomeLoader.LoadBiomeConfig(json);
+            Biome biome = BiomeLoader.ToRuntimeBiome(biomeJson);
+            allBiomes.Add(biome.Name, biome);
+            if (biomeJson.UseInWorldGen) TryAddBiome(biome);
             return biome;
+        }
+
+        //tries to add a biome to the world generation biomes, if it matches the current biome preset
+        public static void TryAddBiome(Biome biome)
+        {
+            BiomePreset preset = WorldGenSettings.GetBiomePresest();
+
+            TemperatureIndex temp = (TemperatureIndex)biome.TempIndex;
+            HumidityIndex humid = (HumidityIndex)biome.HumidIndex;
+            VegetationIndex veg = (VegetationIndex)biome.VegetationIndex;
+
+            if (preset == BiomePreset.WinterWonderland)
+                if (temp != TemperatureIndex.COLD && temp != TemperatureIndex.FREEZING) return;
+            
+            if (preset == BiomePreset.LushLavishland)
+                if (veg != VegetationIndex.DENSE) return;
+
+            if (preset == BiomePreset.Tropical)
+            {
+                if (humid != HumidityIndex.HUMID && humid != HumidityIndex.WET)
+                    return;
+
+                if (temp != TemperatureIndex.HOT && temp != TemperatureIndex.WARM)
+                    return;
+            }
+
+            if (preset == BiomePreset.Hell)
+            {
+                if (temp != TemperatureIndex.HOT) return;
+                if (humid != HumidityIndex.ARID) return;
+            }
+            worldGenBiomes.Add(biome);
         }
     }
 }
