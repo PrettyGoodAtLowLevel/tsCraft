@@ -8,7 +8,7 @@
   "PhysicsSolid": true,
   "IsFluid": false,
 
-  "Friction": 0.0,
+  "Friction": 3.0,
   "Bounce": 0.0,
   "WallFriction": 0.0,
 

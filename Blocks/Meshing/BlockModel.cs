@@ -26,6 +26,9 @@ namespace OurCraft.Blocks.Meshing
             //should sway or not
             public bool Sway { get; set; } = false;
 
+            //should water sway or not
+            public bool WaterSway { get; set; } = false;
+
             //start pos
             public float[] From { get; set; } = [];
 

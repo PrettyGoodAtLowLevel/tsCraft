@@ -42,9 +42,9 @@ namespace OurCraft.Physics.System
             double distance = 0.0;
             while (distance <= closestDistance && distance <= maxDistance)
             {
-                BlockState block = WorldData.GetBlockState(new Vector3(x, y, z),world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z),world);
 
-                if (block.DetectsCollision)
+                if (!block.Replaceable)
                 {
                     CollisionShape shape = block.GetCollisionShape();
                     foreach (var box in shape.aabbs)

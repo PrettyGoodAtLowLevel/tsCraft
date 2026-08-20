@@ -1,5 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
+using OurCraft.Blocks.BlockTypes;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData.ChunkManaging;
@@ -40,7 +41,7 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             for (int z = minZ; z <= maxZ; z++)
             {
-                BlockState block = WorldData.GetBlockState(new Vector3(x, y, z), world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
 
                 if (!block.DetectsCollision) continue;
                 if (!block.IsPhysicsSolid) continue;
@@ -78,7 +79,7 @@ namespace OurCraft.Physics.System
 
             for (int y = yBot; y <= yTop; y++)
             {
-                BlockState block = WorldData.GetBlockState(new Vector3(x, y, z), world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
                 if (block.DetectsCollision && block.IsPhysicsSolid) return true;
             }
             return false;
@@ -115,7 +116,7 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             {
                  Vector3d blockPos = new Vector3(x, y, z);
-                 BlockState block = WorldData.GetBlockState(blockPos, world);
+                 BlockState block = WorldBlockData.GetBlockState(blockPos, world);
 
                  if (!block.IsPhysicsSolid) continue;
 
@@ -138,6 +139,63 @@ namespace OurCraft.Physics.System
             
 
             return totalWeight == 0f ? 0 : weightedBounciness / totalWeight * body.physicsMaterial.bounceCombine;
+        }
+
+        //tries to get the closest fluid to the player body
+        public static bool TryGetCollidedFluidState(ChunkManager world, PhysicsObj body, out FluidState fluidState)
+        {
+            const double fluidExpand = 0.1;
+            AABB rbBox = AABBHelpers.GetAABB(body.position, body.boundsMin, body.boundsMax);
+
+            //small expansion helps catch edge/corner contact.
+            double sampleMinX = rbBox.min.X - fluidExpand;
+            double sampleMaxX = rbBox.max.X + fluidExpand;
+            double sampleMinZ = rbBox.min.Z - fluidExpand;
+            double sampleMaxZ = rbBox.max.Z + fluidExpand;
+
+            int minX = (int)Math.Floor(sampleMinX);
+            int maxX = (int)Math.Floor(sampleMaxX - 0.001);
+
+            int minZ = (int)Math.Floor(sampleMinZ);
+            int maxZ = (int)Math.Floor(sampleMaxZ - 0.001);
+
+            //fluid only needs to be sampled around the body's vertical range.
+            int minY = (int)Math.Floor(rbBox.min.Y);
+            int maxY = (int)Math.Floor(rbBox.max.Y - 0.001);
+
+            double bestWeight = 0.0;
+            FluidState bestFluid = default;
+            bool found = false;
+
+            for (int x = minX; x <= maxX; x++)
+                for (int z = minZ; z <= maxZ; z++)
+                    for (int y = minY; y <= maxY; y++)
+                    {
+                        Vector3d blockPos = new Vector3d(x, y, z);
+                        BlockState block = WorldBlockData.GetBlockState(blockPos, world);
+
+                        //not a fluid block.
+                        if (!block.IsFluid) continue;
+                        FluidState fluid = FluidState.FromMetadata(block.MetaData);
+
+                        //a fluid occupies the whole voxel for collision sampling.
+                        double overlapX = Math.Min(rbBox.max.X, x + 1.0) - Math.Max(rbBox.min.X, x);
+                        double overlapZ = Math.Min(rbBox.max.Z, z + 1.0) - Math.Max(rbBox.min.Z, z);
+                        double overlapY = Math.Min(rbBox.max.Y, y + 1.0) - Math.Max(rbBox.min.Y, y);
+
+                        if (overlapX <= 0 || overlapY <= 0 || overlapZ <= 0) continue;
+                        double weight = overlapX * overlapZ * overlapY;
+
+                        if (!found || weight > bestWeight)
+                        {
+                            found = true;
+                            bestWeight = weight;
+                            bestFluid = fluid;
+                        }
+                    }
+
+            fluidState = bestFluid;
+            return found;
         }
 
         //finds all the bottom blocks relative to an AABB and averages their friction
@@ -172,7 +230,7 @@ namespace OurCraft.Physics.System
                     for (int y = minY; y <= maxY; y++)
                     {
                         Vector3d blockPos = new Vector3(x, y, z);
-                        BlockState block = WorldData.GetBlockState(blockPos, world);
+                        BlockState block = WorldBlockData.GetBlockState(blockPos, world);
                         if (!block.IsPhysicsSolid) continue;
 
                         CollisionShape blockShape = block.GetCollisionShape();
@@ -215,7 +273,7 @@ namespace OurCraft.Physics.System
 
             void SampleFace(int bx, int by, int bz, bool checkX, bool posDir)
             {
-                BlockState block = WorldData.GetBlockState(new Vector3(bx, by, bz), world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3(bx, by, bz), world);
                 if (!block.DetectsCollision || !block.IsPhysicsSolid) return;
 
                 foreach (var blockBox in block.GetCollisionShape().aabbs)

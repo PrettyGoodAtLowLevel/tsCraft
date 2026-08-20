@@ -6,11 +6,11 @@ using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
-using OurCraft.Terrain_Generation.Noise;
+using OurCraft.TerrainGeneration.Noise;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
-using OurCraft.World.WorldGeneration;
+using OurCraft.Blocks.BlockInfo;
 using System.Security.Cryptography;
 
 namespace OurCraft.Entities.Components.Gameplay
@@ -59,35 +59,35 @@ namespace OurCraft.Entities.Components.Gameplay
             {
                 if (hitSomething && hit.type == RaycastHitType.Block)
                 {
-                    BlockState old = WorldData.GetBlockState(hit.blockPos, world);
+                    BlockState old = WorldBlockData.GetBlockState(hit.blockPos, world);
                     old.OnRemove(hit.blockPos, world);
-                    WorldData.SetBlock(hit.blockPos, Block.AIR, world);
+                    WorldBlockData.SetBlock(hit.blockPos, Block.AIR, world);
 
                     UpdateNeighborBlocks(hit.blockPos, Vector3i.Zero, world);
                 }
                 else if (hitSomething && hit.type == RaycastHitType.Entity)
                 {
                     PhysicsObj obj = hit.entity;
-                    obj.AddImpulse(orientation.Forward * 10);
+                    obj.AddImpulse(orientation.Forward * 20);
                 }
             }
             if (ms.IsButtonPressed(MouseButton.Right))
             {
-                if (hitSomething)
+                if (hitSomething && hit.type == RaycastHitType.Block)
                 {
                     PhysicsObj? rb = GameObject.GetComponent<PhysicsObj>();
                     if (rb == null) return;
 
                     CollisionShape predictedShape = BlockRegistry.GetBlock(currentBlockID).GetPredictedCollisionShape(hit.blockPos, hit.faceNormal,
-                    WorldData.GetBlockState(hit.blockPos, world), world);
+                    WorldBlockData.GetBlockState(hit.blockPos, world), world);
 
                     foreach(var aabb in predictedShape.aabbs)
                     if (AABBHelpers.IntersectsLocal(aabb, AABBHelpers.GetAABB(rb.position, rb.boundsMin, rb.boundsMax), hit.blockPos + hit.faceNormal, Vector3d.Zero)) return;
 
                     //try to add block
                     BlockRegistry.GetBlock(currentBlockID).PlaceBlockState(hit.blockPos, hit.faceNormal,
-                    WorldData.GetBlockState(hit.blockPos, world), world);
-                    WorldData.GetBlockState(hit.blockPos + hit.faceNormal, world).OnPlaced(hit.blockPos + hit.faceNormal, world);
+                    WorldBlockData.GetBlockState(hit.blockPos, world), world);
+                    WorldBlockData.GetBlockState(hit.blockPos + hit.faceNormal, world).OnPlaced(hit.blockPos + hit.faceNormal, world);
 
                     UpdateNeighborBlocks(hit.blockPos, hit.faceNormal, world);
                 }
@@ -95,40 +95,40 @@ namespace OurCraft.Entities.Components.Gameplay
             //debug block and light value
             if (ms.IsButtonPressed(MouseButton.Middle))
             {
-                if (hitSomething)
+                if (hitSomething && hit.type == RaycastHitType.Block)
                 {
                     Console.Clear();
                     Vector3i hitBlockPos = hit.blockPos + hit.faceNormal;
-                    ushort light = WorldData.GetLight(hitBlockPos, world);
+                    ushort light = WorldBlockData.GetLight(hitBlockPos, world);
                     Vector3i blockLight = VoxelMath.UnpackLight16Block(light);
                     byte skyLight = VoxelMath.UnpackLight16Sky(light);
                     Console.WriteLine("Sampling light at pos: (" + hitBlockPos.X + ", " + hitBlockPos.Y + ", " + hitBlockPos.Z + ")");
                     Console.WriteLine("Light R: " + blockLight.X + " Light G: " + blockLight.Y + " Light B: " + blockLight.Z);
                     Console.WriteLine("SkyLight: " + skyLight);
                     Console.WriteLine("\nDebugging BlockState at: (" + hit.blockPos.X + ", " + hit.blockPos.Y + ", " + hit.blockPos.Z + ")");
-                    BlockState state = WorldData.GetBlockState(hit.blockPos, world);
+                    BlockState state = WorldBlockData.GetBlockState(hit.blockPos, world);
                     Console.WriteLine(state.ToString());
                     state.DebugState();
                 }
             }
 
             //interact with block
-            if (kb.IsKeyPressed(Keys.E))
+            if (kb.IsKeyPressed(Keys.E) && hitSomething && hit.type == RaycastHitType.Block)
             {
                 Vector3i pos = hit.blockPos;
-                BlockState state = WorldData.GetBlockState(pos, world);
+                BlockState state = WorldBlockData.GetBlockState(pos, world);
                 state.OnInteract(pos, world);
                 
                 if (state.HasBlockEntity)
                 {
-                    BlockEntity? ent = WorldData.TryGetBlockEntity(pos, world);
+                    BlockEntity? ent = WorldBlockData.TryGetBlockEntity(pos, world);
                     ent?.OnInteract(world, state);
                 }
             }
 
             if (kb.IsKeyPressed(Keys.C))
             {
-                if (hitSomething)
+                if (hitSomething && hit.type == RaycastHitType.Block)
                 {
                     PlayerStructurePlacer? p = GameObject.GetComponent<PlayerStructurePlacer>();
                     if (p != null) p.structureBoundsMin = hit.blockPos;
@@ -137,7 +137,7 @@ namespace OurCraft.Entities.Components.Gameplay
 
             if (kb.IsKeyPressed(Keys.V))
             {
-                if (hitSomething)
+                if (hitSomething && hit.type == RaycastHitType.Block)
                 {
                     PlayerStructurePlacer? p = GameObject.GetComponent<PlayerStructurePlacer>();
                     if (p != null) p.structureBoundsMax = hit.blockPos;
@@ -149,12 +149,12 @@ namespace OurCraft.Entities.Components.Gameplay
         {
             BlockState bottom, top,  front, back, left, right;
 
-            bottom = WorldData.GetBlockState(blockPos + faceNormal - Vector3i.UnitY, world);
-            top = WorldData.GetBlockState(blockPos + faceNormal + Vector3i.UnitY, world);
-            front = WorldData.GetBlockState(blockPos + faceNormal + Vector3i.UnitZ, world);
-            back = WorldData.GetBlockState(blockPos + faceNormal - Vector3i.UnitZ, world);
-            left = WorldData.GetBlockState(blockPos + faceNormal - Vector3i.UnitX, world);
-            right = WorldData.GetBlockState(blockPos + faceNormal + Vector3i.UnitX, world);
+            bottom = WorldBlockData.GetBlockState(blockPos + faceNormal - Vector3i.UnitY, world);
+            top = WorldBlockData.GetBlockState(blockPos + faceNormal + Vector3i.UnitY, world);
+            front = WorldBlockData.GetBlockState(blockPos + faceNormal + Vector3i.UnitZ, world);
+            back = WorldBlockData.GetBlockState(blockPos + faceNormal - Vector3i.UnitZ, world);
+            left = WorldBlockData.GetBlockState(blockPos + faceNormal - Vector3i.UnitX, world);
+            right = WorldBlockData.GetBlockState(blockPos + faceNormal + Vector3i.UnitX, world);
 
             bottom.OnNeighborChanged(blockPos + faceNormal - Vector3i.UnitY, world);
             top.OnNeighborChanged(blockPos + faceNormal + Vector3i.UnitY, world);
@@ -212,8 +212,9 @@ namespace OurCraft.Entities.Components.Gameplay
                 int rand = RandomNumberGenerator.GetInt32(1000);
 
                 Entity entCenter = EntityManager.AddEntity("phys " + rand);
-                entCenter.Transform.localPosition = orientation.WorldPosition;        
-               /* EntityRender model = entCenter.AddComponent<EntityRender>();
+                entCenter.Transform.localPosition = orientation.WorldPosition;       
+                /*
+                EntityRender model = entCenter.AddComponent<EntityRender>();
 
                 if (rand % 12 == 0) model.LoadModel("EntityModels/horse.json", "Textures/Mc Skins/horseBlack.png");
                 else if (rand % 12 == 1) model.LoadModel("EntityModels/cloveModel.json", "Textures/Mc Skins/Clove val mc skin.png");
@@ -229,7 +230,7 @@ namespace OurCraft.Entities.Components.Gameplay
                 else model.LoadModel("EntityModels/spider.json", "Textures/Mc Skins/spider.png");
 
                 model.model.root.localScale *= Vector3.One * (1.8f / 2);
-                model.model.root.localPosition += Vector3d.UnitY * -(1.8f / 2);
+                model.model.root.localPosition += Vector3d.UnitY * -(1.8f / 2);     
                 */
 
                 //physics

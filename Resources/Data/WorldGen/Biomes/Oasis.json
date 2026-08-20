@@ -2,7 +2,7 @@
   "UseInWorldGen": true,
   "Name": "Oasis",
   "Temperature": "Hot",
-  "Humidity": "Normal",
+  "Humidity": "Dry",
   "Vegetation": "Sparse",
 
   "SkyConfig": {

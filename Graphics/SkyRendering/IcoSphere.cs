@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using System.Runtime.InteropServices;
 using OpenTK.Graphics.OpenGL4;
-using OurCraft.Graphics.OpenGL_Objects;
+using OurCraft.Graphics.GLObjects;
 using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.SkyRendering

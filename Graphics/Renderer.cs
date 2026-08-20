@@ -3,13 +3,12 @@ using OpenTK.Mathematics;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics.ChunkRendering;
-using OurCraft.Graphics.OpenGL_Objects;
+using OurCraft.Graphics.GLObjects;
 using OurCraft.Graphics.Settings;
 using OurCraft.Graphics.SkyRendering;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
-using static OpenTK.Graphics.OpenGL.GL;
 
 namespace OurCraft.Graphics
 {
@@ -135,7 +134,7 @@ namespace OurCraft.Graphics
                 return;
             }
 
-            float skylight = WorldData.GetSkyLight(sceneCamera.Transform.WorldPosition, world);
+            float skylight = WorldBlockData.GetSkyLight(sceneCamera.Transform.WorldPosition, world);
             float targetExposure = MathHelper.Lerp(Settings.Exposure.MaxExposure, Settings.Exposure.MinExposure, (skylight / 15f));
 
             currentExposure = MathHelper.Lerp(currentExposure, targetExposure, (float)Time.DeltaTime * Settings.Exposure.AdaptationSpeed);
@@ -305,7 +304,7 @@ namespace OurCraft.Graphics
             GL.Disable(EnableCap.Blend);
 
             shader.SetVector3("camPosition", (Vector3)sceneCamera.Transform.WorldPosition);
-            solidChunkRenderer.BuildDrawList(visibleSubChunks, opaque:true);
+            solidChunkRenderer.BuildDrawList(visibleSubChunks, opaque:true, sceneCamera.Transform.WorldPosition + sceneCamera.offset);
             solidChunkRenderer.Draw();
         }
 
@@ -327,7 +326,7 @@ namespace OurCraft.Graphics
             GL.BlendFunc(1, BlendingFactorSrc.Zero, BlendingFactorDest.OneMinusSrcColor);
 
             transparentBlockShader.SetVector3("camPosition", (Vector3)sceneCamera.Transform.WorldPosition);
-            transparentChunkRenderer.BuildDrawList(visibleSubChunks, opaque:false);
+            transparentChunkRenderer.BuildDrawList(visibleSubChunks, opaque:false, sceneCamera.Transform.WorldPosition + sceneCamera.offset);
             transparentChunkRenderer.Draw();
 
             GL.DepthMask(true);

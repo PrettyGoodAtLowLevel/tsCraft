@@ -29,29 +29,28 @@ uniform vec3 sunScatterColor;
 uniform float sunScatterIntensity;
 uniform float sunScatterFalloff;
 
+//main shader
 void main()
 {
-    //sky gradient
     vec3 dir = normalize(WorldDir);
     vec3 sky;
 
-    //upper sky
+    //sky gradient
     if (dir.y > 0.5)
     {
         float t = (dir.y - 0.5) * 2.0;
         sky = mix(midSkyColor, zenithColor, t);
     }
-    //horizon to middle
     else if (dir.y > 0.0)
     {
         float t = dir.y * 2.0;
         sky = mix(horizonColor, midSkyColor, t);
     }
-    //below horizon (rarely visible)
     else
     {
         sky = horizonColor * 0.5;
     }
+
 
     //horizon haze
     float horizon = pow(1.0 - abs(dir.y), 8.0);
@@ -60,12 +59,12 @@ void main()
     //sun scattering
     float sunDot = max(dot(dir, -normalize(sunDirection)), 0.0);
     float scatter = pow(sunDot, sunScatterFalloff);
-    sky += sunScatterColor * scatter * sunScatterIntensity;
+    sky += sunScatterColor *  scatter * sunScatterIntensity;
 
-    //sun glow/halo
+    //sun glow
     float glow = pow(sunDot, sunGlowFalloff);
     sky += sunColor * glow * sunGlowIntensity;
-    
+
     //sun disc
     float sunDisc = smoothstep(sunAngularSize, sunAngularSize + 0.0005, sunDot);
     sky += sunColor * sunIntensity * sunDisc;

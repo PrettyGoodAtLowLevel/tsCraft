@@ -37,10 +37,7 @@ namespace OurCraft.Blocks.Meshing
     {
         None = 0,
         Leaves = 1,
-        Grass = 2,
-        Crop = 3,
-        Water = 4,
-        Vine = 5
+        Water = 2,
     }
 
     //represents a shape of a block so that the meshing code is more abstract and clean
@@ -58,32 +55,22 @@ namespace OurCraft.Blocks.Meshing
         //helpers for getting faces
         public static CubeFaces FaceNameToCubeFace(string name)
         {
-            switch (name)
+            return name switch
             {
-                case "Bottom": return CubeFaces.BOTTOM;
-                case "Top": return CubeFaces.TOP;
-                case "Front": return CubeFaces.FRONT;
-                case "Back": return CubeFaces.BACK;
-                case "Right": return CubeFaces.RIGHT;
-                case "Left": return CubeFaces.LEFT;
-                default: return CubeFaces.BOTTOM;
-            }
+                "Bottom" => CubeFaces.BOTTOM,
+                "Top" => CubeFaces.TOP,
+                "Front" => CubeFaces.FRONT,
+                "Back" => CubeFaces.BACK,
+                "Right" => CubeFaces.RIGHT,
+                "Left" => CubeFaces.LEFT,
+                _ => CubeFaces.BOTTOM,
+            };
         }
 
         //get the current face type from json string value
         public static FaceType FaceTypeFromString(string name)
         {
             return (FaceType)Enum.Parse(typeof(FaceType), name.ToUpper());
-        }
-
-        public override string ToString()
-        {
-            string str = "";
-
-            str += $"Occludes Everything: {IsFullOpaqueBlock}, ";
-            str += $"Is Translucent: {IsTranslucent}";
-
-            return str;
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using OurCraft.Graphics;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
-using OurCraft.World.WorldGeneration.Mesh_Building;
+using OurCraft.World.WorldGeneration.MeshBuilding;
 
 namespace OurCraft.World.WorldGeneration
 {

@@ -1,8 +1,8 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.Terrain_Generation.StructureInfo;
+using OurCraft.TerrainGeneration.StructureInfo;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Blocks.BlockData
@@ -32,6 +32,11 @@ namespace OurCraft.Blocks.BlockData
         public BlockStateContainer StateContainer = new();
 
         //physics
+        public bool detectsCollision = false;
+        public bool physicsSolid = false;
+        public bool isFluid = false;
+        public bool climbable = false;
+
         public float friction = 10.0f;
         public float wallFriction = 0.0f;
         public float bounce = 0.0f;
@@ -40,6 +45,12 @@ namespace OurCraft.Blocks.BlockData
         public BlockShape blockShape;
         public BlockEntityRenderType blockEntityRenderType;
         public bool IsRenderSolid = true;
+
+        //lighting
+        public bool isLightSource = false;
+        public bool blocksLight = false;
+        public Vector3i blockLightLevel = Vector3i.Zero;
+        public int skyLightAttenuation = 15;
 
         //globals
         public static readonly BlockState AIR;
@@ -74,7 +85,6 @@ namespace OurCraft.Blocks.BlockData
         public virtual CollisionShape GetPredictedCollisionShape(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world) 
         { return DefaultState.GetCollisionShape(); }
 
-        //br br patabim
         //block state
         public virtual void DebugState(BlockState state) { Console.Write("\n" + DefaultState.Name); }
         public string GetBlockName() => name;
@@ -82,24 +92,28 @@ namespace OurCraft.Blocks.BlockData
         //rotations are very common metadata so included here
         public virtual ushort RotateMeta(ushort meta, StructureRotationType rotation) => meta;
         
-
         //lighting
-        public virtual bool IsLightSource(BlockState state) => false; 
-        public virtual bool IsLightPassable(BlockState state) => false;
-        public virtual Vector3i GetLightSourceLevel(BlockState state) => Vector3i.Zero;
-        public virtual int GetSkyLightAttenuation(BlockState state) => 15;
+        public virtual bool IsLightSource(BlockState state) => isLightSource; 
+        public virtual bool IsLightPassable(BlockState state) => !blocksLight;
+        public virtual Vector3i GetLightSourceLevel(BlockState state) => blockLightLevel;
+        public virtual int GetSkyLightAttenuation(BlockState state) => skyLightAttenuation;
         public virtual bool AOSolid(BlockState state) => false;
 
         //physics
-        public virtual bool DetectsCollision(BlockState state) => false; //detects collisions
-        public virtual bool IsPhysicsSolid(BlockState state) => false;   //cant walk past
-        public virtual bool IsFluid(BlockState state) => false;
+        public virtual bool DetectsCollision(BlockState state) => detectsCollision; //detects collisions
+        public virtual bool IsPhysicsSolid(BlockState state) => physicsSolid;   //cant walk past
+        public virtual bool IsFluid(BlockState state) => isFluid;
         public virtual CollisionShape GetCollisionShape(BlockState state) => CollisionShapeData.Empty;
         public virtual BlockPhysics GetBlockPhysics(BlockState state)
         {
             BlockPhysics physics = new()
             { friction = friction, bounce = bounce, wallFriction = wallFriction };
             return physics;
+        }
+
+        public virtual bool Replaceable(BlockState blockState)
+        {
+            return false;
         }
     }
 }

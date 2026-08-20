@@ -2,7 +2,7 @@
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics.ChunkRendering;
 using OurCraft.Utility;
-using OurCraft.Graphics.OpenGL_Objects;
+using OurCraft.Graphics.GLObjects;
 
 namespace OurCraft.Entities.Components.Rendering
 {

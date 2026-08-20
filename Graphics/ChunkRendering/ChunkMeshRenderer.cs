@@ -72,7 +72,7 @@ namespace OurCraft.Graphics.ChunkRendering
         }
 
         //creates a draw command list and position buffer list for drawing all visible chunks of a certain render type
-        public void BuildDrawList(IEnumerable<SubChunk> visible, bool opaque)
+        public void BuildDrawList(IEnumerable<SubChunk> visible, bool opaque, Vector3d cameraPosition)
         {
             List<DrawElementsIndirectCommand> cmds = [];
             List<Vector4> positions = [];
@@ -82,13 +82,16 @@ namespace OurCraft.Graphics.ChunkRendering
             {
                 var gpuMesh = opaque ? sub.SolidHandle : sub.TransparentHandle;
                 var cpuMesh = opaque ? sub.SolidGeoGPU : sub.TransparentGeoGPU;
+
                 if (!cpuMesh.HasVertexData()) continue;
                 if (!gpuMesh.Valid) continue;
 
-                positions.Add((Vector4)(new Vector4d(sub.parent.ChunkMin, 1.0)));
+                //calculate relative position while still in double precision.
+                Vector3d relativePosition = sub.parent.ChunkMin - cameraPosition;
+                positions.Add(new Vector4((float)relativePosition.X, (float)relativePosition.Y, (float)relativePosition.Z, 1.0f));
                 uint quads = (uint)(gpuMesh.VertexCount / 4);
                 cmds.Add(new DrawElementsIndirectCommand(quads * 6, gpuMesh.VertexOffset, instance));
-                instance++; 
+                instance++;
             }
 
             indirect.Upload(cmds, positions);

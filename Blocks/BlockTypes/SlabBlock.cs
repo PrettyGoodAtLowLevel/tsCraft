@@ -1,13 +1,12 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Properties;
-using OurCraft.Physics;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Utility;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Blocks.BlockData;
 using OurCraft.World.WorldData.ChunkManaging;
 
-namespace OurCraft.Blocks.Block_Implementations
+namespace OurCraft.Blocks.BlockTypes
 {
     //half block
     //contains one property - which type of slab we are using
@@ -41,8 +40,8 @@ namespace OurCraft.Blocks.Block_Implementations
             else if (hitNormal.Y == -1) stateToPlace = SlabType.Top;
 
             BlockState state = DefaultState.With(SLAB_TYPE, stateToPlace);
-            if (stateToPlace == SlabType.Double) WorldData.SetBlockState(globalPos, state, world);
-            else WorldData.SetBlockState(globalPos + hitNormal, state, world);
+            if (stateToPlace == SlabType.Double) WorldBlockData.SetBlockState(globalPos, state, world);
+            else WorldBlockData.SetBlockState(globalPos + hitNormal, state, world);
         }
 
         //get the AABB if slab was placed in world spot

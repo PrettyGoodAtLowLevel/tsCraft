@@ -1,8 +1,9 @@
-﻿using OurCraft.Utility;
-using System.Collections.Concurrent;
+﻿using OpenTK.Mathematics;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
-using System.ComponentModel;
+using OurCraft.Utility;
+using OurCraft.World.WorldUpdates;
+using System.Collections.Concurrent;
 
 namespace OurCraft.World.WorldData.ChunkManaging
 {
@@ -22,6 +23,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
         public readonly ChunkWorkQueue gpuUploadQueue = new();
 
         //update queue
+        public readonly ScheduledTicker scheduledTickManager = new();
         public readonly ChunkWorkQueue remeshGenerationQueue = new();
         public readonly ChunkWorkQueue modificationQueue = new();
 
@@ -160,7 +162,11 @@ namespace OurCraft.World.WorldData.ChunkManaging
             chunkRandomTickTimer += Time.DeltaTime;
             while(chunkRandomTickTimer >= BlockUpdateTime)
             {
+                scheduledTickManager.AdvanceTick();
+
+                ChunkProcessor.ProcessScheduledTicks(this);
                 ChunkProcessor.ProcessRandomTick(this);
+
                 chunkRandomTickTimer -= BlockUpdateTime;
             }
         }
@@ -185,6 +191,23 @@ namespace OurCraft.World.WorldData.ChunkManaging
             //handle negatives properly
             if (pX < 0) chunkX -= 1;
             if (pZ < 0) chunkZ -= 1;
+
+            return new ChunkCoord(chunkX, chunkZ);
+        }
+
+        //gets the chunk from xz
+        public static ChunkCoord WorldToChunk(Vector3i worldCoord)
+        {
+            int wX = worldCoord.X;
+            int wZ = worldCoord.Z;
+
+            //get chunk position from world position
+            int chunkX = wX / WorldConstants.CHUNK_WIDTH;
+            int chunkZ = wZ / WorldConstants.CHUNK_WIDTH;
+
+            //handle negatives properly
+            if (wX < 0) chunkX -= 1;
+            if (wZ < 0) chunkZ -= 1;
 
             return new ChunkCoord(chunkX, chunkZ);
         }

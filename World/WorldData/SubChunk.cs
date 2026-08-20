@@ -1,8 +1,8 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics.ChunkRendering;
-using OurCraft.Terrain_Generation;
+using OurCraft.TerrainGeneration;
 using OurCraft.Utility;
 
 namespace OurCraft.World.WorldData

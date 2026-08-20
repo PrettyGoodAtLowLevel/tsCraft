@@ -2,8 +2,8 @@
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics.Settings;
-using OurCraft.Terrain_Generation;
-using OurCraft.Terrain_Generation.Data;
+using OurCraft.TerrainGeneration;
+using OurCraft.TerrainGeneration.Data;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Visuals

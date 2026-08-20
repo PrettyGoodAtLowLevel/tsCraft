@@ -1,9 +1,10 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.Terrain_Generation.StructureInfo;
+using OurCraft.TerrainGeneration.StructureInfo;
 using OurCraft.World.WorldData.ChunkManaging;
+using OurCraft.Blocks.BlockInfo;
 
 namespace OurCraft.Blocks.BlockData
 {
@@ -31,7 +32,7 @@ namespace OurCraft.Blocks.BlockData
 
         //random tick
         public void OnInteract(Vector3i pos, ChunkManager world) => GetBlock.OnInteract(pos, world, this);
-        public void ScheduleTick(Vector3i pos, ChunkManager world) => GetBlock.ScheduledTick(pos, world, this);
+        public void ScheduledTick(Vector3i pos, ChunkManager world) => GetBlock.ScheduledTick(pos, world, this);
         public void RandomTick(Vector3i pos, ChunkManager world) => GetBlock.RandomTick(pos, world, this);
         public void OnNeighborChanged(Vector3i pos, ChunkManager world) => GetBlock.OnNeighborChanged(pos, world, this);
         public void OnPlaced(Vector3i pos, ChunkManager world) => GetBlock.OnPlaced(pos, world, this);
@@ -43,20 +44,21 @@ namespace OurCraft.Blocks.BlockData
         public Vector3i LightLevel => GetBlock.GetLightSourceLevel(this);
         public int SkyLightAttenuation => GetBlock.GetSkyLightAttenuation(this);
         public bool AOSolid => GetBlock.AOSolid(this);
-        
+
         //physics
+        public bool Replaceable => GetBlock.Replaceable(this);
         public bool DetectsCollision => GetBlock.DetectsCollision(this);
         public bool IsPhysicsSolid => GetBlock.IsPhysicsSolid(this);
         public bool IsFluid => GetBlock.IsFluid(this);
         public CollisionShape GetCollisionShape() => GetBlock.GetCollisionShape(this);
         public BlockPhysics GetBlockPhysics() => GetBlock.GetBlockPhysics(this);
 
-        //state tracking
+        //state data
         public void DebugState() => GetBlock.DebugState(this);       
         public T GetProperty<T>(IBlockProperty<T> property) => property.Decode(MetaData);
         public ushort RotateMeta(StructureRotationType rotation) => GetBlock.RotateMeta(MetaData, rotation);
+        public bool SameBlock(BlockState block) => BlockID == block.BlockID;
 
-        //debug & hashing
         public override string ToString()
         {
             string str = "";

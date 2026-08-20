@@ -1,0 +1,23 @@
+﻿{
+  "Name": "Abundant Surface Sand",
+  "Block": "Sand",
+
+  "MinY": 128,
+  "MaxY": 256,
+
+  "SpawnChance": 4,
+  "SpawnAttempts": 3,
+
+  "MinSize": 12,
+  "MaxSize": 16,
+
+  "PlacementType": "DISC",
+
+  "ReplacementBlocks": [
+    "Stone",
+    "Grass Block",
+    "Dirt",
+    "Sand",
+    "Snowy Grass Block"
+  ]
+}

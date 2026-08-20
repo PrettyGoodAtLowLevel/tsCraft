@@ -153,7 +153,7 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             for (int z = minZ; z <= maxZ; z++)
             {
-                 BlockState block = WorldData.GetBlockState(new Vector3(x, y, z), world);
+                 BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
                  CollisionShape colShape = block.GetCollisionShape();
 
                  foreach (var aabb in colShape.aabbs)

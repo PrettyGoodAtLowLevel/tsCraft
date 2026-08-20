@@ -1,10 +1,10 @@
-﻿using OurCraft.Terrain_Generation;
-using OurCraft.Terrain_Generation.Noise;
-using OurCraft.Terrain_Generation.Registries;
+﻿using OurCraft.TerrainGeneration;
+using OurCraft.TerrainGeneration.Noise;
+using OurCraft.TerrainGeneration.Registries;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
-using OurCraft.World.WorldGeneration.Terrain_Gen;
+using OurCraft.World.WorldGeneration.TerrainGen;
 
 namespace OurCraft.World.WorldGeneration
 {

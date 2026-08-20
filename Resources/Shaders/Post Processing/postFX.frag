@@ -2,6 +2,7 @@
 
 uniform sampler2D bloomTex;
 uniform sampler2D sceneTex;
+uniform sampler2D fogTex;
 
 uniform float caStrength;
 uniform float saturation;

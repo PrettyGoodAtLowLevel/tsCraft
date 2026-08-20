@@ -23,8 +23,9 @@
 
   <ItemGroup>
     <PackageReference Include="OpenTK" Version="4.9.4" />
-    <PackageReference Include="StbImageSharp" Version="2.30.15" />
-    <PackageReference Include="System.Drawing.Common" Version="10.0.9" />
+    <PackageReference Include="OpenTK.Audio.OpenAL" Version="4.9.4" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.11" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +36,11 @@
 
   <ItemGroup>
     <Folder Include="Graphics\EntityRendering\ModelLoading\Animation\" />
+    <Folder Include="Resources\Assets\Audio\Entity\" />
+    <Folder Include="Resources\Assets\Audio\Event\" />
+    <Folder Include="Resources\Assets\Audio\Ambient\" />
+    <Folder Include="Resources\Assets\Audio\Menu\" />
+    <Folder Include="Resources\Assets\Audio\Player\" />
     <Folder Include="Resources\Data\WorldGen\Structures\" />
   </ItemGroup>
 

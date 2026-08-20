@@ -1,7 +1,8 @@
-﻿using OurCraft.Blocks.BlockData;
+﻿using OpenTK.Mathematics;
+using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
 
-namespace OurCraft.Blocks.Block_Implementations
+namespace OurCraft.Blocks.BlockTypes
 {
     //empty block
     public class AirBlock : Block
@@ -21,6 +22,11 @@ namespace OurCraft.Blocks.Block_Implementations
         public override int GetSkyLightAttenuation(BlockState state)
         {
             return 0;
+        }
+
+        public override bool Replaceable(BlockState blockState)
+        {
+            return true;
         }
     }
 }

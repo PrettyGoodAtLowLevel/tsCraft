@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Terrain_Generation.Noise;
+using OurCraft.TerrainGeneration.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration;
 using System.Runtime.CompilerServices;

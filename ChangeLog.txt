@@ -192,3 +192,63 @@
 	
 
 	-Overall Update Difficulty - 7/10 (Bunch of system code. However, most Code found online, even AI was easily able to help with this)
+
+-Update 0.9 Total
+
+	-Added in 3 new Biomes
+		-Added in Savanna,
+		-Added in Red Forest,
+		-Added in Cherry Forest,
+		-Savanna is the middle biome between Oasis and Jungle, so that way a more dry and sandy biome fills the transition
+		-Red Forest is a new biome that mainly has red trees, (no way really) and spawns with Forests and Plains
+		-The Cherry Forest is a rare biome with majority of various pink trees that can spawn with Taigas and Seasonal Forests
+
+		-Overall Difficulty - 2/10 (Just adding json files)
+
+	-Added in Scheduled Tick System
+		-Scheduled ticks are just delayed block updates
+		-Scheduled ticks are used to make things like water flow over multiple frames, instead of propagating all at once
+		-Each time you schedule a tick, you mark the position, and the delay in ticks before you want that update
+		-The world/Chunkmanager contains a scheduled ticker that every 20th of a second, goes over scheduled ticks
+		-Every single scheduled tick that meets the current delay is processed (there is a limit of 5k ticks in one frame not to get out of hand though)
+		-Scheduled ticks must also only happen in chunks whose neighbors are all loaded, if not, the tick is then deferred and told to wait
+
+		-Overall Difficulty - 5/10 (New System added, but not a "difficult" one)
+
+	-Cleaned up Block Loading format
+		-Originally Block Loading was a mess, there were multiple file jsons and loading methods that contained the same code
+		-Now blocks are loaded through a generic BlockJson object, then can be extended to support multiple block variations
+		-This elminates a lot of reused code, and can allow the loading of the block to eventually be moved to the block implementation itself
+
+		-Overall Difficulty - 3/10 (Just found some generics code online and adapted it to my project)
+
+	-Added very rudimentary water system into game
+		-Fluids in minecraft behave very weirdly
+		-Each Fluid Block Starts with these 3 values, Level (1-8), Falling (t/f), and isFlowing (t/f)
+		-When placing a fluid by the player, or by the world generator, it defaults to a level 8 non falling and non flowing block
+		-Non flowing just means a source block
+		-The fluid algorithm works like this -> start with source block, if source can go directly down, expand once in each cardinal direction,
+		-and go downwards until you hit solid ground (every fluid block placed would be not source, level 8, and falling), once hitting solid ground,
+		-search 4 blocks in each cardinal direction for another drop, if not found, then spread in a diamond pattern, losing one water level per expansion until water level 1 is reached
+		-if one or more paths are found, pick the shortest paths and flow directly to those drops, once reached, continue falling
+		-since the spread distance is bigger than the path search distance, a drop can be reached while spreading, if this happens, continue the falling logic
+		-water can combine to create a source in the case that a block has two or more cardinal neighbors that are sources
+		-water retraction is also needed to implement picking up fluids
+		-water retraction works by each water level needing at least one above block to be water, or for one of its 4 cardinal neighbors to posses a water level at least one higher than the current water level
+		-if this is not true, then remove the piece of water and update the neighbors
+
+		-the only bug in this system is that the water retraction isnt as smooth as the water flow, but the end results are correct and yield the expected final simulation result
+		-another issue is that all water looks the same, no matter if it is falling, or is level 1 vs level 8
+		-this is why i said the system was a "rudimentary" fluid system
+
+		-Overall Difficulty - 8/10 (Took a lot of time to learn and still isnt perfect)
+
+	-Added in basic Audio Provider
+		-Using OpenAL's audio engine, we now support playing 3d spatial sounds or regular 2d sounds
+		-The audio provider is a very basic system that allows to create sources and load .wav files to play audio
+		-The provider also gives methods to set the volume, position, and pitch of a played sound, or if its a 2d/3d sound
+		-The provider allows to set a "listener" position, which is essentially the "ears" of the world
+		-The audio provider is a very basic, low level system that can be expanded upon with an "Audio Manager" type of class
+
+		-Overall Difficulty - 6/10 (Linking the libraries was harder than the actual code)
+		

@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Utility;
-using OurCraft.Graphics.OpenGL_Objects;
+using OurCraft.Graphics.GLObjects;
 
 namespace OurCraft.Graphics.Settings
 {   
@@ -18,6 +18,8 @@ namespace OurCraft.Graphics.Settings
             InitalizeShaders();
             ConfigurePostProcessShaders();
             SetUpSkyShader();
+            SetUpBlockSkyShader();
+            SetupEntitySkyShader();
         }
 
         //create all shaders
@@ -52,7 +54,6 @@ namespace OurCraft.Graphics.Settings
             Renderer.postShader.Activate();
             Renderer.postShader.SetInt("sceneTex", 0);
             Renderer.postShader.SetInt("bloomTex", 1);
-            Renderer.postShader.SetInt("godRaysTex", 2);
 
             Renderer.brightPassShader.Activate();
             Renderer.brightPassShader.SetInt("sceneTex", 0);
@@ -88,6 +89,9 @@ namespace OurCraft.Graphics.Settings
             shader.SetVector3("skyColor", Renderer.Settings.Sky.SkyLightColor);
             shader.SetFloat("uChunkSize", WorldConstants.CHUNK_WIDTH);
             shader.SetFloat("uChunkHeight", WorldConstants.CHUNK_HEIGHT);
+
+            shader.SetFloat("fogStart", Renderer.Settings.Sky.FogStart);
+            shader.SetFloat("fogEnd", Renderer.Settings.Sky.FogEnd);
         }
 
         //sets up all sky shader uniforms
@@ -110,6 +114,51 @@ namespace OurCraft.Graphics.Settings
             Renderer.skyShader.SetVector3("sunScatterColor", Renderer.Settings.Sky.SunScatterColor);
             Renderer.skyShader.SetFloat("sunScatterIntensity", Renderer.Settings.Sky.SunScatterIntensity);
             Renderer.skyShader.SetFloat("sunScatterFalloff", Renderer.Settings.Sky.SunScatterFalloff);
+        }
+
+        public static void SetUpBlockSkyShader()
+        {
+            Renderer.blockShader.Activate();
+            Renderer.blockShader.SetVector3("zenithColor", Renderer.Settings.Sky.ZenithColor);
+            Renderer.blockShader.SetVector3("midSkyColor", Renderer.Settings.Sky.MidSkyColor);
+            Renderer.blockShader.SetVector3("horizonColor", Renderer.Settings.Sky.HorizonColor);
+            Renderer.blockShader.SetVector3("horizonHazeColor", Renderer.Settings.Sky.HorizonHazeColor);
+            Renderer.blockShader.SetFloat("horizonHazeStrength", Renderer.Settings.Sky.HorizonHazeStrength);
+
+            Renderer.blockShader.SetVector3("sunDirection", Vector3.Normalize(Renderer.sunDirection));
+            Renderer.blockShader.SetVector3("sunColor", Renderer.Settings.Sky.SunColor);
+            Renderer.blockShader.SetFloat("sunIntensity", Renderer.Settings.Sky.SunIntensity);
+            Renderer.blockShader.SetFloat("sunAngularSize", Renderer.Settings.Sky.SunAngularSize);
+            Renderer.blockShader.SetFloat("sunGlowIntensity", Renderer.Settings.Sky.SunGlowIntensity);
+            Renderer.blockShader.SetFloat("sunGlowFalloff", Renderer.Settings.Sky.SunGlowFalloff);
+
+            Renderer.blockShader.SetVector3("sunScatterColor", Renderer.Settings.Sky.SunScatterColor);
+            Renderer.blockShader.SetFloat("sunScatterIntensity", Renderer.Settings.Sky.SunScatterIntensity);
+            Renderer.blockShader.SetFloat("sunScatterFalloff", Renderer.Settings.Sky.SunScatterFalloff);
+        }
+
+        public static void SetupEntitySkyShader()
+        {
+            Renderer.entityShader.Activate();
+            Renderer.entityShader.SetFloat("fogStart", Renderer.Settings.Sky.FogStart);
+            Renderer.entityShader.SetFloat("fogEnd", Renderer.Settings.Sky.FogEnd);
+
+            Renderer.entityShader.SetVector3("zenithColor", Renderer.Settings.Sky.ZenithColor);
+            Renderer.entityShader.SetVector3("midSkyColor", Renderer.Settings.Sky.MidSkyColor);
+            Renderer.entityShader.SetVector3("horizonColor", Renderer.Settings.Sky.HorizonColor);
+            Renderer.entityShader.SetVector3("horizonHazeColor", Renderer.Settings.Sky.HorizonHazeColor);
+            Renderer.entityShader.SetFloat("horizonHazeStrength", Renderer.Settings.Sky.HorizonHazeStrength);
+
+            Renderer.entityShader.SetVector3("sunDirection", Vector3.Normalize(Renderer.sunDirection));
+            Renderer.entityShader.SetVector3("sunColor", Renderer.Settings.Sky.SunColor);
+            Renderer.entityShader.SetFloat("sunIntensity", Renderer.Settings.Sky.SunIntensity);
+            Renderer.entityShader.SetFloat("sunAngularSize", Renderer.Settings.Sky.SunAngularSize);
+            Renderer.entityShader.SetFloat("sunGlowIntensity", Renderer.Settings.Sky.SunGlowIntensity);
+            Renderer.entityShader.SetFloat("sunGlowFalloff", Renderer.Settings.Sky.SunGlowFalloff);
+
+            Renderer.entityShader.SetVector3("sunScatterColor", Renderer.Settings.Sky.SunScatterColor);
+            Renderer.entityShader.SetFloat("sunScatterIntensity", Renderer.Settings.Sky.SunScatterIntensity);
+            Renderer.entityShader.SetFloat("sunScatterFalloff", Renderer.Settings.Sky.SunScatterFalloff);
         }
     }
 }

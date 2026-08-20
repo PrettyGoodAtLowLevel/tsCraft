@@ -1,5 +1,6 @@
 ﻿using OurCraft.Utility;
 using OurCraft.World.WorldGeneration;
+using OurCraft.World.WorldGeneration.TerrainGen;
 using OurCraft.World.WorldUpdates;
 
 namespace OurCraft.World.WorldData.ChunkManaging
@@ -74,11 +75,11 @@ namespace OurCraft.World.WorldData.ChunkManaging
             //light chunk, enqueue current for meshing, update neighbors
             world.lightingThread.Submit(() =>
             {
-                using (Profiler.Scope("Lighting")) VoxelLightingEngine.LightChunk(chunk, world);                         
-                chunk.lighting = false;       
+                using (Profiler.Scope("Lighting")) VoxelLightingEngine.LightChunk(chunk, world);
+                chunk.lighting = false;
                 chunk.SetState(ChunkState.Lit);
-
-                ChunkLifeManager.UpdateNeighborChunks(coord, world);
+                
+                ChunkLifeManager.UpdateNeighborChunks(coord, world);             
                 world.meshGenerationQueue.Enqueue(chunk.ChunkPos);
             });
         }
@@ -153,6 +154,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             }
             using (Profiler.Scope("GL Upload")) ChunkUploader.GLUploadChunk(chunk);
             chunk.SetState(ChunkState.Render_Ready);
+            world.scheduledTickManager.OnChunkLoaded(world, coord);
         }
 
         //remeshes all dirty chunks on the next frame
@@ -187,6 +189,12 @@ namespace OurCraft.World.WorldData.ChunkManaging
                     RandomBlockTick.TickChunk(world, chunk);
                 }
             }
+        }
+
+        //very basic method to process scheduled ticks, can be improved later with a better system
+        public static void ProcessScheduledTicks(ChunkManager world)
+        {
+            world.scheduledTickManager.Process(world);
         }
     }
 }

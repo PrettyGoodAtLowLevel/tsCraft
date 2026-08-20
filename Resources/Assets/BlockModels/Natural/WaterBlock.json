@@ -14,6 +14,7 @@
 
   "Elements": [
     {
+      "WaterSway": true,
       "From": [ 0, 0, 0 ],
       "To": [ 16, 16, 16 ],
 

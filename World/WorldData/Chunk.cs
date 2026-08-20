@@ -1,8 +1,8 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics;
-using OurCraft.Terrain_Generation.Data;
-using OurCraft.Terrain_Generation.StructureInfo;
+using OurCraft.TerrainGeneration.Data;
+using OurCraft.TerrainGeneration.StructureInfo;
 using OurCraft.Utility;
 
 namespace OurCraft.World.WorldData

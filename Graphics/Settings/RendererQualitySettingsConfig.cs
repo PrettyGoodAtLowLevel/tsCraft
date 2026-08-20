@@ -8,22 +8,22 @@
 
             switch (quality)
             {
-                case GraphicsQuality.PERFORMANCE:
+                case GraphicsQuality.Performance:
                     RendererBloomSettingsConfig.SetDownsampleFactor(4);
                     RendererBloomSettingsConfig.SetBlurIterations(2);
                     break;
 
-                case GraphicsQuality.MEDIUM:
+                case GraphicsQuality.Medium:
                     RendererBloomSettingsConfig.SetDownsampleFactor(2);
                     RendererBloomSettingsConfig.SetBlurIterations(4);
                     break;
 
-                case GraphicsQuality.HIGH:
+                case GraphicsQuality.High:
                     RendererBloomSettingsConfig.SetDownsampleFactor(2);
                     RendererBloomSettingsConfig.SetBlurIterations(6);
                     break;
 
-                case GraphicsQuality.ULTRA:
+                case GraphicsQuality.Ultra:
                     RendererBloomSettingsConfig.SetDownsampleFactor(1);
                     RendererBloomSettingsConfig.SetBlurIterations(8);
                     break;

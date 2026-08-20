@@ -1,6 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
-using OurCraft.Graphics.OpenGL_Objects;
+using OurCraft.Graphics.GLObjects;
 using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.EntityRendering.ModelLoading

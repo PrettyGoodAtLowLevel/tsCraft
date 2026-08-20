@@ -1,10 +1,10 @@
 using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Implementations;
-using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockTypes;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics.ChunkRendering;
 using OurCraft.World.WorldData;
-using OurCraft.World.WorldGeneration.Mesh_Building;
+using OurCraft.World.WorldGeneration.MeshBuilding;
 
 namespace OurCraft.Blocks.Meshing.ModelShapes
 {

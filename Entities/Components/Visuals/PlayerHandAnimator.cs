@@ -105,13 +105,13 @@ namespace OurCraft.Entities.Components.Visuals
         //applies the attack animation to the model
         private void AnimateAttack()
         {
-            ApplyArmRotation(pitch: 65f, yaw: 25f, roll: 20f);
+            ApplyArmRotation(pitch: 35f, yaw: 20f, roll: 15f);
         }
 
         //applies the use animation to the model
         private void AnimateUse()
         {
-            ApplyArmRotation(pitch: 45f, yaw: 15f, roll: 10f);
+            ApplyArmRotation(pitch: 35f, yaw: 15f, roll: 10f);
         }
 
         //applies a rotation to the right arm relative to its default pose

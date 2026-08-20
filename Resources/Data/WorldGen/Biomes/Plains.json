@@ -2,7 +2,7 @@
   "UseInWorldGen": true,
   "Name": "Plains",
   "Temperature": "Warm",
-  "Humidity": "Dry",
+  "Humidity": "Normal",
   "Vegetation": "Barren",
 
   "SkyConfig": {

@@ -6,26 +6,27 @@ namespace OurCraft.Graphics.Settings
     public class GraphicsSettings
     {
         //master toggles
-        public bool UseExposure = true;
+        public bool UseExposure = true;     
         public bool UseBloom = true;
 
-        //quality
-        public GraphicsQuality Quality = GraphicsQuality.HIGH;
+        public bool RenderShadows = true;
+        public bool RenderClouds = true;
+
+        //quality preset
+        public GraphicsQuality Quality = GraphicsQuality.High;
 
         //sub-settings
         public ExposureSettings Exposure = new();
         public BloomSettings Bloom = new();
         public ColorGradingSettings ColorGrading = new();
         public SkySettings Sky = new();
+        public CloudSettings Clouds = new();
     }
 
     //auto adjusts some graphics settings 
     public enum GraphicsQuality
     {
-        PERFORMANCE,
-        MEDIUM,
-        HIGH,
-        ULTRA,
+        Performance, Medium, High, Ultra,
     }
 
     //fog and sky color
@@ -57,6 +58,10 @@ namespace OurCraft.Graphics.Settings
         public Vector3 SunScatterColor = new Vector3(0.95f, 0.915f, 0.91f);
         public float SunScatterIntensity = 0.4f;
         public float SunScatterFalloff = 4.0f;
+
+        //fog rendering
+        public float FogStart = 160.0f;
+        public float FogEnd = 190.0f;
     }
 
     //HDR & exposure
@@ -75,7 +80,7 @@ namespace OurCraft.Graphics.Settings
         public float Intensity = 1.0f;
 
         //brightness threshold before bloom starts
-        public float Threshold = 1.2f;
+        public float Threshold = 1.5f;
 
         //soft transition into bloom
         public float SoftKnee = 1.0f;
@@ -97,5 +102,14 @@ namespace OurCraft.Graphics.Settings
 
         public Vector3 TintColor = Vector3.Zero;
         public float TintStrength = 0.0f;
+    }
+
+    //cloud settings
+    public class CloudSettings
+    {
+        public float Speed = 1.0f;
+        public float Density = 0.5f;
+
+        public float Height = 180f;
     }
 }

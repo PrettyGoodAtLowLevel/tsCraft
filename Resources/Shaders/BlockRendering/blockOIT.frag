@@ -28,6 +28,9 @@ layout(location = 1) out float outReveal;
 uniform vec3 cameraPos;
 uniform vec3 skyColor;
 
+uniform float fogStart = 100.0;
+uniform float fogEnd = 110.0;
+
 //alpha multiplier for the material
 //glass might be 0.15, water maybe 0.5, etc.
 uniform float materialAlpha = 1.0;
@@ -56,18 +59,22 @@ void main()
     //face lighting
     lightFinal *= faceLight;
 
-    //ambience
+    //depth and fog
     vec3 ambient = vec3(0.02);
     vec3 litColor = texColor.rgb * (lightFinal + ambient);
 
-    //ao
     litColor *= Ao;
 
-    //depth
-    float depth = length(FragPos - cameraPos);
+    //fog
+    float fogDistance = length(FragPos);
+    float fogFactor = smoothstep(fogStart, fogEnd, fogDistance);
+    float visibility = 1.0 - fogFactor;
 
-    //optional alpha shaping (no fog influence)
-    float alphaEffective = alpha;
+    //depth
+    float depth = fogDistance;
+
+    //transparency
+    float alphaEffective = alpha * visibility;
 
     //wboit
     float weight = max(

@@ -42,6 +42,7 @@ namespace OurCraft.Blocks.Meshing
                     To = new Vector3(c.To[0] / 16f, c.To[1] / 16f, c.To[2] / 16f),                   
                 };
                 cuboid.sway = c.Sway;
+                cuboid.waterSway = c.WaterSway;
                 //create bounds
                 Vector3 from = cuboid.From;
                 Vector3 to = cuboid.To;
@@ -118,6 +119,7 @@ namespace OurCraft.Blocks.Meshing
     public class CachedCuboid
     {
         public bool sway = false;
+        public bool waterSway = false;
         public Vector3 From; //0–1 range (converted from 0–16)
         public Vector3 To;
 

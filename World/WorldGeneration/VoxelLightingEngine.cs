@@ -2,7 +2,7 @@
 using System.Collections.Concurrent;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
-using OurCraft.World.WorldGeneration.Voxel_Lighting;
+using OurCraft.World.WorldGeneration.VoxelLighting;
 using OurCraft.Blocks.BlockData;
 using OurCraft.World.WorldData.ChunkManaging;
 

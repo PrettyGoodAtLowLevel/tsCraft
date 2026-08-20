@@ -54,16 +54,13 @@ void main()
     float x = (aXPos / 65535.0) * uChunkSize;
     float y = (aYPos / 65535.0) * uChunkHeight;
     float z = (aZPos / 65535.0) * uChunkSize;
-
     vec3 pos = vec3(x, y, z);
-    vec4 chunkPos = Positions[gl_BaseInstanceARB];
-    vec3 worldPos = pos + chunkPos.xyz - camPosition;
+    
+    //already camera-relative.
+    vec3 chunkPos = Positions[gl_BaseInstanceARB].xyz;
+    vec3 worldPos = pos + chunkPos;
+    vec3 world = pos + chunkPos;
 
-    //block coordinate (stable per chunk/world)
-    vec2 blockXZ = floor(vec2(x, z) + vec2(uChunkWorldPos));
-
-    //final transform
-    vec3 world = pos + chunkPos.xyz - camPosition;
     gl_Position = camMatrix * vec4(world, 1.0);
 
     //decode ao and normal

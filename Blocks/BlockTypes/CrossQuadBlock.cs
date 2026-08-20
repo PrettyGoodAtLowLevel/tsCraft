@@ -1,11 +1,12 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.World.WorldData.ChunkManaging;
+using OurCraft.Blocks.BlockInfo;
 
-namespace OurCraft.Blocks.Block_Implementations
+namespace OurCraft.Blocks.BlockTypes
 {
     //x shaped blocks like flowers and tall grass
     public class CrossQuadBlock : Block
@@ -18,7 +19,7 @@ namespace OurCraft.Blocks.Block_Implementations
         //nothing special just add the block on the face the player is looking at
         public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
         {
-            WorldData.SetBlockState(globalPos + hitNormal, DefaultState, world);
+            WorldBlockData.SetBlockState(globalPos + hitNormal, DefaultState, world);
         }
 
         //light can pass through non full blocks
@@ -52,7 +53,7 @@ namespace OurCraft.Blocks.Block_Implementations
             BlockState leaves = BlockRegistry.GetDefaultBlockState("Oak Leaves");
             for(int y = pos.Y; y < pos.Y + 5; y++)
             {               
-                WorldData.SetBlock(new Vector3d(pos.X, y, pos.Z), log.With(BlockLog.AXIS, Axis.Y), world);
+                WorldBlockData.SetBlock(new Vector3d(pos.X, y, pos.Z), log.With(BlockLog.AXIS, Axis.Y), world);
             }
 
             //place first leaves
@@ -85,7 +86,7 @@ namespace OurCraft.Blocks.Block_Implementations
 
                     //skip corners only (dx and dz both at extreme ends)
                     if (Math.Abs(dx) == radius && Math.Abs(dz) == radius || dx == 0 && dz == 0 && ignoreCenter) continue;
-                    WorldData.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock, world);
+                    WorldBlockData.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock, world);
                 }
             }
         }
@@ -100,7 +101,7 @@ namespace OurCraft.Blocks.Block_Implementations
                     int dx = x - startPos.X;
                     int dz = z - startPos.Z;
                     if (dx == 0 && dz == 0 && ignoreCenter) continue;
-                    WorldData.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock, world);
+                    WorldBlockData.SetBlock(new Vector3i(x, startPos.Y + offsetY, z), leavesBlock, world);
                 }
             }
         }

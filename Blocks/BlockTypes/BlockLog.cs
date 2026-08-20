@@ -1,11 +1,11 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.Block_Properties;
+using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
-using OurCraft.Terrain_Generation.StructureInfo;
+using OurCraft.TerrainGeneration.StructureInfo;
 using OurCraft.World.WorldData.ChunkManaging;
 
-namespace OurCraft.Blocks.Block_Implementations
+namespace OurCraft.Blocks.BlockTypes
 {
     //like a full block, but can be face in different axises
     public class BlockLog : DefaultBlock
@@ -36,7 +36,7 @@ namespace OurCraft.Blocks.Block_Implementations
             else if (Math.Abs(hitNormal.Z) > 0.5f) axis = Axis.Z;
 
             var stateToPlace = DefaultState.With(AXIS, axis); 
-            WorldData.SetBlockState(globalPos + hitNormal, stateToPlace, world);
+            WorldBlockData.SetBlockState(globalPos + hitNormal, stateToPlace, world);
         }
 
         public override ushort RotateMeta(ushort meta, StructureRotationType rotation)

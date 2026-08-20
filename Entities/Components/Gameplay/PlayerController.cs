@@ -1,5 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
+using OurCraft.Audio.Core;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics;
 using OurCraft.Physics.PhysicsData;
@@ -41,6 +42,7 @@ namespace OurCraft.Entities.Components.Gameplay
         public readonly float flyingDragXZ = 4.0f;
         public readonly float fluidDragXZ = 2.5f;
         public readonly float regularDragXZ = 1.5f;
+        public readonly double fluidPush = 2.5f;
 
         public readonly float flyingDragY = 3.0f;
         public readonly float fluidDragY = 1.5f;
@@ -101,24 +103,26 @@ namespace OurCraft.Entities.Components.Gameplay
         public override void OnUpdate(ChunkManager world, KeyboardState kb, MouseState ms)
         {
             if (rb == null || orientation == null) return;
+            AudioProvider.SetListener((Vector3)Transform.WorldPosition, orientation.Forward, orientation.Up);
 
             UpdateRotation(ms, orientation);
             UpdateDir(kb, orientation);
             ManageSpeed(rb);
-            ManageCoyoteTime((float)Time.DeltaTime, rb);
+            ManageCoyoteTime((float)Time.DeltaTime, rb);        
 
             FlyingInput(kb, rb);
             SprintInput(kb, rb);
             JumpInput(kb, (float)Time.DeltaTime, rb);
             CrouchInput(kb, rb, world);
-            
             PostProcessEffects(rb);       
         }
 
         //simply move player in look direction
         public override void OnFixedUpdate(ChunkManager world)
         {
-            if (moveDir != Vector3d.Zero) rb?.AddForce(moveDir.Normalized() * curAccel);
+            if (rb == null) return;
+
+            if (moveDir != Vector3d.Zero) rb.AddForce(moveDir.Normalized() * curAccel);
         }
 
         //update look rotation based on mouse input

@@ -1,8 +1,6 @@
-﻿using OpenTK.Graphics.OpenGL4;
-using OpenTK.Windowing.Common;
+﻿using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OurCraft;
-using OpenTK;
 
 //create modern OpenGL context
 var nativeSettings = new NativeWindowSettings()
