@@ -1,5 +1,4 @@
-﻿using OpenTK.Graphics.OpenGL4;
-using OpenTK.Mathematics;
+﻿using OpenTK.Mathematics;
 using OurCraft.Utility;
 using System.Runtime.InteropServices;
 
@@ -66,46 +65,6 @@ namespace OurCraft.Graphics.ChunkRendering
         {
             float normalized = value / chunkHeight;
             return (ushort)(normalized * ushort.MaxValue);
-        }
-    }
-
-    //holds vertex data for openGL
-    public class BlockVBO
-    {
-        public int ID { get; private set; }
-
-        public BlockVBO() { ID = 0; }
-
-        //uploads vertex data
-        public void Create()
-        {
-            ID = GL.GenBuffer();
-            GL.BindBuffer(BufferTarget.ArrayBuffer, ID);
-        }
-
-        public void Delete()
-        {
-            if (ID != 0)
-            {
-                GL.DeleteBuffer(ID);
-                ID = 0;
-            }
-        }
-
-        public void BufferData(BlockVertex[] data)
-        {
-            int sizeInBytes = Marshal.SizeOf<BlockVertex>() * data.Length;
-
-            GL.BindBuffer(BufferTarget.ArrayBuffer, ID);
-            GL.BufferData(BufferTarget.ArrayBuffer, sizeInBytes, data, BufferUsageHint.StaticDraw);
-        }
-
-        public void Bind() => GL.BindBuffer(BufferTarget.ArrayBuffer, ID);
-        public void Unbind() => GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
-
-        public override string ToString()
-        {
-            return $"ID: {ID}";
         }
     }
 }

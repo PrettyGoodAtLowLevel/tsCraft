@@ -1,7 +1,4 @@
-﻿using OpenTK.Graphics.OpenGL4;
-using OpenTK.Mathematics;
-using OurCraft.Graphics.GLObjects;
-using OurCraft.Physics.PhysicsData;
+﻿using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.EntityRendering.ModelLoading
 {
@@ -14,15 +11,6 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
 
         public List<EntityMeshTransform> meshes = [];
         public List<Transform> bones = [];
-        public Texture texture = new();
-
-        public void Draw(Shader shader, Vector3d camPos)
-        {
-            int location = GL.GetUniformLocation(shader.ID, "tex0");
-            Bindless.UniformHandleui64(location, texture.Handle);
-
-            foreach (var mesh in meshes) mesh.part.Draw(shader, mesh.transform, camPos);
-        }
 
         //restore default pose, in one frame
         public void RestoreDefaultPose()

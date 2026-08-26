@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace OurCraft.Graphics.ChunkRendering
 {
     //contains a big vbo and allocator for multi draw indirect chunk drawing
-    public sealed class GlobalMeshBuffer : IDisposable
+    public sealed class GlobalChunkMeshBuffer : IDisposable
     {
         private readonly int vbo;
         private readonly int vertexSize;
@@ -21,7 +21,7 @@ namespace OurCraft.Graphics.ChunkRendering
         public int LargestFreeBlock => allocator.GetLargestFreeBlock();
 
         //creates a new global vertex buffer
-        public GlobalMeshBuffer(long maxBytes)
+        public GlobalChunkMeshBuffer(long maxBytes)
         {
             vertexSize = Marshal.SizeOf<BlockVertex>();
 

@@ -1,4 +1,5 @@
 ﻿using OpenTK.Graphics.OpenGL4;
+using OurCraft.Graphics.GLObjects;
 using StbImageSharp;
 
 namespace OurCraft.Blocks.Meshing
@@ -104,7 +105,7 @@ namespace OurCraft.Blocks.Meshing
             GL.BufferData(BufferTarget.ShaderStorageBuffer, bindlessHandles.Count * sizeof(ulong), bindlessHandles.ToArray(), BufferUsageHint.StaticDraw);
 
             //bind to binding point 0
-            GL.BindBufferBase(BufferRangeTarget.ShaderStorageBuffer, 0, TextureHandleSSBO);
+            GL.BindBufferBase(BufferRangeTarget.ShaderStorageBuffer, SSBOData.BlockTextureSSBO, TextureHandleSSBO);
             GL.BindBuffer(BufferTarget.ShaderStorageBuffer, 0);
         }
 

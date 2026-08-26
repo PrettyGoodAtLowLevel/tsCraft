@@ -33,6 +33,8 @@ namespace OurCraft.World.WorldData
         public GPUMeshHandle TransparentHandle;
         public Vector3d ChunkMin { get; private set; }
         public Vector3d ChunkMax { get; private set; }
+        public SubChunkVisibilityMask occlusionMask;
+        public int OcclusionFrame = 0;
 
         public SubChunk(Chunk parent, int yPos)
         {

@@ -3,8 +3,8 @@
 
 in vec2 TexCoords;
 in vec3 FragPos;
+in flat int TextureID;
 out vec4 FragColor;
-
 
 uniform vec3 sunDirection;
 
@@ -31,7 +31,11 @@ uniform vec3 sunScatterColor;
 uniform float sunScatterIntensity;
 uniform float sunScatterFalloff;
 
-layout(bindless_sampler) uniform sampler2D tex0;
+//all textures on GPU
+layout(std430, binding = 2) readonly buffer TextureBuffer
+{
+	sampler2D textures[];
+};
 
 //blends sky and fog
 vec3 GetSkyFogColor(vec3 dir)
@@ -77,8 +81,8 @@ vec3 GetSkyFogColor(vec3 dir)
 
 void main()
 {
-    vec4 texColor = texture(tex0, TexCoords);
-    if (texColor.a <= 0.0) discard;
+    vec4 texColor = texture(textures[TextureID], TexCoords);
+    if (texColor.a <= 0.01) discard;
     vec3 litColor = texColor.rgb;
 
     //fog

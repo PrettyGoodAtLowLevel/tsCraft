@@ -1,39 +1,39 @@
 ﻿{
   "UseInWorldGen": true,
-  "Name": "Cold Taiga",
-  "Temperature": "Cold",
-  "Humidity": "Normal",
-  "Vegetation": "Dense",
+  "Name": "Gravelly Hills",
+  "Temperature": "Temperate",
+  "Humidity": "Dry",
+  "Vegetation": "Sparse",
 
   "SkyConfig": {
     "SkyLightColor": {
-      "R": 0.58,
-      "G": 0.68,
-      "B": 0.82
+      "R": 0.56,
+      "G": 0.70,
+      "B": 0.74
     },
 
     "ZenithColor": {
-      "R": 0.03,
-      "G": 0.08,
-      "B": 0.32
+      "R": 0.04,
+      "G": 0.16,
+      "B": 0.46
     },
 
     "MidSkyColor": {
-      "R": 0.14,
-      "G": 0.26,
-      "B": 0.52
+      "R": 0.10,
+      "G": 0.34,
+      "B": 0.62
     },
 
     "HorizonColor": {
-      "R": 0.46,
-      "G": 0.60,
-      "B": 0.78
+      "R": 0.44,
+      "G": 0.66,
+      "B": 0.76
     },
 
     "HorizonHazeColor": {
-      "R": 0.64,
-      "G": 0.74,
-      "B": 0.88
+      "R": 0.52,
+      "G": 0.72,
+      "B": 0.74
     }
   },
 
@@ -47,12 +47,12 @@
   "Blocks": {
     "Water": "Water",
     "WaterSurface": "Water",
-    "Surface": "Snowy Grass Block",
+    "Surface": "Grass Block",
     "SubSurface": "Dirt",
-    "PeakSurface": "Ice Block",
+    "PeakSurface": "Gravel Block",
     "PeakSubSurface": "Stone",
-    "ShoreSurface": "Sand",
-    "ShoreSubSurface": "Sand",
+    "ShoreSurface": "Gravel Block",
+    "ShoreSubSurface": "Gravel Block",
     "OceanSurface": "Gravel Block",
     "OceanSubSurface": "Gravel Block"
   },
@@ -63,14 +63,6 @@
       "Chance": 20000
     },
     {
-      "Name": "Autumn Mega Spruce Tree",
-      "Chance": 15200
-    },
-    {
-      "Name": "Ice Boulder",
-      "Chance": 10000
-    },
-    {
       "Name": "Mega Spruce Tree",
       "Chance": 5200
     },
@@ -79,20 +71,16 @@
       "Chance": 5100
     },
     {
-      "Name": "Frozen Spruce Tree",
-      "Chance": 1400
-    },
-    {
-      "Name": "Grass Plant",
+      "Name": "Spruce Oak Tree",
       "Chance": 800
     },
     {
-      "Name": "Spruce Oak Tree",
-      "Chance": 300
+      "Name": "Spruce Tree",
+      "Chance": 600
     },
     {
-      "Name": "Spruce Tree",
-      "Chance": 100
+      "Name": "Grass Plant",
+      "Chance": 20
     }
   ],
 
@@ -106,7 +94,7 @@
 
     "Surface Dirt",
     "Surface Gravel",
-
-    "Ice Patch"
+    "Abundant Surface Dirt",
+    "Abundant Surface Gravel"
   ]
 }

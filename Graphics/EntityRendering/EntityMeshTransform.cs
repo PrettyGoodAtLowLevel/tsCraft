@@ -1,4 +1,5 @@
 ﻿using OpenTK.Mathematics;
+using OurCraft.Graphics.ChunkRendering;
 using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.EntityRendering
@@ -7,13 +8,16 @@ namespace OurCraft.Graphics.EntityRendering
     public class EntityMeshTransform
     {
         public EntityPart part;
+        public GPUMeshHandle handle;
+
         public Transform transform;
         public Vector3 min;
         public Vector3 max;
 
-        public void CreateMesh(Vector2[,] uvs)
+        public void CreateMesh(Vector2[,] uvs, int textureID)
         {
-            part.SetUpMesh(max, min, uvs);
+            part.SetUpMesh(max, min, uvs, textureID);
+            Renderer.AddEntityPart(this);
         }
 
         public EntityMeshTransform()

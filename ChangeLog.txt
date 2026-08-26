@@ -1,4 +1,4 @@
-﻿-Update 0.5 Total
+﻿-Update 0.5 Total - Block Update
 
 	-Added Block Entities
 		-Block Entities are Blocks that contain extra data instead of just id and metadata
@@ -66,7 +66,7 @@
 
 	Overall Update Difficulty - 6/10 (Solid Changes + Moderate Additions, however most features only took a day or two)
 
--Update 0.6 Total
+-Update 0.6 Total - Structure Update
 
 	-Added in Structure File System
 		-new file system for this game other than json has been added
@@ -109,7 +109,7 @@
 
 	-Overall Update Difficulty - 9/10 (hard math and lots of parts needed to get structures done in a clean way)
 
--Update 0.7 Total
+-Update 0.7 Total - Rendering Optimization Update
 
 	-Added Global Index Buffer
 		-Global Index Buffer is now a single EBO that is used for all chunk meshes
@@ -154,7 +154,7 @@
 
 	-Overall Update Difficulty - 8/10 (Hard to implement and refactor, but very worth it for the FPS increase and maintainability of the code)
 
--Update 0.8 Total
+-Update 0.8 Total - Physics Update
 	
 	-Added in 3 new Biomes
 		-Added in Cold Taiga,
@@ -193,7 +193,7 @@
 
 	-Overall Update Difficulty - 7/10 (Bunch of system code. However, most Code found online, even AI was easily able to help with this)
 
--Update 0.9 Total
+-Update 0.9 Total - Block Update
 
 	-Added in 3 new Biomes
 		-Added in Savanna,
@@ -251,4 +251,78 @@
 		-The audio provider is a very basic, low level system that can be expanded upon with an "Audio Manager" type of class
 
 		-Overall Difficulty - 6/10 (Linking the libraries was harder than the actual code)
+
+	-Overall Update Difficulty - 8/10 (Bunch of systems added, and fluid logic is difficult)
+
+-Update 0.9.5 Total - Rendering Optimization Update 2
+
+	-Added in 3 new Biomes
+		-Added in Gravelly Hills
+		-Added in Cold Rainforest
+		-Added in Polar Desert
+		-The Gravelly Hills is a sparse Taiga biome that has lots of patches of dirt and gravel with medium amount of trees
+		-The Cold Rainforest is like the jungle, but with taiga trees and in a cold climate
+		-The Polar Desert is the cold version of the "Desert" with tons of ice patches and frozen taiga trees
+
+		-Overall Difficulty - 2/10 (Just adding in json files)
+
+	-Added in Bindless textures to Entities
+		-This isn't mentioned but I do not use a texture atlas like minecraft
+		-Instead, each texture is its own image
+		-Normally this is bad since I would have to bind a texture every time a new block texture wants to be drawn, staggering performance
+		-However, instead of binding textures, I upload a large array of textures to the Chunk Shader and access them through an ID baked into each vertex
+		-This is called Bindless textures (somewhat, I really am just using an ssbo under the hood but its the same idea)
+		-This avoids weird texture bleeding from normal texture atlases and makes uv coordinates much easier for no performance drop
+		-Entities now also use this system instead of binding their texture every frame
+
+		-Overall Difficulty - 4/10 (Copied some code around, done in one hour)
+
+	-Entities are now drawn in one draw call with indirect rendering
+		-Just like chunks, entities are now drawn in only one draw call
+		-All entity mesh parts are combined into one big vbo and are drawn in one frame
+		-This reuses the same GPU memory allocator that the chunk rendering uses, except adapted to Entities
+		-In order to position multiple entities in one draw call, a list of transforms is built and uploaded to the gpu to use to position each entity
+		-This makes fps not drop as much when rendering entities, my goal was to render 200 entities without major drop (achieved)
+
+		-Overall Difficulty - 6/10 (Got to copy code, but still required some refactoring and gotchas)
+
+	-Cleaned Up SSBO indicies
+		-SSBO's are global across all shaders and are just arbitrary GPU memory, they are not limited to one shader program
+		-So you must remember which index each SSBO is assinged to
+		-What I did was incredibly simple, I just cache the information on the CPU
+		-This makes it harder to mess up which SSBO we are uploading to
+
+		-Overall Difficulty - 1/10 (Took like 3 minutes)
+
+	-Optimized Frustum Culling and added in regions
+		-Regions are just a collection of 8 by 8 chunks
+		-This adds one more layer of the world heirarchy: World -> Region -> Chunk -> SubChunk -> Block
+		-Regions only store references to chunks and are lightweight objects
+		-Frustum Culling now utilizes regions to skip any chunks that are in a region that is completely out of view
+		-This saves lots of time on high render distances since the Chunk and Subchunk count explode with high render distances
+
+		-Overall Difficiculty - 5/10 (New World Heirarchy, but yet a simple addition)
+
+	-Optimized Indirect Buffer Uploads
+		-Currently, when sending indirect buffer data to gpu, we construct a list of commands and add them, then convert them to an array to send to openGL
+		-This wastes time since adding to a list can range from O(1) to O(n) and then having to convert back to an array every frame is slow
+		-Since we know how many objects we need, we can just preallocate an array of the size of visible objects and just send that directly to the gpu instead
+		-This is simple but yields a 5-15% boost in framerate and doesn't hurt code complexity at all
+
+		-Overall Difficulty - 3/10 (Simple, yet effective)
+
+	-Started Occlusion Culling
+		-Currently with frustum culling, we draw only the chunks that are visible by the camera
+		-However if a chunk is in the camera's view, but blocked by another chunk, its still drawn
+		-Occlusion culling is the solution to this, but can be very hard to implement without hurting framerate
+		-However, since our world is a grid, we can get a decent estimate of which chunks/subchunks are blocked or not
+		-If an entire face of a subchunk contains all solid blocks that are the full cube shape, that means that face is blocked
+		-Repeat for all 6 face of a subchunk, and you have an "occlusion mask" for each subchunk
+		-With this information, we can make a "bfs" from the camera to check which chunks are visible
+		-The hard part is this bfs part, so thats why I haven't fully implemented it in my engine yet and its not needed as performance is really high right now anyway
+		-If needed, occlusion culling will be added later on, and the visibility mask is incredibly cheap to calculate, each subchunk only taking a few microseconds
+
+		-Overall Difficulty - 5/10 (Couldn't figure out bfs, but visibility mask calculation was simple)
+
+	-Overall Update Difficulty - 6/10 (Some reworks and some challenges/things I couldn't figure out but overall not that difficult)
 		

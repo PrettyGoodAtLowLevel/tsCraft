@@ -1,39 +1,40 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using OurCraft.Graphics.GLObjects;
 using System.Runtime.InteropServices;
 
 namespace OurCraft.Graphics.ChunkRendering
 {
     //holds the draw commands and position buffer for a global chunk renderer
-    public class IndirectBuffer
+    public class BlockIndirectBuffer
     {
         //gl objects
         private readonly int buffer;
         private readonly int positionBuffer;
 
         //command data
-        private List<DrawElementsIndirectCommand> commands = new();
-        public int CommandCount { get { return commands.Count; } }
+        private DrawElementsIndirectCommand[] commands = [];
+        public int CommandCount { get { return commands.Length; } }
 
         //creates gl data
-        public IndirectBuffer()
+        public BlockIndirectBuffer()
         {
             buffer = GL.GenBuffer();
             positionBuffer = GL.GenBuffer();
         }
 
         //uploads draw commands and position data
-        public void Upload(List<DrawElementsIndirectCommand> cmds, List<Vector4> positions)
+        public void Upload(DrawElementsIndirectCommand[] cmds, Vector4[] positions)
         {
             commands = cmds;
             GL.BindBuffer(BufferTarget.DrawIndirectBuffer, buffer);
-            GL.BufferData(BufferTarget.DrawIndirectBuffer, cmds.Count * Marshal.SizeOf<DrawElementsIndirectCommand>(), cmds.ToArray(), BufferUsageHint.DynamicDraw);
+            GL.BufferData(BufferTarget.DrawIndirectBuffer, cmds.Length * Marshal.SizeOf<DrawElementsIndirectCommand>(), cmds, BufferUsageHint.DynamicDraw);
 
             GL.BindBuffer(BufferTarget.ShaderStorageBuffer, positionBuffer);
-            GL.BufferData(BufferTarget.ShaderStorageBuffer, positions.Count * Marshal.SizeOf<Vector4>(), positions.ToArray(), BufferUsageHint.StaticDraw);
+            GL.BufferData(BufferTarget.ShaderStorageBuffer, positions.Length * Marshal.SizeOf<Vector4>(), positions, BufferUsageHint.StaticDraw);
 
             //bind to binding point 0
-            GL.BindBufferBase(BufferRangeTarget.ShaderStorageBuffer, 1, positionBuffer);
+            GL.BindBufferBase(BufferRangeTarget.ShaderStorageBuffer, SSBOData.BlockPositionSSBO, positionBuffer);
             GL.BindBuffer(BufferTarget.ShaderStorageBuffer, 0);
         }
 

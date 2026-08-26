@@ -36,11 +36,13 @@ namespace OurCraft.World.WorldGeneration.MeshBuilding
             //air has no geometry
             if (current == FaceType.AIR) return false;
 
-            //leaves never cull
-            if (current == FaceType.LEAVES || neighbor == FaceType.LEAVES) return true;
+            //leaves only cull if next to full block
+            if (current == FaceType.LEAVES && neighbor != FaceType.FULLBLOCK) return true;
 
             //render against air
             if (neighbor == FaceType.AIR)  return true;
+
+            if (current == FaceType.LEAVES && neighbor == FaceType.FULLBLOCK) return false;
 
             //water special cases
             if (current == FaceType.WATERTOP && neighbor == FaceType.WATER || current == FaceType.WATERTOP

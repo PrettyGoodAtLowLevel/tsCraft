@@ -52,6 +52,8 @@ namespace OurCraft.World.WorldGeneration.MeshBuilding
                     }
                 }
             }
+            if (sub.TransparentGeoGPU.vertices.Count > 0 ||
+            sub.SolidGeoGPU.vertices.Count > 0) SubChunkOccluder.GetSubChunkOcclusion(sub, nc);
         }
 
         //clears subchunk cpu side mesh and recreates it

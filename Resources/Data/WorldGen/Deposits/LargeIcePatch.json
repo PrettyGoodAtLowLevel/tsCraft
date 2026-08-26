@@ -1,0 +1,19 @@
+﻿{
+  "Name": "Large Ice Patch",
+  "Block": "Ice Block",
+
+  "MinY": 126,
+  "MaxY": 128,
+
+  "SpawnChance": 2,
+  "SpawnAttempts": 2,
+
+  "MinSize": 12,
+  "MaxSize": 16,
+
+  "PlacementType": "VEIN",
+
+  "ReplacementBlocks": [
+    "Water"
+  ]
+}

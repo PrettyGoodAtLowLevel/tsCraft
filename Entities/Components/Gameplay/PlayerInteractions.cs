@@ -1,6 +1,5 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
-using OurCraft.Blocks;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
@@ -81,8 +80,9 @@ namespace OurCraft.Entities.Components.Gameplay
                     CollisionShape predictedShape = BlockRegistry.GetBlock(currentBlockID).GetPredictedCollisionShape(hit.blockPos, hit.faceNormal,
                     WorldBlockData.GetBlockState(hit.blockPos, world), world);
 
-                    foreach(var aabb in predictedShape.aabbs)
-                    if (AABBHelpers.IntersectsLocal(aabb, AABBHelpers.GetAABB(rb.position, rb.boundsMin, rb.boundsMax), hit.blockPos + hit.faceNormal, Vector3d.Zero)) return;
+                    if (!rb.noClip && BlockRegistry.GetBlock(currentBlockID).physicsSolid)
+                        foreach(var aabb in predictedShape.aabbs)
+                            if (AABBHelpers.IntersectsLocal(aabb, AABBHelpers.GetAABB(rb.position, rb.boundsMin, rb.boundsMax), hit.blockPos + hit.faceNormal, Vector3d.Zero)) return;
 
                     //try to add block
                     BlockRegistry.GetBlock(currentBlockID).PlaceBlockState(hit.blockPos, hit.faceNormal,
@@ -216,18 +216,18 @@ namespace OurCraft.Entities.Components.Gameplay
                 /*
                 EntityRender model = entCenter.AddComponent<EntityRender>();
 
-                if (rand % 12 == 0) model.LoadModel("EntityModels/horse.json", "Textures/Mc Skins/horseBlack.png");
-                else if (rand % 12 == 1) model.LoadModel("EntityModels/cloveModel.json", "Textures/Mc Skins/Clove val mc skin.png");
-                else if (rand % 12 == 2) model.LoadModel("EntityModels/creeper.json", "Textures/Mc Skins/creeper.png");
-                else if (rand % 12 == 3) model.LoadModel("EntityModels/ravager.json", "Textures/Mc Skins/ravager.png");
-                else if (rand % 12 == 4) model.LoadModel("EntityModels/enderMan.json", "Textures/Mc Skins/enderman.png");
-                else if (rand % 12 == 5) model.LoadModel("EntityModels/witch.json", "Textures/Mc Skins/witch.png");
-                else if (rand % 12 == 6) model.LoadModel("EntityModels/wolf.json", "Textures/Mc Skins/wolf.png");
-                else if (rand % 12 == 7) model.LoadModel("EntityModels/hoglin.json", "Textures/Mc Skins/hoglin.png");
-                else if (rand % 12 == 8) model.LoadModel("EntityModels/panda.json", "Textures/Mc Skins/panda.png");
-                else if (rand % 12 == 9) model.LoadModel("EntityModels/evoker.json", "Textures/Mc Skins/evoker.png");
-                else if (rand % 12 == 10) model.LoadModel("EntityModels/warden.json", "Textures/Mc Skins/warden.png");
-                else model.LoadModel("EntityModels/spider.json", "Textures/Mc Skins/spider.png");
+                if (rand % 12 == 0) model.LoadModel("EntityModels/horse.json", "horseBlack");
+                else if (rand % 12 == 1) model.LoadModel("EntityModels/cloveModel.json", "Clove val mc skin");
+                else if (rand % 12 == 2) model.LoadModel("EntityModels/creeper.json", "creeper");
+                else if (rand % 12 == 3) model.LoadModel("EntityModels/ravager.json", "ravager");
+                else if (rand % 12 == 4) model.LoadModel("EntityModels/enderMan.json", "enderman");
+                else if (rand % 12 == 5) model.LoadModel("EntityModels/witch.json", "witch");
+                else if (rand % 12 == 6) model.LoadModel("EntityModels/wolf.json", "wolf");
+                else if (rand % 12 == 7) model.LoadModel("EntityModels/hoglin.json", "hoglin");
+                else if (rand % 12 == 8) model.LoadModel("EntityModels/panda.json", "panda");
+                else if (rand % 12 == 9) model.LoadModel("EntityModels/evoker.json", "evoker");
+                else if (rand % 12 == 10) model.LoadModel("EntityModels/warden.json", "warden");
+                else model.LoadModel("EntityModels/spider.json", "spider");
 
                 model.model.root.localScale *= Vector3.One * (1.8f / 2);
                 model.model.root.localPosition += Vector3d.UnitY * -(1.8f / 2);     
@@ -318,7 +318,7 @@ namespace OurCraft.Entities.Components.Gameplay
             Console.WriteLine("--------Rendering--------");
             Console.WriteLine("Current FPS: " + (int)(1 / Time.UnscaledDeltaTime));
             Console.WriteLine("Average Render Time: " + (float)Profiler.GetProfileEntry("Rendering").AverageMs + " ms");
-            Console.WriteLine("Average Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Opaque").AverageMs + " ms");
+            Console.WriteLine("Average Opaque Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Opaque").AverageMs + " ms");
             Console.WriteLine("Average Trasnparent Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Transparent").AverageMs + " ms");
             Console.WriteLine("Average Entity Render Time: " + (float)Profiler.GetProfileEntry("Entity Rendering").AverageMs + " ms");
         }

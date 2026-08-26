@@ -71,5 +71,13 @@ namespace OurCraft.Entities.Components.Rendering
             shader.SetMatrix4("projection", ref proj);
             shader.SetMatrix4("view", ref view);
         }
+
+        public void SendInverseViewProjection(Shader shader)
+        {
+            Matrix4 inverse = Matrix4.Invert(cameraMatrix);
+
+            shader.Activate();
+            shader.SetMatrix4("inverseViewProjection", ref inverse);
+        }
     }
 }

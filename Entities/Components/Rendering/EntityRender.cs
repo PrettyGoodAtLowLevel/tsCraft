@@ -1,4 +1,5 @@
 ﻿using OurCraft.Entities.Internal;
+using OurCraft.Graphics;
 using OurCraft.Graphics.EntityRendering.ModelLoading;
 
 namespace OurCraft.Entities.Components.Rendering
@@ -25,6 +26,15 @@ namespace OurCraft.Entities.Components.Rendering
             {
                 model = res;
                 model.root.parent = Transform;
+            }
+        }
+
+        //destroys entity mesh and cleans up gpu memory
+        public override void OnDestroy()
+        {
+            foreach (var part in model.meshes)
+            {
+                Renderer.FreeEntityPart(part);
             }
         }
     }

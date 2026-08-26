@@ -19,7 +19,7 @@ namespace OurCraft.Graphics.ChunkRendering
             }
         }
 
-        public static void LinkAttrib(GlobalMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, nint offset)
+        public static void LinkAttrib(GlobalChunkMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, nint offset)
         {
             vbo.Bind();
             //use the IntPtr overload so offset is interpreted as a byte offset, not a pointer value accidentally.
@@ -28,7 +28,7 @@ namespace OurCraft.Graphics.ChunkRendering
         }
 
         //integer attribute, int, byte, short
-        public static void LinkAttribInt(GlobalMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, nint offset)
+        public static void LinkAttribInt(GlobalChunkMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, nint offset)
         {
             vbo.Bind();
             GL.VertexAttribIPointer(layout, numComponents, type, stride, offset);

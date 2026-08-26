@@ -57,6 +57,39 @@ namespace OurCraft.Physics.System
             return false; //no collisions
         }
 
+        //checks if a point collides with the world at all
+        public static bool PointCollidesWorld(ChunkManager world, Vector3d position)
+        {
+            AABB box = new(min: position- new Vector3d(0.05, 0.05, 0.05), max: position + new Vector3d(0.05, 0.05, 0.05));
+            int minX = (int)Math.Floor(box.min.X);
+            int maxX = (int)Math.Floor(box.max.X);
+
+            int minY = (int)Math.Floor(box.min.Y);
+            int maxY = (int)Math.Floor(box.max.Y);
+
+            int minZ = (int)Math.Floor(box.min.Z);
+            int maxZ = (int)Math.Floor(box.max.Z);
+
+            for (int x = minX; x <= maxX; x++)
+                for (int y = minY; y <= maxY; y++)
+                    for (int z = minZ; z <= maxZ; z++)
+                    {
+                        BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
+
+                        if (!block.DetectsCollision) continue;
+                        if (!block.IsPhysicsSolid) continue;
+
+                        CollisionShape shape = block.GetCollisionShape();
+
+                        foreach (var aabb in shape.aabbs)
+                        {
+                            if (AABBHelpers.IntersectsLocal(aabb, box, new Vector3d(x, y, z), Vector3d.Zero)) return true; //collision found
+                        }
+                    }
+
+            return false; //no collisions
+        }
+
         //returns true if at least one corner of the AABB has solid ground below it
         public static bool AABBHasGroundBelow(ChunkManager world, AABB box, float dropCheckDist = 0.5625f)
         {

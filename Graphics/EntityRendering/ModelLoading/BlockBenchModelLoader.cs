@@ -41,11 +41,8 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
             AssignBoneHeirarchy(geo.bones, model, root, boneMap);
 
             //build cube meshes
-            CreateCubes(geo.bones, model, boneMap, pivotMap, texW, texH);
-
-            //create texture 
-            model.texture = new Texture();
-            model.texture.Load(texturePath);
+            int textureID = EntityTextureManager.GetTextureIndex(texturePath);
+            CreateCubes(geo.bones, model, boneMap, pivotMap, texW, texH, textureID);
 
             model.root = root;
             model.parts = new Dictionary<string, Transform>(boneMap);
@@ -118,7 +115,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
         }
 
         //long ass method, creates all the cubes in the bone heirarchy of a bb model
-        private static void CreateCubes(GeoBone[] bones, EntityModel model, Dictionary<string, Transform> boneMap, Dictionary<string, Vector3d> pivotMap, float texW, float texH)
+        private static void CreateCubes(GeoBone[] bones, EntityModel model, Dictionary<string, Transform> boneMap, Dictionary<string, Vector3d> pivotMap, float texW, float texH, int textureID)
         {
             foreach (var bone in bones)
             {
@@ -169,7 +166,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
                     if (cube.uv is JsonElement elem && elem.ValueKind == JsonValueKind.Object)
                     {
                         Vector2[,] faceUVs = BlockBenchTextureHelper.BuildPerFaceUVs(elem, texW, texH);
-                        mesh.CreateMesh(faceUVs);
+                        mesh.CreateMesh(faceUVs, textureID);
                         model.meshes.Add(mesh);
                     }
                 }

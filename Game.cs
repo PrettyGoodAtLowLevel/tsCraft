@@ -6,6 +6,7 @@ using OurCraft.Blocks.BlockInfo;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics;
+using OurCraft.Graphics.EntityRendering;
 using OurCraft.Graphics.Settings;
 using OurCraft.TerrainGeneration;
 using OurCraft.TerrainGeneration.Registries;
@@ -25,7 +26,9 @@ namespace OurCraft
         //creates audio provider, block data, entity data, then chunk manager + renderer
         public Game(NativeWindowSettings settings): base(GameWindowSettings.Default, settings)
         {
-            AudioProvider.Initialize();           
+            AudioProvider.Initialize();
+
+            EntityTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/Mc Skins/", debug: false);
             BlockTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/BlockTextures/", debug:false);       
             BlockRegistry.InitBlocks();
 
@@ -37,7 +40,7 @@ namespace OurCraft
 
             EntityManager.InitPlayer();
             Time.Reset();
-
+        
             lightThread = new(threadCount: 1, "lighting");
             chunkWorkerThread = new(threadCount: 4, "chunkWorker");
 

@@ -12,6 +12,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
     {
         //all chunks
         public ConcurrentDictionary<ChunkCoord, Chunk> ChunkMap = new();
+        public ConcurrentDictionary<RegionCoord, Region> RegionMap = new();
 
         //internal chunk data
         public readonly ChunkWorkQueue terrainGenerationQueue = new();
@@ -35,6 +36,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
         public int SimulationDistance { get; private set; } = 0;
 
         //chunk map data
+        public int TotalRegions => RegionMap.Count;
         public int TotalChunks => ChunkMap.Count;
         public int TotalRenderableChunks => (int)Math.Pow((RenderDistance * 2 + 1), 2);
         public int TotalSimChunks => (int)Math.Pow((SimulationDistance * 2 + 1), 2);
@@ -66,6 +68,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
         public void Debug()
         {
             Console.WriteLine("\n---World Debug---");
+            Console.WriteLine("total tracked regions: " + TotalRegions);
             Console.WriteLine("total tracked chunks: " + TotalChunks);
             Console.WriteLine("total renderable chunks: " + TotalRenderableChunks);
             Console.WriteLine("total sim chunks: " + TotalSimChunks);
@@ -131,6 +134,32 @@ namespace OurCraft.World.WorldData.ChunkManaging
                     ChunkLifeManager.DeleteChunkMesh(pair.Key, this);
                 }
             }
+        }
+
+        //tries to get a new region
+        public Region GetOrCreateRegion(RegionCoord coord)
+        {
+            return RegionMap.GetOrAdd(coord, static c => new Region(c));
+        }
+
+        //adds a chunk to a region
+        public void AddChunkToRegion(Chunk chunk)
+        {
+            RegionCoord regionCoord = GetRegionCoord(chunk.ChunkPos);
+            Region region = GetOrCreateRegion(regionCoord);
+            region.TryAddChunk(chunk);
+        }
+
+        //tries to remove a chunk from a region
+        public bool RemoveChunkFromRegion(Chunk chunk)
+        {
+            RegionCoord regionCoord = GetRegionCoord(chunk.ChunkPos);
+            if (!RegionMap.TryGetValue(regionCoord, out Region? region)) return false;
+
+            bool removed = region.regionChunks.TryRemove(chunk.ChunkPos, out _);
+            if (removed && region.ChunkCount == 0) RegionMap.TryRemove(regionCoord, out _);
+            
+            return removed;
         }
 
         //load and unload chunks, and do multithreading stuff
@@ -210,6 +239,21 @@ namespace OurCraft.World.WorldData.ChunkManaging
             if (wZ < 0) chunkZ -= 1;
 
             return new ChunkCoord(chunkX, chunkZ);
+        }
+
+        //converts chunk coord to region coord
+        public static RegionCoord GetRegionCoord(ChunkCoord chunkCoord)
+        {
+            return new RegionCoord(FloorDiv(chunkCoord.X, Region.REGION_SIZE_IN_CHUNKS),
+            FloorDiv(chunkCoord.Z, Region.REGION_SIZE_IN_CHUNKS));
+        }
+
+        //does c# floor division
+        private static int FloorDiv(int value, int divisor)
+        {
+            int result = value / divisor;
+            if (value < 0 && value % divisor != 0) result--;
+            return result;
         }
     }
 }  

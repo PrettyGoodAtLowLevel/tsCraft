@@ -1,10 +1,6 @@
-﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.BlockInfo;
-using OurCraft.Blocks.BlockData;
+﻿using OurCraft.Blocks.BlockData;
 using OurCraft.Utility;
 using OurCraft.World.WorldData;
-using OurCraft.World.WorldData.ChunkManaging;
-using OurCraft.World.WorldGeneration.MeshBuilding;
 
 namespace OurCraft.World.WorldGeneration.TerrainGen
 {
@@ -16,7 +12,7 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
         const int CHUNK_WIDTH = WorldConstants.CHUNK_WIDTH;
 
         //initializes all subchunks in a chunk
-        public static void InitSubChunks(Chunk chunk)
+        public static void InitChunk(Chunk chunk)
         {
             chunk.DirtySubChunks = new bool[HEIGHT_IN_SUBCHUNKS];
             chunk.SubChunks = new SubChunk[HEIGHT_IN_SUBCHUNKS];

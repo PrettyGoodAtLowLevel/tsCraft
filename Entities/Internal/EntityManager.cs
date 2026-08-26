@@ -96,7 +96,7 @@ namespace OurCraft.Entities.Internal
             i.orientation = camera.Transform;
             c.OnStart();
 
-            playerHand.LoadModel("EntityModels/playerSkin.json", "Textures/Mc Skins/timeBoss.png");
+            playerHand.LoadModel("EntityModels/playerSkin.json", "timeBoss");
             playerHand.model.root.localScale *= Vector3.One * 0.65f;
             viewModel.Transform.localPosition = new Vector3d(0.125, -0.6, -0.115);
             viewBobbing.OnStart();

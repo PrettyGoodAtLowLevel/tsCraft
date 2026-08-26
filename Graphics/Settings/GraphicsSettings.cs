@@ -17,7 +17,6 @@ namespace OurCraft.Graphics.Settings
 
         //sub-settings
         public ExposureSettings Exposure = new();
-        public BloomSettings Bloom = new();
         public ColorGradingSettings ColorGrading = new();
         public SkySettings Sky = new();
         public CloudSettings Clouds = new();
@@ -44,19 +43,19 @@ namespace OurCraft.Graphics.Settings
         public float HorizonHazeStrength = 0.6f;
 
         //sun
-        public Vector3 SunColor = new Vector3(0.62f, 0.90f, 0.80f);
-        public float SunIntensity = 25.0f;
+        public Vector3 SunColor = new Vector3(0,0,0);
+        public float SunIntensity = 0.0f;
 
         //sun disc size
         public float SunAngularSize = 0.995f;
 
         //large halo around sun
-        public float SunGlowIntensity = 1.3f;
+        public float SunGlowIntensity = 0f;
         public float SunGlowFalloff = 16.0f;
 
         //atmospheric scattering around sun
-        public Vector3 SunScatterColor = new Vector3(0.95f, 0.915f, 0.91f);
-        public float SunScatterIntensity = 0.4f;
+        public Vector3 SunScatterColor = new Vector3(0, 0, 0);
+        public float SunScatterIntensity = 0.0f;
         public float SunScatterFalloff = 4.0f;
 
         //fog rendering
@@ -72,22 +71,6 @@ namespace OurCraft.Graphics.Settings
         public float AdaptationSpeed = 2.0f;
 
         public float Gamma = 2.2f;
-    }
-
-    //bloom
-    public class BloomSettings
-    {
-        public float Intensity = 1.0f;
-
-        //brightness threshold before bloom starts
-        public float Threshold = 1.5f;
-
-        //soft transition into bloom
-        public float SoftKnee = 1.0f;
-
-        //1 = full res, 2 = half res, etc.
-        public int DownsampleFactor = 2;
-        public int BlurIterations = 6;
     }
 
     //post color grading

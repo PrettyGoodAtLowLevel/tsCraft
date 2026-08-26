@@ -3,12 +3,13 @@
 namespace OurCraft.Graphics.ChunkRendering
 {
     //helper for storing shared block indices since all blocks use same index format
-    public class GlobalBlockEBO
+    //also can be used for entities since entities are made of quads and use the same index format as blocks
+    public class GlobalQuadEBO
     {
         public int EBO { get; private set; }
 
         //creates all indices
-        public GlobalBlockEBO(int maxQuads)
+        public GlobalQuadEBO(int maxQuads)
         {
             List<uint> indices = new(maxQuads * 6);
 

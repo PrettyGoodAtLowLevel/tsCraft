@@ -79,8 +79,7 @@ namespace OurCraft.Graphics.ChunkRendering
                     plane.Normal.Y >= 0 ? max.Y : min.Y,
                     plane.Normal.Z >= 0 ? max.Z : min.Z);
 
-                if (plane.GetSignedDistanceToPoint(positiveVertex) < 0)
-                    return false;
+                if (plane.GetSignedDistanceToPoint(positiveVertex) < 0) return false;
             }
 
             return true;

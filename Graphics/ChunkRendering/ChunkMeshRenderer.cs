@@ -10,9 +10,9 @@ namespace OurCraft.Graphics.ChunkRendering
     {
         //gl objects
         private readonly BlockVAO vao;
-        public readonly GlobalMeshBuffer vertices;
-        private readonly GlobalBlockEBO indices;
-        private readonly IndirectBuffer indirect;
+        public readonly GlobalChunkMeshBuffer vertices;
+        private readonly GlobalQuadEBO indices;
+        private readonly BlockIndirectBuffer indirect;
 
         //creates gl objects and sets up attributes
         public ChunkMeshRenderer(int maxBytes)
@@ -21,11 +21,11 @@ namespace OurCraft.Graphics.ChunkRendering
             vao.Create();
             vao.Bind();
 
-            vertices = new GlobalMeshBuffer(maxBytes);
-            indices = new GlobalBlockEBO(100000);
+            vertices = new GlobalChunkMeshBuffer(maxBytes);
+            indices = new GlobalQuadEBO(100000);
 
             SetupAttributes();
-            indirect = new IndirectBuffer();
+            indirect = new BlockIndirectBuffer();
             vao.Unbind();
         }
 
@@ -36,7 +36,7 @@ namespace OurCraft.Graphics.ChunkRendering
             vertices.Bind();
             indices.Bind();
 
-            int stride = Marshal.SizeOf<BlockVertex>();
+            int stride = BlockVertex.GetSize();
             IntPtr xPosOffset = Marshal.OffsetOf<BlockVertex>(nameof(BlockVertex.x));
             IntPtr yPosOffset = Marshal.OffsetOf<BlockVertex>(nameof(BlockVertex.y));
             IntPtr zPosOffset = Marshal.OffsetOf<BlockVertex>(nameof(BlockVertex.z));
@@ -72,10 +72,11 @@ namespace OurCraft.Graphics.ChunkRendering
         }
 
         //creates a draw command list and position buffer list for drawing all visible chunks of a certain render type
-        public void BuildDrawList(IEnumerable<SubChunk> visible, bool opaque, Vector3d cameraPosition)
+        public void BuildDrawList(IEnumerable<SubChunk> visible, int count, bool opaque, Vector3d cameraPosition)
         {
-            List<DrawElementsIndirectCommand> cmds = [];
-            List<Vector4> positions = [];
+            //preallocate size
+            DrawElementsIndirectCommand[] cmds = new DrawElementsIndirectCommand[count];
+            Vector4[] positions = new Vector4[count];
             uint instance = 0;
 
             foreach (var sub in visible)
@@ -88,9 +89,10 @@ namespace OurCraft.Graphics.ChunkRendering
 
                 //calculate relative position while still in double precision.
                 Vector3d relativePosition = sub.parent.ChunkMin - cameraPosition;
-                positions.Add(new Vector4((float)relativePosition.X, (float)relativePosition.Y, (float)relativePosition.Z, 1.0f));
+                positions[instance] = (new Vector4((float)relativePosition.X, (float)relativePosition.Y, (float)relativePosition.Z, 1.0f));
+
                 uint quads = (uint)(gpuMesh.VertexCount / 4);
-                cmds.Add(new DrawElementsIndirectCommand(quads * 6, gpuMesh.VertexOffset, instance));
+                cmds[instance] = new DrawElementsIndirectCommand(quads * 6, gpuMesh.VertexOffset, instance);
                 instance++;
             }
 

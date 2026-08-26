@@ -34,11 +34,7 @@ namespace OurCraft.Graphics.Settings
             Renderer.oitResolveShader.Create("Post Processing/fullscreen.vert", "Post Processing/oit_resolve.frag");
             Renderer.postShader.Create("Post Processing/fullscreen.vert", "Post Processing/postFX.frag");
 
-            Renderer.brightPassShader.Create("Post Processing/fullscreen.vert", "Post Processing/bloom.frag");
-            Renderer.blurShader.Create("Post Processing/fullscreen.vert", "Post Processing/blur.frag");
-
             Renderer.skyShader.Create("Sky/sky.vert", "Sky/sky.frag");
-            Renderer.shadowShader.Create("Shadows/shadow.vert", "Shadows/shadow.frag");
         }
 
         //sets up textures and important variables in the shaders
@@ -53,13 +49,6 @@ namespace OurCraft.Graphics.Settings
             //post pass
             Renderer.postShader.Activate();
             Renderer.postShader.SetInt("sceneTex", 0);
-            Renderer.postShader.SetInt("bloomTex", 1);
-
-            Renderer.brightPassShader.Activate();
-            Renderer.brightPassShader.SetInt("sceneTex", 0);
-
-            Renderer.blurShader.Activate();
-            Renderer.blurShader.SetInt("sceneTex", 1);
         }
 
         //sets up the shader uniforms for post processing
@@ -71,15 +60,6 @@ namespace OurCraft.Graphics.Settings
             Renderer.postShader.SetFloat("vignetteStrength", Renderer.Settings.ColorGrading.Vignette);
             Renderer.postShader.SetVector3("tintColor", Renderer.Settings.ColorGrading.TintColor);
             Renderer.postShader.SetFloat("tintIntensity", Renderer.Settings.ColorGrading.TintStrength);
-            Renderer.postShader.SetFloat("bloomIntensity", Renderer.Settings.Bloom.Intensity);
-
-            Renderer.brightPassShader.Activate();
-            Renderer.brightPassShader.SetFloat("threshold", Renderer.Settings.Bloom.Threshold);
-            Renderer.brightPassShader.SetFloat("knee", Renderer.Settings.Bloom.SoftKnee);
-
-            Renderer.blurShader.Activate();
-            Renderer.blurShader.SetVector2("Resolution", new Vector2(Renderer.screenWidth / Renderer.Settings.Bloom.DownsampleFactor,
-            Renderer.screenHeight / Renderer.Settings.Bloom.DownsampleFactor));
         }
 
         //quick setup for chunk shaders to be used for both solid and transparent shaders

@@ -23,7 +23,7 @@ namespace OurCraft.World.WorldGeneration
         public static void CreateTerrain(Chunk chunk)
         {
             if (chunk.GetState() != ChunkState.Initialized) return;
-            ChunkInitializer.InitSubChunks(chunk);
+            ChunkInitializer.InitChunk(chunk);
 
             //create noise regions           
             bool flatWorld = WorldGenSettings.GetTerrainType() == TerrainType.Flat;

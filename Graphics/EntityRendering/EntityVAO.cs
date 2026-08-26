@@ -19,23 +19,20 @@ namespace OurCraft.Graphics.EntityRendering
             }
         }
 
-        //float attribute vec2, vec3
-        public void LinkAttrib(EntityVBO vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, IntPtr offset)
+        public static void LinkAttrib(GlobalEntityMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, IntPtr offset)
         {
             vbo.Bind();
             //use the IntPtr overload so offset is interpreted as a byte offset, not a pointer value accidentally.
             GL.VertexAttribPointer(layout, numComponents, type, normalize, stride, offset);
             GL.EnableVertexAttribArray(layout);
-            vbo.Unbind();
         }
 
         //integer attribute, int, byte, short
-        public static void LinkAttribInt(EntityVBO vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, IntPtr offset)
+        public static void LinkAttribInt(GlobalEntityMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, IntPtr offset)
         {
             vbo.Bind();
             GL.VertexAttribIPointer(layout, numComponents, type, stride, offset);
             GL.EnableVertexAttribArray(layout);
-            vbo.Unbind();
         }
 
         public void Bind() => GL.BindVertexArray(ID);

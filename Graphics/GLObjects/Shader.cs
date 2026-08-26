@@ -110,11 +110,39 @@ namespace OurCraft.Graphics.GLObjects
             GL.Uniform1(loc, value);
         }
 
+        //changes uniform double value
+        public void SetDouble(string name, double value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform1(loc, value);
+        }
+
         //sets a shader matrix value
         public void SetMatrix4(string name, ref Matrix4 value)
         {
             int loc = GL.GetUniformLocation(ID, name);
             GL.UniformMatrix4(loc, false, ref value);
+        }
+
+        //sets a uniform vector4 value
+        public void SetVector4(string name, Vector4 value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform4(loc, value);
+        }
+
+        //sets a uniform vector4d value
+        public void SetVector4d(string name, Vector4d value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform4(loc, value.X, value.Y, value.Z, value.W);
+        }
+
+        //sets a uniform vector4i value
+        public void SetVector4i(string name, Vector4i value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform4(loc, value);
         }
 
         //changes a uniform vector3 value
@@ -124,8 +152,36 @@ namespace OurCraft.Graphics.GLObjects
             GL.Uniform3(loc, value);
         }
 
+        //changes a uniform vector3d value
+        public void SetVector3d(string name, Vector3d value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform3(loc, value.X, value.Y, value.Z);
+        }
+
+        //changes a unfirom vector3i value
+        public void SetVector3i(string name, Vector3i value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform3(loc, value);
+        }
+
         //changes a uniform vector2 value
         public void SetVector2(string name, Vector2 value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform2(loc, value);
+        }
+
+        //changes a uniform vector2d value
+        public void SetVector2d(string name, Vector2d value)
+        {
+            int loc = GL.GetUniformLocation(ID, name);
+            GL.Uniform2(loc, value.X, value.Y);
+        }
+
+        //changes a uniform vector2i value
+        public void SetVector2i(string name, Vector2i value)
         {
             int loc = GL.GetUniformLocation(ID, name);
             GL.Uniform2(loc, value);

@@ -1,6 +1,5 @@
 ﻿using OurCraft.Utility;
 using OurCraft.World.WorldGeneration;
-using OurCraft.World.WorldGeneration.TerrainGen;
 using OurCraft.World.WorldUpdates;
 
 namespace OurCraft.World.WorldData.ChunkManaging
@@ -20,9 +19,11 @@ namespace OurCraft.World.WorldData.ChunkManaging
 
             world.chunkWorkerThread.Submit(() =>
             {
+                world.AddChunkToRegion(chunk);
                 using (Profiler.Scope("Terrain Gen")) ChunkGenerator.CreateTerrain(chunk);
                 chunk.terrainGenerating = false;
                 chunk.SetState(ChunkState.Terrain_Set);
+
                 if (!ChunkDataHelper.ChunkOutOfRenderDistance(coord, world))
                     world.structurePlacementQueue.Enqueue(chunk.ChunkPos);
             });

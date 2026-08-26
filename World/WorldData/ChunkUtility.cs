@@ -4,8 +4,8 @@ namespace OurCraft.World.WorldData
     //represents a chunk position
     public struct ChunkCoord : IEquatable<ChunkCoord>
     {
-        public int X { get; private set; }
-        public int Z { get; private set; }
+        public int X { get; set; }
+        public int Z { get; set; }
 
         public ChunkCoord(int x, int z)
         {
@@ -109,6 +109,25 @@ namespace OurCraft.World.WorldData
         Mesh_Built,
         Render_Ready,
         Deleted
+    }
+
+    //represents the sides of visibility for a subchunk
+    public struct SubChunkVisibilityMask
+    {
+        public bool posX, posY, posZ;
+        public bool negX, negY, negZ;
+
+        public override readonly string ToString()
+        {
+            string res = "";
+            res += "PosX Occluded: " + posX;
+            res += ", NegX Occluded: " + negX;
+            res += "\nPosY Occluded: " + posY;
+            res += ", NegY Occluded: " + negY;
+            res += "\nPosZ Occluded: " + posZ;
+            res += ", NegZ Occluded: " + negZ;
+            return res;
+        }
     }
 
     //handles world updates and remeshing

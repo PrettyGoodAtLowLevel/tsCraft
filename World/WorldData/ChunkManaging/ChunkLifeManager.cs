@@ -48,12 +48,13 @@ namespace OurCraft.World.WorldData.ChunkManaging
         {
             Chunk? chunk = world.GetChunk(coord);
             if (chunk == null || chunk.Deleted()) return;
-
+            
             chunk.MarkForDeletion();
             if (ChunkDataHelper.ChunkOutOfWorldDistance(coord, world))
             {
                 chunk.DeleteGpuMesh();
-                world.ChunkMap.Remove(coord, out chunk);             
+                world.RemoveChunkFromRegion(chunk);
+                world.ChunkMap.Remove(coord, out _);             
             }
         }
 

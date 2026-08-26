@@ -1,8 +1,5 @@
 ﻿#version 330 core
-
-uniform sampler2D bloomTex;
 uniform sampler2D sceneTex;
-uniform sampler2D fogTex;
 
 uniform float caStrength;
 uniform float saturation;
@@ -56,10 +53,6 @@ void main()
 
     //tint
     color = mix(color, tintColor, tintIntensity);
-
-    //add bloom
-    vec3 bloom = texture(bloomTex, TexCoords).rgb;
-    color += bloom * bloomIntensity;
 
     vec3 mapped = vec3(1.0) - exp(-color * exposure);
     mapped = pow(mapped, vec3(1.0 / 1.3));

@@ -1,0 +1,90 @@
+﻿{
+  "UseInWorldGen": true,
+  "Name": "Polar Desert",
+  "Temperature": "Freezing",
+  "Humidity": "Arid",
+  "Vegetation": "Barren",
+
+  "SkyConfig": {
+    "SkyLightColor": {
+      "R": 0.725,
+      "G": 0.725,
+      "B": 0.725
+    },
+
+    "ZenithColor": {
+      "R": 0.425,
+      "G": 0.425,
+      "B": 0.425
+    },
+
+    "MidSkyColor": {
+      "R": 0.54,
+      "G": 0.54,
+      "B": 0.56
+    },
+
+    "HorizonColor": {
+      "R": 0.65,
+      "G": 0.65,
+      "B": 0.68
+    },
+
+    "HorizonHazeColor": {
+      "R": 0.74,
+      "G": 0.76,
+      "B": 0.78
+    }
+  },
+
+  "Heights": {
+    "Regular": 130,
+    "Ocean": 110,
+    "Shore": 127,
+    "Peak": 180
+  },
+
+  "Blocks": {
+    "Water": "Water",
+    "WaterSurface": "Water",
+    "Surface": "Snow",
+    "SubSurface": "Snow",
+    "PeakSurface": "Ice Block",
+    "PeakSubSurface": "Ice Block",
+    "ShoreSurface": "Gravel Block",
+    "ShoreSubSurface": "Gravel Block",
+    "OceanSurface": "Ice Block",
+    "OceanSubSurface": "Ice Block"
+  },
+
+  "SurfaceFeatures": [
+    {
+      "Name": "Stone Boulder",
+      "Chance": 10000
+    },
+    {
+      "Name": "Ice Boulder",
+      "Chance": 7000
+    },
+    {
+      "Name": "Frozen Spruce Tree",
+      "Chance": 1400
+    }
+  ],
+
+  "Deposits": [
+    "Dirt Ore",
+    "Gravel Ore",
+
+    "Redstone Ore",
+    "Lapiz Ore",
+    "Emerald Ore",
+
+    "Surface Dirt",
+    "Surface Gravel",
+
+    "Ice Patch",
+    "Large Ice Patch",
+    "Surface Ice"
+  ]
+}
