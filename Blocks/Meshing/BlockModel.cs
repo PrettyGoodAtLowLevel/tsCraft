@@ -1,4 +1,4 @@
-using OurCraft.Utility;
+using OurCraft.Utils;
 using System.Text.Json;
 
 namespace OurCraft.Blocks.Meshing

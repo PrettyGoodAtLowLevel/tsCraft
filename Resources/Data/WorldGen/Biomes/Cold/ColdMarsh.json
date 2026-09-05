@@ -1,0 +1,96 @@
+﻿{
+  "UseInWorldGen": true,
+  "Name": "Cold Marsh",
+  "Temperature": "Cold",
+  "Humidity": "Wet",
+  "Vegetation": "Sparse",
+
+  "SkyConfig": {
+    "SkyLightColor": {
+      "R": 0.58,
+      "G": 0.68,
+      "B": 0.62
+    },
+
+    "ZenithColor": {
+      "R": 0.22,
+      "G": 0.38,
+      "B": 0.22
+    },
+
+    "MidSkyColor": {
+      "R": 0.34,
+      "G": 0.6,
+      "B": 0.42
+    },
+
+    "HorizonColor": {
+      "R": 0.46,
+      "G": 0.60,
+      "B": 0.48
+    },
+
+    "HorizonHazeColor": {
+      "R": 0.78,
+      "G": 0.82,
+      "B": 0.65
+    }
+  },
+
+  "Heights": {
+    "Regular": 130,
+    "Ocean": 110,
+    "Shore": 127,
+    "Peak": 235
+  },
+
+  "Blocks": {
+    "Water": "Water",
+    "WaterSurface": "Water",
+    "Surface": "Snowy Grass Block",
+    "SubSurface": "Dirt",
+    "PeakSurface": "Snowy Grass Block",
+    "PeakSubSurface": "Dirt",
+    "ShoreSurface": "Dirt",
+    "ShoreSubSurface": "Dirt",
+    "OceanSurface": "Gravel Block",
+    "OceanSubSurface": "Gravel Block"
+  },
+
+  "SurfaceFeatures": [
+    {
+      "Name": "Crimson Oak Tree",
+      "Chance": 20000
+    },
+    {
+      "Name": "Crimson Spruce Tree",
+      "Chance": 10000
+    },
+    {
+      "Name": "Spruce Oak Tree",
+      "Chance": 500
+    },
+    {
+      "Name": "Spruce Tree",
+      "Chance": 200
+    },
+    {
+      "Name": "Grass Plant",
+      "Chance": 75
+    }
+  ],
+
+  "Deposits": [
+    "Dirt Ore",
+    "Gravel Ore",
+
+    "Redstone Ore",
+    "Lapiz Ore",
+    "Emerald Ore",
+
+    "Surface Dirt",
+    "Abundant Surface Dirt",
+    "Abundant Surface Gravel",
+    "Surface Gravel"
+  ]
+}

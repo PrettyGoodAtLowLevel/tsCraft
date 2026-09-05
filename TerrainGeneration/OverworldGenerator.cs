@@ -1,4 +1,4 @@
-﻿using OurCraft.Utility;
+﻿using OurCraft.Utils;
 using System.Runtime.CompilerServices;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.TerrainGeneration.Registries;
@@ -17,6 +17,7 @@ namespace OurCraft.TerrainGeneration
         public const int MAX_HEIGHT = WorldGenConstants.DEFAULT_MAX_HEIGHT;
         public const float MAX_AMP = 128;
 
+        //global blocks for world gen
         static BlockState worldBlock;
         static BlockState emptyBlock;
 

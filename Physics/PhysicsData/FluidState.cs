@@ -70,6 +70,7 @@ namespace OurCraft.Physics.PhysicsData
         public bool Falling;
     }
 
+    //represents horizontal support for fluid
     public struct HorizontalSupport
     {
         public int StrongestLevel;

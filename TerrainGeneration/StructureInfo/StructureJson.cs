@@ -1,5 +1,4 @@
-﻿using OurCraft.Utility;
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace OurCraft.TerrainGeneration.StructureInfo
 {
@@ -27,7 +26,6 @@ namespace OurCraft.TerrainGeneration.StructureInfo
                 Console.WriteLine($"Structure '{fileName}' not found!");
                 return new();
             }
-
             return result;
         }
     }

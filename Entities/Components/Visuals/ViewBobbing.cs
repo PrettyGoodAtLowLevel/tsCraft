@@ -1,9 +1,8 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Internal;
-using OurCraft.Physics;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Visuals

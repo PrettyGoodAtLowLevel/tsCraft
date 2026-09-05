@@ -1,5 +1,4 @@
 ﻿using OpenTK.Mathematics;
-
 namespace OurCraft.World.WorldGeneration.VoxelLighting
 {
     //represents a block light position in the world, kept as struct for better performance

@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldGeneration;
 
 namespace OurCraft.World.WorldData.ChunkManaging
@@ -18,24 +18,24 @@ namespace OurCraft.World.WorldData.ChunkManaging
             else
             {
                 Chunk? chunk = world.GetChunk(coord);
-                if (chunk == null || chunk.Deleted() || ChunkDataHelper.ChunkOutOfRenderDistance(coord, world)) return;
+                if (chunk == null || chunk.Deleted() || ChunkDataHelper.ChunkOutOfWorldDistance(coord, world)) return;
 
                 if (chunk.GetState() == ChunkState.Initialized)
                 {
                     world.terrainGenerationQueue.Enqueue(coord);
                     return;
                 }
-                if (chunk.GetState() == ChunkState.Terrain_Set)
+                if (chunk.GetState() == ChunkState.Terrain_Set && !ChunkDataHelper.ChunkOutOfRenderDistance(coord, world))
                 {
                     world.structurePlacementQueue.Enqueue(coord);
                     return;
                 }
-                if (chunk.GetState() == ChunkState.Structures_Placed)
+                if (chunk.GetState() == ChunkState.Structures_Placed && !ChunkDataHelper.ChunkOutOfRenderDistance(coord, world))
                 {
                     world.lightPropagationQueue.Enqueue(coord);
                     return;
                 }
-                if (chunk.GetState() == ChunkState.Lit)
+                if (chunk.GetState() == ChunkState.Lit && !ChunkDataHelper.ChunkOutOfRenderDistance(coord, world))
                 {
                     world.meshGenerationQueue.Enqueue(coord);
                     return;
@@ -47,12 +47,13 @@ namespace OurCraft.World.WorldData.ChunkManaging
         public static void DeleteChunk(ChunkCoord coord, ChunkManager world)
         {
             Chunk? chunk = world.GetChunk(coord);
-            if (chunk == null || chunk.Deleted()) return;
-            
-            chunk.MarkForDeletion();
+            if (chunk == null) return;
+
+            ChunkState oldState = chunk.GetState();           
             if (ChunkDataHelper.ChunkOutOfWorldDistance(coord, world))
             {
-                chunk.DeleteGpuMesh();
+                chunk.MarkForDeletion();
+                if (oldState == ChunkState.Render_Ready) chunk.DeleteGpuMesh();               
                 world.RemoveChunkFromRegion(chunk);
                 world.ChunkMap.Remove(coord, out _);             
             }
@@ -66,7 +67,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
 
             if (ChunkDataHelper.ChunkOutOfRenderDistance(coord, world))
             {
-                if (chunk.IsLit()) chunk.DeleteGpuMesh();
+                if (chunk.GetState() == ChunkState.Render_Ready) chunk.DeleteGpuMesh();
                 if (chunk.IsLit()) chunk.SetState(ChunkState.Lit);
             }
         }
@@ -126,6 +127,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             c4 = new ChunkCoord(coord.X + 1, coord.Z + 1);
             ChunkCoord[] chunks = [left, right, front, back, c1, c2, c3, c4];
 
+            //get all neighbors and try to remesh them if they are valid and can be remeshed
             foreach (var chunkNeighbor in chunks)
                 if (ChunkDataHelper.CanBeRemeshed(chunkNeighbor, world))
                 {

@@ -1,8 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Blocks.BlockTypes;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Physics.System
@@ -54,7 +53,8 @@ namespace OurCraft.Physics.System
                 }
             }
 
-            return false; //no collisions
+            //no collisions
+            return false; 
         }
 
         //checks if a point collides with the world at all
@@ -137,7 +137,7 @@ namespace OurCraft.Physics.System
             int minZ = (int)Math.Floor(sampleMinZ);
             int maxZ = (int)Math.Floor(sampleMaxZ - 0.001);
 
-            //check the two block rows below the body's feet to catch slabs and 
+            //check the two block rows below the body's feet to catch slabs
             int minY = (int)Math.Floor(rbBox.min.Y - 1.01);
             int maxY = (int)Math.Floor(rbBox.min.Y);
 
@@ -172,64 +172,7 @@ namespace OurCraft.Physics.System
             
 
             return totalWeight == 0f ? 0 : weightedBounciness / totalWeight * body.physicsMaterial.bounceCombine;
-        }
-
-        //tries to get the closest fluid to the player body
-        public static bool TryGetCollidedFluidState(ChunkManager world, PhysicsObj body, out FluidState fluidState)
-        {
-            const double fluidExpand = 0.1;
-            AABB rbBox = AABBHelpers.GetAABB(body.position, body.boundsMin, body.boundsMax);
-
-            //small expansion helps catch edge/corner contact.
-            double sampleMinX = rbBox.min.X - fluidExpand;
-            double sampleMaxX = rbBox.max.X + fluidExpand;
-            double sampleMinZ = rbBox.min.Z - fluidExpand;
-            double sampleMaxZ = rbBox.max.Z + fluidExpand;
-
-            int minX = (int)Math.Floor(sampleMinX);
-            int maxX = (int)Math.Floor(sampleMaxX - 0.001);
-
-            int minZ = (int)Math.Floor(sampleMinZ);
-            int maxZ = (int)Math.Floor(sampleMaxZ - 0.001);
-
-            //fluid only needs to be sampled around the body's vertical range.
-            int minY = (int)Math.Floor(rbBox.min.Y);
-            int maxY = (int)Math.Floor(rbBox.max.Y - 0.001);
-
-            double bestWeight = 0.0;
-            FluidState bestFluid = default;
-            bool found = false;
-
-            for (int x = minX; x <= maxX; x++)
-                for (int z = minZ; z <= maxZ; z++)
-                    for (int y = minY; y <= maxY; y++)
-                    {
-                        Vector3d blockPos = new Vector3d(x, y, z);
-                        BlockState block = WorldBlockData.GetBlockState(blockPos, world);
-
-                        //not a fluid block.
-                        if (!block.IsFluid) continue;
-                        FluidState fluid = FluidState.FromMetadata(block.MetaData);
-
-                        //a fluid occupies the whole voxel for collision sampling.
-                        double overlapX = Math.Min(rbBox.max.X, x + 1.0) - Math.Max(rbBox.min.X, x);
-                        double overlapZ = Math.Min(rbBox.max.Z, z + 1.0) - Math.Max(rbBox.min.Z, z);
-                        double overlapY = Math.Min(rbBox.max.Y, y + 1.0) - Math.Max(rbBox.min.Y, y);
-
-                        if (overlapX <= 0 || overlapY <= 0 || overlapZ <= 0) continue;
-                        double weight = overlapX * overlapZ * overlapY;
-
-                        if (!found || weight > bestWeight)
-                        {
-                            found = true;
-                            bestWeight = weight;
-                            bestFluid = fluid;
-                        }
-                    }
-
-            fluidState = bestFluid;
-            return found;
-        }
+        }     
 
         //finds all the bottom blocks relative to an AABB and averages their friction
         public static double GetGroundFriction(ChunkManager world, PhysicsObj body)
@@ -249,7 +192,7 @@ namespace OurCraft.Physics.System
             int minZ = (int)Math.Floor(sampleMinZ);
             int maxZ = (int)Math.Floor(sampleMaxZ - 0.001);
 
-            //check the two block rows below the body's feet to catch slabs and 
+            //check the two block rows below the body's feet to catch slabs
             int minY = (int)Math.Floor(rbBox.min.Y - 1.01);
             int maxY = (int)Math.Floor(rbBox.min.Y);
 

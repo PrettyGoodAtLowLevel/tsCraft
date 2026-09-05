@@ -1,4 +1,4 @@
-﻿using OurCraft.Utility;
+﻿using OurCraft.Utils;
 using OurCraft.World.WorldGeneration;
 using OurCraft.World.WorldUpdates;
 
@@ -16,10 +16,10 @@ namespace OurCraft.World.WorldData.ChunkManaging
             if (chunk == null || chunk.Deleted()) return;            
             if (chunk.Working()) return;
             chunk.terrainGenerating = true;
+            world.AddChunkToRegion(chunk);
 
             world.chunkWorkerThread.Submit(() =>
             {
-                world.AddChunkToRegion(chunk);
                 using (Profiler.Scope("Terrain Gen")) ChunkGenerator.CreateTerrain(chunk);
                 chunk.terrainGenerating = false;
                 chunk.SetState(ChunkState.Terrain_Set);
@@ -63,10 +63,10 @@ namespace OurCraft.World.WorldData.ChunkManaging
             if (!world.lightPropagationQueue.TryDequeue(out ChunkCoord coord)) return;
 
             Chunk? chunk = world.GetChunk(coord);
-            if (chunk == null || chunk.Deleted()) return;
+            if (chunk == null || chunk.Deleted() || chunk.IsLit()) return;
             if (ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world)) return;
 
-            if (chunk.Working())
+            if (chunk.Working() || !chunk.HasAllBlocks())
             {
                 world.lightPropagationQueue.Enqueue(chunk.ChunkPos);
                 return;
@@ -117,13 +117,14 @@ namespace OurCraft.World.WorldData.ChunkManaging
             {                
                 using (Profiler.Scope("Mesh Gen")) ChunkBuilder.CreateChunkMesh(chunk, left, right, front, back, c1, c2, c3, c4);
                 chunk.meshing = false;
-                if (chunk.needsRemesh)
+
+                if (chunk.needsRemesh && !ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world) && !chunk.Deleted())
                 {
                     chunk.needsRemesh = false;
                     world.meshGenerationQueue.Enqueue(chunk.ChunkPos);
                     return;
                 }
-                if (chunk.GetState() == ChunkState.Lit)chunk.SetState(ChunkState.Mesh_Built);
+                if (chunk.GetState() == ChunkState.Lit) chunk.SetState(ChunkState.Mesh_Built);
                 world.gpuUploadQueue.Enqueue(chunk.ChunkPos);
             });
         }
@@ -132,8 +133,8 @@ namespace OurCraft.World.WorldData.ChunkManaging
         public static void ProcessRemeshQueue(ChunkManager world)
         {
             if (!world.remeshGenerationQueue.TryDequeue(out ChunkCoord coord)) return;
-
             Chunk? chunk = world.GetChunk(coord);
+
             if (chunk == null || chunk.Deleted()) return;
             if (ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world)) return;
 
@@ -146,7 +147,9 @@ namespace OurCraft.World.WorldData.ChunkManaging
         {
             if (!world.gpuUploadQueue.TryDequeue(out ChunkCoord coord)) return;
             Chunk? chunk = world.GetChunk(coord);
+
             if (chunk == null || chunk.Deleted()) return;
+            if (ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world)) return;
 
             if (chunk.Working())
             {

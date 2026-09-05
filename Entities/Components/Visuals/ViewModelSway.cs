@@ -1,7 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Internal;
-using OurCraft.Physics;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Visuals
@@ -23,6 +22,7 @@ namespace OurCraft.Entities.Components.Visuals
             BaseSystem<ViewModelSway>.Unregister(this);
         }
 
+        //updates the rotation of the view model based on mouse movement
         public override void OnUpdate(ChunkManager world, KeyboardState kb, MouseState ms)
         {
             UpdateRotation(ms, (float)Time.DeltaTime);

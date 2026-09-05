@@ -10,6 +10,7 @@
         //initialize everything
         public SubChunkMesh() {  }
 
+        //adds a vertex to the mesh data
         public void AddChunkMeshData(BlockVertex v)
         {
             vertices.Add(v);
@@ -30,14 +31,12 @@
         }
 
         //clears cpu data without trimming capacity, used when we want to keep the capacity for future use
-        public void ClearCpuNoTrim()
-        {
-            vertices.Clear();
-        }
-
-        public void UploadMesh() { vertexCount = vertices.Count; }
+        public void ClearCpuNoTrim() => vertices.Clear();
+        
+        //keeps track of vertex count for uploading to gpu
+        public void UploadMesh() => vertexCount = vertices.Count; 
 
         //get if has mesh
-        public bool HasVertexData() { return vertexCount > 0;  }
+        public bool HasVertexData() => vertexCount > 0;
     }
 }

@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using System.Runtime.InteropServices;
 
 namespace OurCraft.Graphics.ChunkRendering

@@ -1,5 +1,5 @@
 ﻿using OurCraft.TerrainGeneration;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;

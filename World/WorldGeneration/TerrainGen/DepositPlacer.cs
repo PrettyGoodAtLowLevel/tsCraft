@@ -1,6 +1,6 @@
 ﻿using OurCraft.Blocks.BlockData;
 using OurCraft.TerrainGeneration.Data;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 
 namespace OurCraft.World.WorldGeneration.TerrainGen
@@ -121,7 +121,6 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
                         int localZ = worldZ - chunkMinZ;
 
                         if (!CanReplace(chunk, localX, worldY, localZ, instance.Deposit)) continue;
-
                         chunk.SetBlockStateUnsafe(localX, worldY, localZ, instance.Deposit.block);
                     }
                 }

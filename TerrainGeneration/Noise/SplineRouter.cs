@@ -1,4 +1,4 @@
-﻿using OurCraft.Utility;
+﻿using OurCraft.Utils;
 using System.Text.Json;
 
 namespace OurCraft.TerrainGeneration.Noise
@@ -50,6 +50,7 @@ namespace OurCraft.TerrainGeneration.Noise
 
         public List<SplinePointJson> Points { get; set; } = [];
 
+        //loads a spline from json and converts it to a SplineGraph
         public static SplineGraph LoadSpline(string fileName)
         {
             //Load JSON

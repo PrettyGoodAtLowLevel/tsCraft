@@ -1,11 +1,12 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
+using OurCraft.Entities.Components;
 using OurCraft.Entities.Components.Gameplay;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Components.Visuals;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Internal
@@ -16,11 +17,12 @@ namespace OurCraft.Entities.Internal
         static readonly double physTick = PhysicsConstants.PHYSICS_TICK;
         static readonly double maxAccum = PhysicsConstants.MAX_ACCUM;
 
-        static double accum = 0.0;
+        public static double Accum { get; private set; } = 0.0;
         public static double Alpha { get; private set; } = 0.0;
 
         readonly static Dictionary<string, Entity> Entities = [];
         public static string PlayerEntityName { get; private set; } = "Player";
+
         public static int EntityCount => Entities.Count;
 
         //tries to get an entity, gives null if not found
@@ -125,39 +127,16 @@ namespace OurCraft.Entities.Internal
         //update physics every fixed timestep using accumlation
         public static void FixedUpdate(ChunkManager world)
         {
-            accum += Time.DeltaTime;
-            if (accum > maxAccum) accum = maxAccum;
+            Accum += Time.DeltaTime;
+            if (Accum > maxAccum) Accum = maxAccum;
 
-            while (accum >= physTick)
+            while (Accum >= physTick)
             {
                 PlayerControllerSystem.FixedUpdate(world);
                 PhysicsSystem.StepPhysics(world);
-                accum -= physTick;
+                Accum -= physTick;
             }
-            Alpha = accum / physTick;
+            Alpha = Accum / physTick;
         }
     }  
-
-    //list of different systems
-    public class DebugRenderSystem : BaseSystem<DebugRenderBox>
-    {
-        public static List<DebugRenderBox> AllRenderBoxes => Components;
-    }
-    public class EntityRenderSystem : BaseSystem<EntityRender>
-    {
-        public static List<EntityRender> AllModels => Components;
-    }
-    public class CameraRenderSystem : BaseSystem<CameraRender>
-    {
-        public static CameraRender? Current { get; private set; }
-        public static void SetActive(CameraRender camRender) => Current = camRender;
-    }
-    public class PlayerControllerSystem : BaseSystem<PlayerController> { }
-    public class PlayerInteractionSystem : BaseSystem<PlayerInteractions> { }
-    public class ConstantMovementSystem : BaseSystem<ConstantMovement> { }
-    public class SkyColorSystem : BaseSystem<SkyColorChanger> { }
-    public class ViewModelSwaySystem : BaseSystem<ViewModelSway> { }
-    public class ViewBobbingSystem : BaseSystem<ViewBobbing> { }
-    public class PlayerStructurePlacerSystem : BaseSystem<PlayerStructurePlacer> { }
-    public class  PlayerHandAnimatorSystem : BaseSystem<PlayerHandAnimator> { }
 }

@@ -13,10 +13,7 @@ namespace OurCraft.Blocks.BlockTypes
 
         public override BlockEntity CreateBlockEntity(BlockState state, Vector3i globalPosition)
         {
-            return new ChestBlockEntity
-            {
-                GlobalPosition = globalPosition,
-            };
+            return new ChestBlockEntity { GlobalPosition = globalPosition, };
         }
 
         public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)

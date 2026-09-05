@@ -194,7 +194,7 @@ namespace OurCraft.Blocks.BlockTypes
             strongest = Math.Max(strongest, GetHorizontalSupportLevel(position + Vector3i.UnitX, world));
             strongest = Math.Max(strongest, GetHorizontalSupportLevel(position - Vector3i.UnitX, world));
 
-            //no horizontal support remains.
+            //no horizontal support remains
             if (strongest <= 1) return new FluidRecomputeResult { HasFluid = false };         
             return new FluidRecomputeResult
             { HasFluid = true, Level = strongest - 1, Falling = false };
@@ -245,7 +245,7 @@ namespace OurCraft.Blocks.BlockTypes
                 if (FluidState.GetSimulationLevel(existing) >= level) return;
             }
 
-            //open space below -> actual falling fluid.
+            //open space below -> actual falling fluid
             Vector3i below = targetPosition - Vector3i.UnitY;       
             if (CanFluidEnter(below, world))
             {
@@ -253,7 +253,7 @@ namespace OurCraft.Blocks.BlockTypes
                 return;
             }
 
-            //water below is valid horizontal support the resulting block is ordinary non-falling fluid.
+            //water below is valid horizontal support the resulting block is ordinary non-falling fluid
             FluidState newFluid = BuildFluidState(level, false, isFlowing:true);
 
             SetFluid(targetPosition, newFluid, world);

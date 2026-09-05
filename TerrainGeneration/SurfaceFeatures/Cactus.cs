@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.TerrainGeneration.Data;
 using OurCraft.World.WorldData;
@@ -14,6 +14,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         public BlockState placeOn;
         public BlockState cactusBlock;
 
+        //ctr, sets the block to place on and the block to place
         public Cactus(BlockState placeOn, BlockState cactusBlock)
         {
             this.placeOn = placeOn;

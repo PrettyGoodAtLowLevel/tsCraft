@@ -3,9 +3,10 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Audio.Core;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics;
+using OurCraft.Graphics.Settings;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Gameplay
@@ -54,6 +55,7 @@ namespace OurCraft.Entities.Components.Gameplay
         //platforming settings
         public readonly float coyoteTime = 0.12f;
         public readonly float jumpBufferTime = 0.15f;
+        public readonly float flyingBufferTime = 0.25f;
 
         //debug
         private bool flying = false;
@@ -63,6 +65,7 @@ namespace OurCraft.Entities.Components.Gameplay
         private float curAccel = 0.0f;
         private float jumpBufferTimer = 0f;
         private float coyoteTimer = 0f; //for when being able to jump
+        private float flyTimer = 0f;
 
         Vector2 lookVector;
         Vector3d moveDir;
@@ -103,14 +106,15 @@ namespace OurCraft.Entities.Components.Gameplay
         public override void OnUpdate(ChunkManager world, KeyboardState kb, MouseState ms)
         {
             if (rb == null || orientation == null) return;
-            AudioProvider.SetListener((Vector3)Transform.WorldPosition, orientation.Forward, orientation.Up);
+            AudioProvider.SetListener((Vector3)orientation.WorldPosition, orientation.Forward, orientation.Up);
 
             UpdateRotation(ms, orientation);
             UpdateDir(kb, orientation);
             ManageSpeed(rb);
-            ManageCoyoteTime((float)Time.DeltaTime, rb);        
+            ManageCoyoteTime((float)Time.DeltaTime, rb);
+            ManageFly((float)Time.DeltaTime, kb);
 
-            FlyingInput(kb, rb);
+            ToggleNoclip(kb, rb);
             SprintInput(kb, rb);
             JumpInput(kb, (float)Time.DeltaTime, rb);
             CrouchInput(kb, rb, world);
@@ -121,7 +125,6 @@ namespace OurCraft.Entities.Components.Gameplay
         public override void OnFixedUpdate(ChunkManager world)
         {
             if (rb == null) return;
-
             if (moveDir != Vector3d.Zero) rb.AddForce(moveDir.Normalized() * curAccel);
         }
 
@@ -168,6 +171,16 @@ namespace OurCraft.Entities.Components.Gameplay
             wasGrounded = rb.grounded;
         }
 
+        //manages if we are flying or not
+        void ManageFly(float deltaTime, KeyboardState kb)
+        {
+            flyTimer -= deltaTime;
+            if (flyTimer < 0f) flyTimer = 0f;
+
+            if (kb.IsKeyPressed(Keys.Space) && flyTimer == 0f) flyTimer = flyingBufferTime;
+            else if (kb.IsKeyPressed(Keys.Space) && flyTimer > 0f) flying = !flying;
+        }
+
         //update player speed based on in air, grounded, or in fluid
         void ManageSpeed(PhysicsObj rb)
         {
@@ -187,13 +200,13 @@ namespace OurCraft.Entities.Components.Gameplay
         {
             if (rb.underWater)
             {
-                Renderer.postShader.SetVector3("tintColor", new Vector3(0.01f, 0.0f, 0.5f));
-                Renderer.postShader.SetFloat("tintIntensity", 0.5f);
+                ColorGradingConfig.SetTintColor(new Vector3(0.01f, 0.0f, 0.5f));
+                ColorGradingConfig.SetTintStrength(0.5f);
             }
             else
             {
-                Renderer.postShader.SetVector3("tintColor", new Vector3(0.0f, 0.0f, 1.0f));
-                Renderer.postShader.SetFloat("tintIntensity", 0.0f);
+                ColorGradingConfig.SetTintColor(new Vector3(0.0f, 0.0f, 1.0f));
+                ColorGradingConfig.SetTintStrength(0.0f);
             }
         }
 
@@ -235,11 +248,12 @@ namespace OurCraft.Entities.Components.Gameplay
             }
         }
 
-        //allows to toggle flying and noclip
-        void FlyingInput(KeyboardState kb, PhysicsObj rb)
+        //allows to toggle noclip
+        static void ToggleNoclip(KeyboardState kb, PhysicsObj rb)
         {
-            if (kb.IsKeyPressed(Keys.D7)) flying = !flying;
             if (kb.IsKeyPressed(Keys.D6)) rb.noClip = !rb.noClip;
+            if (kb.IsKeyPressed(Keys.R)) rb.SetPosition(new Vector3d(1000, rb.position.Y, 1000));
+            if (kb.IsKeyPressed(Keys.T)) rb.SetPosition(new Vector3d(0, rb.position.Y, 0));
         }
 
         //crouches and uncrouches the player based on shift key

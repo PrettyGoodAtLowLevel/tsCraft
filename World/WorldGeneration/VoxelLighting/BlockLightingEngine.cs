@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
 using System.Collections.Concurrent;

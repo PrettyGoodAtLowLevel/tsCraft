@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockTypes;
 using OurCraft.Blocks.BlockStates;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;
@@ -16,10 +16,10 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         public readonly BlockState placeOn = Block.AIR;
         public readonly BlockState logBlock = Block.AIR;
         public readonly BlockState leavesBlock = Block.AIR;
-
         const int TREE_WIDTH = 2;
         const int MAX_TREE_HEIGHT = 10;
 
+        //ctr, sets the blocks to use for the tree
         public Tree(BlockState placeOn, BlockState logBlock, BlockState leavesBlock)
         {
             this.placeOn = placeOn;

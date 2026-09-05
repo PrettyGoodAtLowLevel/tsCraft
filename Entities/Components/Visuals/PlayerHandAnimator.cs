@@ -2,7 +2,9 @@
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
+using OurCraft.Graphics;
 using OurCraft.Graphics.EntityRendering.ModelLoading;
+using OurCraft.Graphics.UiRendering;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.World.WorldData.ChunkManaging;
 
@@ -130,11 +132,9 @@ namespace OurCraft.Entities.Components.Visuals
             roll = -swing * MathHelper.DegreesToRadians(roll);
 
             //apply rotation
-            Quaternion animationRotation =
-                Quaternion.FromAxisAngle(Vector3.UnitX, pitch) *
-                Quaternion.FromAxisAngle(Vector3.UnitY, yaw) *
-                Quaternion.FromAxisAngle(Vector3.UnitZ, roll);
-            hand.localRotation =defaultArm.localRotation * animationRotation;
+            Quaternion animationRotation = Quaternion.FromAxisAngle(Vector3.UnitX, pitch) *
+            Quaternion.FromAxisAngle(Vector3.UnitY, yaw) * Quaternion.FromAxisAngle(Vector3.UnitZ, roll);
+            hand.localRotation = defaultArm.localRotation * animationRotation;
         }
     }
 }

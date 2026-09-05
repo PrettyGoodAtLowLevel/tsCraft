@@ -10,10 +10,7 @@ namespace OurCraft.Physics.System
         public static AABB GetAABB(Vector3d pos, Vector3d boundsMin, Vector3d boundsMax)
         {
             return new AABB
-            {
-                min = pos + boundsMin,
-                max = pos + boundsMax
-            };
+            { min = pos + boundsMin, max = pos + boundsMax };
         }
 
         //avoids creating new aabbs, checks if local aabbs + world pos intersect
@@ -37,7 +34,6 @@ namespace OurCraft.Physics.System
         {
             if (move > 0) currentAllowed = ClipAxisPosLocal(rbBox, localBlock, blockPos, axis, currentAllowed);
             else if (move < 0) currentAllowed = ClipAxisNegLocal(rbBox, localBlock, blockPos, axis, currentAllowed);
-
             return currentAllowed;
         }
 

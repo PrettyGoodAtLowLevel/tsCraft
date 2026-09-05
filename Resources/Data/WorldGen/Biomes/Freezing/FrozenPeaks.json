@@ -2,7 +2,7 @@
   "UseInWorldGen": true,
   "Name": "Frozen Peaks",
   "Temperature": "Freezing",
-  "Humidity": "Humid",
+  "Humidity": "Normal",
   "Vegetation": "Sparse",
 
   "SkyConfig": {

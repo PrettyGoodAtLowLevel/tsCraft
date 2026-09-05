@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 
 namespace OurCraft.World.WorldGeneration.MeshBuilding
@@ -33,8 +33,7 @@ namespace OurCraft.World.WorldGeneration.MeshBuilding
         }
 
         //helper to fetch neighbor types safely
-        static BlockState GetNeighborBlockSafe(SubChunk sub, int x, int y, int z, int offsetX, int offsetY, int offsetZ,
-        ChunkSectionNeighbors nc)
+        static BlockState GetNeighborBlockSafe(SubChunk sub, int x, int y, int z, int offsetX, int offsetY, int offsetZ, ChunkSectionNeighbors nc)
         {
             const int cs = CHUNK_WIDTH - 1;
 
@@ -127,53 +126,7 @@ namespace OurCraft.World.WorldGeneration.MeshBuilding
         //helper to check if a neighboring block is solid safely
         public static bool IsNeighborSolidSafe(int x, int y, int z, int offsetX, int offsetY, int offsetZ, ChunkSectionNeighbors nc)
         {
-            const int cs = CHUNK_WIDTH - 1;
-
-            int nx = x + offsetX;
-            int ny = y + offsetY;
-            int nz = z + offsetZ;
-
-            //vertical world bounds
-            if (ny < 0 || ny >= Chunk.CHUNK_HEIGHT) return false;
-
-            //inside center chunk
-            if ((uint)nx < CHUNK_WIDTH && (uint)nz < CHUNK_WIDTH)
-            {
-                BlockState bstate = nc.center.GetBlockStateUnsafe(nx, ny, nz);
-                return bstate.AOSolid;
-            }
-
-            //choose neighbor chunk
-            Chunk? targetChunk = nc.center;
-
-            bool nxLeft = nx < 0;
-            bool nxRight = nx >= CHUNK_WIDTH;
-
-            bool nzBack = nz < 0;
-            bool nzFront = nz >= CHUNK_WIDTH;
-
-            //diagonal neighbors
-            if (nxLeft && nzBack) targetChunk = nc.c1;
-            else if (nxRight && nzBack) targetChunk = nc.c2;
-            else if (nxLeft && nzFront) targetChunk = nc.c3;
-            else if (nxRight && nzFront) targetChunk = nc.c4;
-            else
-            {
-                //straight neighbors
-                if (nxLeft) targetChunk = nc.leftC;
-                else if (nxRight) targetChunk = nc.rightC;
-
-                if (nzBack) targetChunk = nc.backC;
-                else if (nzFront) targetChunk = nc.frontC;
-            }
-
-            if (targetChunk == null || !targetChunk.HasAllBlocks()) return false;
-
-            //wrap coordinates into neighbor chunk local space
-            int localX = ((nx & cs) + CHUNK_WIDTH) & cs;
-            int localZ = ((nz & cs) + CHUNK_WIDTH) & cs;
-            BlockState state = targetChunk.GetBlockStateUnsafe(localX, ny, localZ);
-            return state.AOSolid;
+            return GetNeighborBlock(x, y, z, offsetX, offsetY, offsetZ, nc).AOSolid;
         }
 
         //helper to check if a neighboring block is solid safely

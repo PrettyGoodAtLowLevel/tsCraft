@@ -28,8 +28,11 @@ namespace OurCraft.Blocks.BlockTypes
         public override BlockPhysics GetBlockPhysics(BlockState state)
         {
             return new BlockPhysics()
-            { friction = this.friction, wallFriction = this.wallFriction,
-            bounce = this.bounce, isFluid = this.isFluid, isClimbable = this.climbable };
+            { 
+                friction = this.friction, wallFriction = this.wallFriction,
+                bounce = this.bounce, 
+                isFluid = this.isFluid, isClimbable = this.climbable
+            };
         }
     }
 }

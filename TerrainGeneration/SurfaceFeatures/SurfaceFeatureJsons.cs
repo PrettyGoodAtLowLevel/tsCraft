@@ -1,10 +1,8 @@
 using OurCraft.Blocks.BlockInfo;
-using OurCraft.TerrainGeneration.SurfaceFeatures;
 using System.Text.Json;
 using OurCraft.TerrainGeneration.Registries;
 
-//contains all json configs of surface features
-namespace OurCraft.TerrainGeneration
+namespace OurCraft.TerrainGeneration.SurfaceFeatures
 {
     //loads json config of oak tree to game state
     public class OakTreeJson

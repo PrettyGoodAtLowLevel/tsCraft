@@ -20,7 +20,7 @@ namespace OurCraft.Audio.Core
         {
             if (initialized) return;
 
-            //open default audio device.
+            //open default audio device
             device = ALC.OpenDevice(null);
             if (device == ALDevice.Null) throw new Exception("Failed to open OpenAL audio device.");
 
@@ -33,7 +33,7 @@ namespace OurCraft.Audio.Core
                 throw new Exception("Failed to create OpenAL context.");
             }
 
-            //make context current.
+            //make context current
             if (!ALC.MakeContextCurrent(context))
             {
                 ALC.DestroyContext(context);
@@ -42,10 +42,10 @@ namespace OurCraft.Audio.Core
                 throw new Exception("Failed to make OpenAL context current.");
             }
 
-            //basic OpenAL settings.
+            //basic OpenAL settings
             AL.DistanceModel(ALDistanceModel.InverseDistance);
 
-            //default listener.      
+            //default listener      
             initialized = true;
             SetListener(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY);
         }
@@ -108,8 +108,6 @@ namespace OurCraft.Audio.Core
         public static void StopSound(AudioHandle handle)
         {
             EnsureInitialized();
-            if (handle == null) return;
-
             AL.SourceStop(handle.Source);
         }
 
@@ -190,11 +188,11 @@ namespace OurCraft.Audio.Core
         {
             if (!initialized) return;
 
-            //delete all active sources.
+            //delete all active sources
             foreach (int source in activeSources) AL.DeleteSource(source);
             activeSources.Clear();
 
-            //release OpenAL context.
+            //release OpenAL context
             ALC.MakeContextCurrent(ALContext.Null);
             ALC.DestroyContext(context);
             ALC.CloseDevice(device);

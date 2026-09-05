@@ -219,6 +219,7 @@ namespace OurCraft.Physics.System
             return hitBody != null;
         }
 
+        //checks if two AABBs intersect
         static bool Intersects(AABB a, AABB b)
         {
             return a.min.X < b.max.X && a.max.X > b.min.X &&
@@ -226,16 +227,19 @@ namespace OurCraft.Physics.System
             a.min.Z < b.max.Z && a.max.Z > b.min.Z;
         }
 
+        //gets the center of a physics object
         static Vector3d GetCenter(PhysicsObj body)
         {
             return body.position + (body.boundsMin + body.boundsMax) * 0.5;
         }
 
+        //converts a world position to a broadphase cell coordinate
         static int ToCell(double position)
         {
             return (int)Math.Floor(position / CellSize);
         }
 
+        //packs two cell coordinates into a single long key for the broadphase grid
         static long PackCell(int x, int z)
         {
             return ((long)x << 32) | (uint)z;

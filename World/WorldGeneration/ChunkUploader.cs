@@ -9,7 +9,7 @@ namespace OurCraft.World.WorldGeneration
         //uploads mesh to openGL
         public static void GLUploadChunk(Chunk chunk)
         {
-            chunk.DeleteGpuMesh();
+            if (chunk.buildCount != 0) chunk.DeleteGpuMesh();
             foreach (var sub in chunk.SubChunks)
             {
                 UploadSubChunkMesh(sub);

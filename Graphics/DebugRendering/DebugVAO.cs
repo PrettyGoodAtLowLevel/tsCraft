@@ -9,8 +9,10 @@ namespace OurCraft.Graphics.DebugRendering
         private int ID = 0;
         public DebugVAO() { ID = 0; }
 
+        //creates the vao in openGL context and gpu memory
         public void Create() => ID = GL.GenVertexArray();
 
+        //deletes the vao from openGL context and gpu memory
         public void Delete()
         {
             if (ID != 0)
@@ -29,12 +31,10 @@ namespace OurCraft.Graphics.DebugRendering
             vbo.Unbind();
         }
 
+        //binds the vao to current openGL context
         public void Bind() => GL.BindVertexArray(ID);
-        public void Unbind() => GL.BindVertexArray(0);
 
-        public override string ToString()
-        {
-            return $"ID: {ID}";
-        }
+        //unbinds the vao
+        public void Unbind() => GL.BindVertexArray(0);
     }
 }

@@ -50,12 +50,12 @@ namespace OurCraft.Entities.Components.Visuals
             currentZenithColor = Vector3.Lerp(currentZenithColor, targetZenithColor, (float)Time.DeltaTime * interpSpeed);
             currentMidSkyColor = Vector3.Lerp(currentMidSkyColor, targetMidSkyColor, (float)Time.DeltaTime * interpSpeed);          
 
-            RendererSkySettingsConfig.SetSkyLightColor(currentSkyLightColor);
-            RendererSkySettingsConfig.SetZenithColor(currentZenithColor);
-            RendererSkySettingsConfig.SetMidSkyColor(currentMidSkyColor);
+            SkySettingsConfig.SetSkyLightColor(currentSkyLightColor);
+            SkySettingsConfig.SetZenithColor(currentZenithColor);
+            SkySettingsConfig.SetMidSkyColor(currentMidSkyColor);
 
-            RendererSkySettingsConfig.SetHorizonColor(currentHorizonColor);
-            RendererSkySettingsConfig.SetHorizonHazeColor(currentHorizonHazeColor);
+            SkySettingsConfig.SetHorizonColor(currentHorizonColor);
+            SkySettingsConfig.SetHorizonHazeColor(currentHorizonHazeColor);
         }
     }
 }

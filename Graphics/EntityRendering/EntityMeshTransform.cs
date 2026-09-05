@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Graphics.ChunkRendering;
+using OurCraft.Graphics.GpuObjects;
 using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.EntityRendering
@@ -7,23 +7,26 @@ namespace OurCraft.Graphics.EntityRendering
     //contains a mesh cuboid for an entity render part
     public class EntityMeshTransform
     {
-        public EntityPart part;
+        public EntityMesh mesh;
+        public Transform transform;
         public GPUMeshHandle handle;
 
-        public Transform transform;
+        //the min and max of the mesh cuboid
         public Vector3 min;
         public Vector3 max;
 
-        public void CreateMesh(Vector2[,] uvs, int textureID)
-        {
-            part.SetUpMesh(max, min, uvs, textureID);
-            Renderer.AddEntityPart(this);
-        }
-
+        //constructor, creates a new mesh and transform
         public EntityMeshTransform()
         {
-            part = new();
+            mesh = new();
             transform = new();
+        }
+
+        //actually creates the mesh with the given UVs and texture ID, then adds it to the renderer
+        public void CreateMesh(Vector2[,] uvs, int textureID)
+        {
+            mesh.SetUpMesh(max, min, uvs, textureID);
+            Renderer.AddEntityPart(this);
         }
     }
 }

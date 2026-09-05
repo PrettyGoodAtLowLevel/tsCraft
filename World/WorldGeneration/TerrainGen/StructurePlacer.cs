@@ -32,7 +32,6 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
 
             reader.ReadInt32();
             long blocksStart = reader.BaseStream.Position;
-
             ReadIntersection(reader, blocksStart, palette, chunk, intersection, width, height, depth, rotation, yPosition);
         }
 

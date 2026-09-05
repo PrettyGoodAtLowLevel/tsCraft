@@ -1,16 +1,17 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using OurCraft.Entities.Components;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics.ChunkRendering;
 using OurCraft.Graphics.EntityRendering;
-using OurCraft.Graphics.GLObjects;
+using OurCraft.Graphics.GpuObjects;
 using OurCraft.Graphics.Settings;
 using OurCraft.Graphics.SkyRendering;
-using OurCraft.Utility;
+using OurCraft.Graphics.UiRendering;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
-using OurCraft.World.WorldGeneration.MeshBuilding;
 
 namespace OurCraft.Graphics
 {
@@ -19,28 +20,35 @@ namespace OurCraft.Graphics
     {
         //render objects
         private readonly CameraRender? sceneCamera;                  //camera for view-projection matrix
-        private readonly IcoSphere skySphere;                        //skybox
+        private readonly SkyIcoSphere skySphere;                     //skybox
         public readonly ChunkManager world;                          //all chunks to draw
         public readonly FullscreenQuad postProcessingQuad;           //post processing image layered on everything
-        public static readonly GraphicsSettings Settings = new();    //not technically a render object, but has all render settings        
-        public static ChunkMeshRenderer solidChunkRenderer = new(maxBytes:1_900_000_000);
-        public static ChunkMeshRenderer transparentChunkRenderer = new(maxBytes: 800_000_000);
-        public static EntityMeshRenderer entityRenderer = new(maxBytes: 50_000_000);
 
-        //culling
-        private readonly List<SubChunk> visibleSubChunks = new();
-        private readonly List<EntityRender> visibleEntities = new();
+        //settings
+        public static readonly GraphicsSettings Settings = new();    //all render settings
+        
+        //renderers
+        public static readonly ChunkRenderer solidChunkRenderer = new(maxBytes:1_900_000_000);
+        public static readonly ChunkRenderer transparentChunkRenderer = new(maxBytes: 800_000_000);
+        public static readonly EntityRenderer entityRenderer = new(maxBytes: 50_000_000);
+        public static readonly UiRenderer uiRenderer = new(maxBytes:5_000_000);
+
+        //objects to render
+        private static readonly List<SubChunk> visibleSubChunks = [];
+        private static readonly List<EntityRender> visibleEntities = [];
+        private static readonly List<UiMesh> uiMeshes = [];
 
         //3d shaders
         public static readonly Shader blockShader = new();           //regular chunk shader
         public static readonly Shader transparentBlockShader = new();//transparent chunk shader
-        public static readonly Shader debugAABBShader = new();       //renders debug aabbs
+        public static readonly Shader debugShader = new();           //renders debug aabbs
         public static readonly Shader entityShader = new();          //renders entities
         public static readonly Shader skyShader = new();             //draws skybox
 
-        //post processing shaders
+        //2d shaders
         public static readonly Shader oitResolveShader = new();      //resolves transparency texture buffers
         public static readonly Shader postShader = new();            //all post processing effects done here
+        public static readonly Shader uiShader = new();
 
         //texture buffers
         public readonly OitFBO oitFBO;                               //transparency buffer
@@ -50,8 +58,12 @@ namespace OurCraft.Graphics
         //state tracking
         public static int screenWidth, screenHeight;
         private float shaderTime = 0.0f;
-        private int visibleSubchunkCount => visibleSubChunks.Count;
-        private int visibleEntityPartCount;
+        public static int VisibleSubchunkCount => visibleSubChunks.Count;
+        public static int VisibleEntityPartCount;
+        public static int VisibleEntities;
+        public static int ChunkVertexCount => ChunkSolidVertexCount + ChunkTransparentVertexCount;
+        public static int ChunkSolidVertexCount = 0;
+        public static int ChunkTransparentVertexCount = 0;
 
         //atmosphere
         float currentExposure;  
@@ -73,7 +85,7 @@ namespace OurCraft.Graphics
             resolvedSceneFBO = new FBO(width, height, true);          //resolved scene
             oitFBO = new OitFBO(width, height, postFBO.DepthTexture); //shares scene depth
 
-            skySphere = new IcoSphere(1f, 1);
+            skySphere = new SkyIcoSphere(1f, 1);
             skySphere.Upload();
 
             postProcessingQuad = new FullscreenQuad();
@@ -102,6 +114,7 @@ namespace OurCraft.Graphics
             ResolveTransparency();
             
             DrawPostProcesing();
+            DrawUI();
         }
 
         //updates time values in vertex shaders, for things like wind sway
@@ -144,16 +157,17 @@ namespace OurCraft.Graphics
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
             DrawSky();
-
+            if (Settings.DrawWireFrame) GL.PolygonMode(TriangleFace.FrontAndBack, PolygonMode.Line);
             DrawDebugBoxes(sceneCamera);
             using (Profiler.Scope("Entity Rendering")) DrawEntityMeshes(sceneCamera);
             using (Profiler.Scope("Chunk Rendering Opaque")) DrawRawChunksOpaque(sceneCamera, blockShader);
-
+            
             //transparency accumulation
             oitFBO.Bind();
             oitFBO.Clear(); //accum = 0, reveal = 1
             using (Profiler.Scope("Chunk Rendering Transparent")) DrawRawChunksTransparent(sceneCamera);
             oitFBO.Unbind(screenWidth, screenHeight);
+            if (Settings.DrawWireFrame) GL.PolygonMode(TriangleFace.FrontAndBack, PolygonMode.Fill);
         }
 
         //draws the sky sphere around the camera
@@ -203,26 +217,66 @@ namespace OurCraft.Graphics
 
             GL.ActiveTexture(TextureUnit.Texture0);
             GL.BindTexture(TextureTarget.Texture2D, resolvedSceneFBO.ColorTexture);
-
+            
             postProcessingQuad.Draw();
+        }
+
+        //draws all ui quads after post processing
+        public static void DrawUI()
+        {
+            //ui is screen-space
+            GL.Disable(EnableCap.DepthTest);
+            GL.DepthMask(false);
+
+            //ui transparency
+            GL.Enable(EnableCap.Blend);
+            GL.BlendEquation(BlendEquationMode.FuncAdd);
+            GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+
+            //ui quads don't need face culling
+            GL.Disable(EnableCap.CullFace);
+
+            uiShader.Activate();
+            uiShader.SetVector2("uResolution", new Vector2(screenWidth, screenHeight));
+
+            uiRenderer.BuildDrawList(uiMeshes, uiMeshes.Count);
+            uiRenderer.Draw();
+
+            //restore state
+            GL.Disable(EnableCap.Blend);
+            GL.Enable(EnableCap.DepthTest);
+            GL.DepthMask(true);
+            GL.Enable(EnableCap.CullFace);
         }
 
         //get all render boxes and draw them
         private static void DrawDebugBoxes(CameraRender sceneCamera)
         {
-            var boxes = DebugRenderSystem.AllRenderBoxes;
-            debugAABBShader.Activate();
-            foreach (var box in boxes) box.mesh.Draw(debugAABBShader, box.Transform, sceneCamera.Transform.WorldPosition + sceneCamera.offset);            
+            var wireBoxes = DebugWireBoxRenderSystem.AllRenderBoxes;
+            var boxes = DebugBoxRenderSystem.AllRenderBoxes;
+            var lines = DebugLineRenderSystem.AllLines;
+            var spheres = DebugSphereRenderSystem.AllSpheres;
+            var wireSpheres = DebugWireSphereRenderSystem.AllSpheres;
+
+            debugShader.Activate();
+            foreach (var line in lines) line.mesh.Draw(debugShader, line.Transform, sceneCamera.Transform.WorldPosition);
+
+            foreach (var box in wireBoxes) box.mesh.Draw(debugShader, box.Transform, sceneCamera.Transform.WorldPosition);    
+            foreach(var box in boxes) box.mesh.Draw(debugShader, box.Transform, sceneCamera.Transform.WorldPosition);
+
+            foreach (var sphere in wireSpheres) sphere.mesh.Draw(debugShader, sphere.Transform, sceneCamera.Transform.WorldPosition);
+            foreach (var sphere in spheres) sphere.mesh.Draw(debugShader, sphere.Transform, sceneCamera.Transform.WorldPosition);
         }
 
         //get all entity meshes and draw them
-        private void DrawEntityMeshes(CameraRender sceneCamera)
+        private static void DrawEntityMeshes(CameraRender sceneCamera)
         {
             var models = EntityRenderSystem.AllModels;
             var frustum = sceneCamera.GetFrustum();
             Vector3 camPos = (Vector3)sceneCamera.Transform.WorldPosition;           
 
-            visibleEntityPartCount = 0;
+            VisibleEntityPartCount = 0;
+            VisibleEntities = 0;
             entityShader.Activate();
             visibleEntities.Clear();
 
@@ -236,15 +290,16 @@ namespace OurCraft.Graphics
 
                 if (!FrustumCulling.IsBoxInFrustum(frustum, min, max)) continue;
                 visibleEntities.Add(mod);
-                visibleEntityPartCount += mod.model.meshes.Count;
+                VisibleEntityPartCount += mod.model.meshes.Count;
+                VisibleEntities++;
             }
 
-            entityRenderer.BuildDrawList(visibleEntities, visibleEntityPartCount, sceneCamera.Transform.WorldPosition + sceneCamera.offset);
+            entityRenderer.BuildDrawList(visibleEntities, VisibleEntityPartCount, sceneCamera.Transform.WorldPosition);
             entityRenderer.Draw();
         }
 
         //draw all solid chunks
-        private void DrawRawChunksOpaque(CameraRender sceneCamera, Shader shader)
+        private static void DrawRawChunksOpaque(CameraRender sceneCamera, Shader shader)
         {
             shader.Activate();
 
@@ -253,12 +308,12 @@ namespace OurCraft.Graphics
             GL.Disable(EnableCap.Blend);
 
             shader.SetVector3("camPosition", (Vector3)sceneCamera.Transform.WorldPosition);         
-            solidChunkRenderer.BuildDrawList(visibleSubChunks, visibleSubchunkCount, opaque: true, sceneCamera.Transform.WorldPosition + sceneCamera.offset);
+            solidChunkRenderer.BuildDrawList(visibleSubChunks, VisibleSubchunkCount, opaque: true, sceneCamera.Transform.WorldPosition);
             solidChunkRenderer.Draw();
         }
 
         //draws all the transparent chunks with blending enabled
-        private void DrawRawChunksTransparent(CameraRender sceneCamera)
+        private static void DrawRawChunksTransparent(CameraRender sceneCamera)
         {
             transparentBlockShader.Activate();
 
@@ -275,7 +330,7 @@ namespace OurCraft.Graphics
             GL.BlendFunc(1, BlendingFactorSrc.Zero, BlendingFactorDest.OneMinusSrcColor);
 
             transparentBlockShader.SetVector3("camPosition", (Vector3)sceneCamera.Transform.WorldPosition);
-            transparentChunkRenderer.BuildDrawList(visibleSubChunks, visibleSubchunkCount, opaque: false, sceneCamera.Transform.WorldPosition + sceneCamera.offset);           
+            transparentChunkRenderer.BuildDrawList(visibleSubChunks, VisibleSubchunkCount, opaque: false, sceneCamera.Transform.WorldPosition);           
             transparentChunkRenderer.Draw();
 
             GL.DepthMask(true);
@@ -285,6 +340,7 @@ namespace OurCraft.Graphics
         //makes sure that fbos work properly on resize
         public void ResizeScene(int width, int height)
         {
+            //needs to resolve ui renderer
             screenHeight = height;
             screenWidth = width;
 
@@ -296,6 +352,18 @@ namespace OurCraft.Graphics
                 sceneCamera.width = width;
                 sceneCamera.height = height;
             }
+
+            foreach (var mesh in uiMeshes) { FreeUiMesh(mesh); }
+            uiMeshes.Clear();
+            //put crosshair on the screen
+            int crosshairTexture = UiTextureManager.GetTextureIndex("Crosshair");
+            UiMesh crosshair = new();
+
+            float centerX = screenWidth * 0.5f;
+            float centerY = screenHeight * 0.5f;
+
+            crosshair.SetUpMesh(new Vector2(centerX + 12, centerY + 12), new Vector2(centerX - 12, centerY - 12), UiOriginType.Center, crosshairTexture);
+            AddUiMesh(crosshair);
         }
 
         //update camera matrix for shader
@@ -306,13 +374,13 @@ namespace OurCraft.Graphics
             sceneCamera.SendViewProjection(skyShader);
             sceneCamera.SendToShader(blockShader, "camMatrix");
             sceneCamera.SendToShader(transparentBlockShader, "camMatrix");
-            sceneCamera.SendToShader(debugAABBShader, "camMatrix");
+            sceneCamera.SendToShader(debugShader, "camMatrix");
             sceneCamera.SendToShader(entityShader, "camMatrix");
         }
 
         //gets all the visible chunks
         private List<SubChunk> GetVisibleChunks(CameraRender sceneCamera)
-        {
+        {            
             visibleSubChunks.Clear();
 
             Vector3 camPos = (Vector3)sceneCamera.Transform.WorldPosition;
@@ -345,8 +413,7 @@ namespace OurCraft.Graphics
                         visibleSubChunks.Add(sub);
                     }
                 }
-            }
-            
+            }                  
             return visibleSubChunks;
         }
 
@@ -368,6 +435,7 @@ namespace OurCraft.Graphics
                 }
 
                 subChunk.SolidHandle = handle;
+                ChunkSolidVertexCount += handle.VertexCount;
             }
 
             if (subChunk.TransparentGeoGPU.HasVertexData())
@@ -379,14 +447,43 @@ namespace OurCraft.Graphics
                 }
 
                 subChunk.TransparentHandle = handle;
+                ChunkTransparentVertexCount += handle.VertexCount;
             }
         }
 
         //frees a subchunk from global chunk vertex buffer
         public static void FreeSubChunk(SubChunk sub)
         {
+            ChunkSolidVertexCount -= sub.SolidHandle.VertexCount;
+            ChunkTransparentVertexCount -= sub.TransparentHandle.VertexCount;
+
             solidChunkRenderer.Free(ref sub.SolidHandle);
             transparentChunkRenderer.Free(ref sub.TransparentHandle);
+        }
+
+        //adds an ui mesh to global ui buffer
+        public static void AddUiMesh(UiMesh mesh)
+        {         
+            if (mesh.handle.Valid)
+                throw new InvalidOperationException("Attempting to upload a ui part that already has a solid GPU allocation.");
+
+            if (mesh.HasVertexData())
+            {
+                if (!uiRenderer.UploadUiQuad(mesh, out GPUMeshHandle handle))
+                {
+                    throw new InvalidOperationException($"UI GPU buffer full. " + $"Requested={mesh.vertices.Count}, " +
+                    $"Free={uiRenderer.vertices.FreeVertices}, " + $"Largest={uiRenderer.vertices.LargestFreeBlock}");
+                }
+                uiMeshes.Add(mesh);
+                mesh.handle = handle;
+            }
+        }
+
+        //removes a ui mesh from the global ui buffer
+        public static void FreeUiMesh(UiMesh mesh)
+        {
+            uiRenderer.Free(ref mesh.handle);
+            //uiMeshes.Remove(mesh);
         }
 
         //adds an entity mesh to global entity buffer
@@ -395,11 +492,11 @@ namespace OurCraft.Graphics
             if (entPart.handle.Valid)
                 throw new InvalidOperationException("Attempting to upload an entity part that already has a solid GPU allocation.");
 
-            if (entPart.part.HasVertexData())
+            if (entPart.mesh.HasVertexData())
             {
-                if (!entityRenderer.UploadEntityMesh(entPart.part, out GPUMeshHandle handle))
+                if (!entityRenderer.UploadEntityMesh(entPart.mesh, out GPUMeshHandle handle))
                 {
-                    throw new InvalidOperationException($"Solid GPU buffer full. " + $"Requested={entPart.part.vertices.Count}, " +
+                    throw new InvalidOperationException($"Entity GPU buffer full. " + $"Requested={entPart.mesh.vertices.Count}, " +
                     $"Free={entityRenderer.vertices.FreeVertices}, " + $"Largest={entityRenderer.vertices.LargestFreeBlock}");
                 }
 
@@ -411,54 +508,6 @@ namespace OurCraft.Graphics
         public static void FreeEntityPart(EntityMeshTransform entPart)
         {
             entityRenderer.Free(ref entPart.handle);
-        }
-
-        //gets total video memory currently used by application, not the same as allocated vram (which is about 3gb)
-        public long GetVertexFootprintMB(out long totalVertices)
-        {
-            long total = 0;
-
-            foreach (Chunk chunk in world.ChunkMap.Values)
-            {
-                if (chunk.GetState() != ChunkState.Render_Ready) continue;
-                if (ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world)) continue;
-
-                foreach (SubChunk sub in chunk.SubChunks)
-                {
-                    //skip empty subchunks or no mesh
-                    if (!sub.HasMesh()) continue;
-
-                    total += sub.TransparentGeoGPU.vertexCount;
-                    total += sub.SolidGeoGPU.vertexCount;
-                }
-            }
-
-            totalVertices = total;
-            return (total * 16 / 1_000_000);
-        }
-
-        //gets the information on the global mesh buffer(s)
-        public void DebugChunkRender()
-        {
-            Console.Clear();
-            Console.WriteLine("Rendering Memory Debug");
-            Console.WriteLine("Total Vertex Memory: " + GetVertexFootprintMB(out long totalVerts) + " mb");
-            Console.WriteLine("Total Vertices: " + totalVerts);
-
-            Console.WriteLine();
-            Console.WriteLine("Solid Chunk Rendering: ");
-            Console.WriteLine("Total Vertices Used: " + solidChunkRenderer.vertices.AllocatedVertices);
-            Console.WriteLine("Total Vertex Capacity: " + solidChunkRenderer.vertices.CapacityVertices);
-            Console.WriteLine("Total Free Vertices: " + solidChunkRenderer.vertices.FreeVertices);
-            Console.WriteLine("Largest Free Block: " + solidChunkRenderer.vertices.LargestFreeBlock);
-
-            Console.WriteLine();
-            Console.WriteLine("Transparent Chunk Rendering: ");
-            Console.WriteLine("Total Vertices Used: " + transparentChunkRenderer.vertices.AllocatedVertices);
-            Console.WriteLine("Total Vertex Capacity: " + transparentChunkRenderer.vertices.CapacityVertices);
-            Console.WriteLine("Total Free Vertices: " + transparentChunkRenderer.vertices.FreeVertices);
-            Console.WriteLine("Largest Free Block: " + transparentChunkRenderer.vertices.LargestFreeBlock);
-
         }
     }
 }

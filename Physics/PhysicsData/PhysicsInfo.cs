@@ -10,22 +10,6 @@ namespace OurCraft.Physics.PhysicsData
     public enum RaycastHitType
     { Block, Entity }
 
-    //information about a block hit of a raycast
-    public struct VoxelRaycastHit
-    {
-        public Vector3i blockPos;
-        public Vector3i faceNormal;
-        public double distance;
-
-        public readonly override string ToString()
-        {
-            string str = "";
-
-            str += $"BlockPos: {blockPos}, FaceNormal {faceNormal}, Distance {distance}";
-            return str;
-        }
-    }
-
     //represents a raycast hit, either a block or an entity
     public struct RaycastHit
     {

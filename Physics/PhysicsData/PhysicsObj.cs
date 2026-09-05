@@ -126,7 +126,7 @@ namespace OurCraft.Physics.PhysicsData
 
             if (distanceSq < 1e-12)
             {
-                //avoid undefined direction if we're exactly at the explosion.
+                //avoid undefined direction if we're exactly at the explosion
                 direction = Vector3d.UnitY;
                 distanceSq = 0.0;
             }
@@ -134,7 +134,7 @@ namespace OurCraft.Physics.PhysicsData
             double distance = Math.Sqrt(distanceSq);
             if (distance >= radius) return;
 
-            //strongest at the center, zero at the edge.
+            //strongest at the center, zero at the edge
             double falloff = 1.0 - (distance / radius);
             direction /= Math.Max(distance, 0.0001);
             direction.Y += 0.25; //slight bias upwards to make explosions feel more natural
@@ -205,7 +205,7 @@ namespace OurCraft.Physics.PhysicsData
             velocity = Vector3d.Zero;
         }
 
-        //gets the speed of the rigidbody in the horizontal plane (XZ) *slow*
+        //gets the speed of the rigidbody in the horizontal plane (XZ) *sloooooow*
         public double HorizontalSpeed
         {
             get => Math.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);

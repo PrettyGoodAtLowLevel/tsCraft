@@ -1,10 +1,10 @@
-﻿using OurCraft.Utility;
+﻿using OurCraft.Utils;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-//contains json representations of the block bench bedrock entity format
 namespace OurCraft.Graphics.EntityRendering.ModelLoading
 {
+    //root of all blockbench json files, contains geometry array
     public class GeoRoot
     {
         private static readonly string geoFilePath = FileConstants.ASSETS_PATH;
@@ -12,6 +12,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
         [JsonPropertyName("minecraft:geometry")]
         public GeoGeometry[]? MinecraftGeometry { get; set; }
 
+        //loads a blockbench json file and returns the root object
         public static GeoRoot? LoadGeo(string fileName)
         {
             string json = File.ReadAllText(geoFilePath + fileName);
@@ -22,18 +23,21 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
         }
     }
 
+    //contains description and bones array, which contains cubes
     public class GeoGeometry
     {
         public GeoDescription? description { get; set; }
         public GeoBone[]? bones { get; set; }
     }
 
+    //contains texture width and height
     public class GeoDescription
     {
         public int texture_width { get; set; } = 0;
         public int texture_height { get; set; } = 0;
     }
 
+    //bone pivot -> contains name, parent, pivot, rotation, and cubes array
     public class GeoBone
     {
         public string name { get; set; } = "";
@@ -43,6 +47,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
         public GeoCube[]? cubes { get; set; }
     }
 
+    //renderable cube -> contains origin, size, uv, pivot, rotation, and inflate
     public class GeoCube
     {
         public float[]? origin { get; set; }

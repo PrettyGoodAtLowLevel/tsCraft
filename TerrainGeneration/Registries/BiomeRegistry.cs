@@ -1,14 +1,11 @@
-﻿using OpenTK.Graphics.ES20;
-using OurCraft.TerrainGeneration.Data;
-using System.Reflection.Metadata.Ecma335;
+﻿using OurCraft.TerrainGeneration.Data;
 
 namespace OurCraft.TerrainGeneration.Registries
 {
     //the biome data class holds all of the biomes and initializes them
     //it also provides a fast lookup table for searching through and finding biomes
     //the lookup table uses the temperature, humidity, and vegetation, to index into an array
-    //this array provides as a quick way to search for biomes with o(1) time, and being clean,
-    //rather than use a million -if statements
+    //this array provides as a quick way to search for biomes with o(1) time, and being clean, rather than use a million -if statements
     public static class BiomeRegistry
     {
         //for superflat worlds

@@ -3,7 +3,7 @@ using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics;
 using OurCraft.TerrainGeneration.Data;
 using OurCraft.TerrainGeneration.StructureInfo;
-using OurCraft.Utility;
+using OurCraft.Utils;
 
 namespace OurCraft.World.WorldData
 {
@@ -44,6 +44,7 @@ namespace OurCraft.World.WorldData
         public List<int> changes = [];
         public bool[] DirtySubChunks { get; set; } = [];
 
+        //creates a new chunk at the given coordinates, initializing its state and position
         public Chunk(ChunkCoord coord)
         {
             ChunkPos = coord;
@@ -54,15 +55,15 @@ namespace OurCraft.World.WorldData
             ChunkMax = ChunkMin + new Vector3d(CHUNK_WIDTH, CHUNK_HEIGHT, CHUNK_WIDTH);
         }
 
+        //deletes the gpu mesh for all subchunks, freeing up memory
         public void DeleteGpuMesh()
         {
-            foreach (SubChunk sub in SubChunks)
+            foreach (SubChunk? sub in SubChunks)
             {
-                Renderer.FreeSubChunk(sub);
+                if (sub != null) Renderer.FreeSubChunk(sub);
             }
         }
 
-        //state tracking
         public void MarkForDeletion() => state = ChunkState.Deleted;
         public ChunkState GetState() => state;
         public void SetState(ChunkState state) => this.state = state;
@@ -74,19 +75,19 @@ namespace OurCraft.World.WorldData
         public bool Working() => terrainGenerating || placingStructures || lighting || meshing;
         public bool Deleted() => state == ChunkState.Deleted;
 
-        //block manipulation
-        public void SetBlock(Vector3i localPos, BlockState newState) //really slow, avoid in hot paths
+        //sets a block and entity, really slow, avoid in hot paths
+        public void SetBlock(Vector3i localPos, BlockState newState) 
         {
             BlockState oldState = GetBlockStateSafe(localPos.X, localPos.Y, localPos.Z);
             int localBlockEntIndex = VoxelMath.ToBlockEntityIndex(localPos.X, localPos.Y, localPos.Z);
 
-            //remove old entity if needed.
+            //remove old entity if needed
             if (oldState.HasBlockEntity) RemoveBlockEntity(localBlockEntIndex);
 
-            //set the actual voxel.
+            //set the actual voxel
             SetBlockState(localPos.X, localPos.Y, localPos.Z, newState);
 
-            //create new entity if needed.
+            //create new entity if needed
             if (newState.HasBlockEntity)
             {
                 BlockEntity entity = newState.GetBlock.CreateBlockEntity(newState,
@@ -95,15 +96,16 @@ namespace OurCraft.World.WorldData
             }
         }
 
-        public void SetBlockUnsafe(Vector3i localPos, BlockState newState) //really slow, avoid in hot paths
+        //sets blocks and entity without checking for validity, really slow, avoid in hot paths
+        public void SetBlockUnsafe(Vector3i localPos, BlockState newState) 
         {
             BlockState oldState = GetBlockStateSafe(localPos.X, localPos.Y, localPos.Z);
             int localBlockEntIndex = VoxelMath.ToBlockEntityIndex(localPos.X, localPos.Y, localPos.Z);
 
-            //remove old entity if needed.
+            //remove old entity if needed
             if (oldState.HasBlockEntity) RemoveBlockEntity(localBlockEntIndex);
 
-            //set the actual voxel.
+            //set the actual voxel
             SetBlockStateUnsafe(localPos.X, localPos.Y, localPos.Z, newState);
 
             //create new entity if needed.
@@ -115,7 +117,8 @@ namespace OurCraft.World.WorldData
             }
         }
 
-        public BlockState GetBlockStateSafe(int x, int globalY, int z) //not slow, but not fastest, avoid in really fast paths
+        //getse a block from coordinates, not slow, but not fastest, avoid in really fast paths
+        public BlockState GetBlockStateSafe(int x, int globalY, int z) 
         {
             //fast modulus math
             const int sb = SubChunk.SUBCHUNK_SIZE - 1;
@@ -128,11 +131,11 @@ namespace OurCraft.World.WorldData
             return SubChunks[subChunkY].GetBlockState(x, localY, z);
         }
 
-        public BlockState GetBlockStateUnsafe(int x, int globalY, int z) //fastest, but not safe, be careful when using
+        //gets a block from coordinates, fastest, but not safe, be careful when using
+        public BlockState GetBlockStateUnsafe(int x, int globalY, int z) 
         {
             //fast modulus math
             const int sb = SubChunk.SUBCHUNK_SIZE - 1;
-            //doesnt check if has all blocks yet
             if (globalY < 0 || globalY >= CHUNK_HEIGHT) return Block.AIR;           
 
             //get subchunk position
@@ -143,6 +146,7 @@ namespace OurCraft.World.WorldData
             return sub.GetBlockState(x, localY, z);            
         }
 
+        //sets a block state, marking the chunk as dirty and adding the y position to the changes list
         public void SetBlockState(int x, int globalY, int z, BlockState state)
         {
             //fast modulus math
@@ -157,6 +161,7 @@ namespace OurCraft.World.WorldData
             SubChunks[subChunkY].SetBlock(x, localY, z, state);
         }
 
+        //sets a block state without checking if the chunk has all blocks, this is faster but unsafe
         public void SetBlockStateUnsafe(int x, int globalY, int z, BlockState state)
         {
             //fast modulus math
@@ -170,28 +175,32 @@ namespace OurCraft.World.WorldData
             SubChunks[subChunkY].SetBlock(x, localY, z, state);
         }
 
+        //tries to get a block entity from the chunk, returns false if not found
         public bool TryGetBlockEntity(int localIndex, out BlockEntity? entity)
         {
             return BlockEntities.TryGetValue(localIndex, out entity);
         }
 
+        //adds a block entity to the chunk
         public void AddBlockEntity(int localIndex, BlockEntity entity)
         {        
             BlockEntities.TryAdd(localIndex, entity);
         }
 
+        //removes a block entity from the chunk
         public void RemoveBlockEntity(int localIndex)
         {
             BlockEntities.Remove(localIndex);
         }
 
-        //lighting
+        //gets the light value for a block, returns 0 if chunk is not fully generated or position is invalid
         public ushort GetLight(int x, int y, int z)
         {            
             if (HasAllBlocks() == false || !PosValid(x, y, z)) return 0;       
             return lightMap[x, y, z];
         }
 
+        //sets the block light value for a block, preserving the skylight values
         public void SetBlockLight(int x, int y, int z, Vector3i value)
         {
             if (HasAllBlocks() == false || !PosValid(x, y, z)) return;
@@ -206,6 +215,7 @@ namespace OurCraft.World.WorldData
             lightMap[x, y, z] = (ushort)(preserved | packed);
         }
 
+        //sets the skylight value for a block, preserving the block light values
         public void SetSkyLight(int x, int y, int z, int value)
         {
             if (HasAllBlocks() == false || !PosValid(x, y, z)) return;

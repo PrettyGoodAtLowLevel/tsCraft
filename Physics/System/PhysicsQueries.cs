@@ -9,8 +9,9 @@ namespace OurCraft.Physics.System
     public static class PhysicsQueries
     {
         public static double BroadphaseCellSize = 4.0f;
-        private static readonly List<PhysicsObj> overlapResults = new();
+        private static readonly List<PhysicsObj> overlapResults = [];
 
+        //checks for all physics objects that overlap a box, returns a list of them
         public static List<PhysicsObj> OverlapBox(Vector3d center, Vector3d halfExtents)
         {
             overlapResults.Clear();
@@ -43,6 +44,7 @@ namespace OurCraft.Physics.System
             return overlapResults;
         }
 
+        //checks for all physics objects that overlap a sphere, returns a list of them
         public static List<PhysicsObj> OverlapSphere(Vector3d center, double radius)
         {
             overlapResults.Clear();
@@ -78,6 +80,7 @@ namespace OurCraft.Physics.System
             return overlapResults;
         }
 
+        //checks if an AABB intersects any solid blocks in the world, returns true if it does
         public static bool CheckBoxBlocks(ChunkManager world, Vector3d center, Vector3d halfExtents)
         {
             AABB query = new AABB(center - halfExtents, center + halfExtents);
@@ -108,6 +111,7 @@ namespace OurCraft.Physics.System
             return false;
         }
 
+        //checks if a sphere intersects any solid blocks in the world, returns true if it does
         public static bool CheckSphereBlocks(ChunkManager world, Vector3d center, double radius)
         {
             AABB bounds = new AABB(center - new Vector3d(radius), center + new Vector3d(radius));
@@ -147,7 +151,6 @@ namespace OurCraft.Physics.System
             a.min.Y < b.max.Y && a.max.Y > b.min.Y &&
             a.min.Z < b.max.Z && a.max.Z > b.min.Z;
         }
-
 
         //checks a sphere against an AABB, returns true if they intersect
         private static bool SphereIntersectsAABB(Vector3d center, double radiusSq, AABB box)

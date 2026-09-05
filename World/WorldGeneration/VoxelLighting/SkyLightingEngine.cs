@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
 using System.Collections.Concurrent;
@@ -204,6 +204,7 @@ namespace OurCraft.World.WorldGeneration.VoxelLighting
                 ( 0,-1, 0), (0, 1, 0)
             ];
 
+            //bfs algorithm for removing skylight
             while (removeQueue.TryDequeue(out var node))
             {
                 byte light = node.light;

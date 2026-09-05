@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldUpdates;
 using System.Collections.Concurrent;
 
@@ -31,6 +31,8 @@ namespace OurCraft.World.WorldData.ChunkManaging
         //world tracking
         public ThreadPoolSystem chunkWorkerThread;
         public ThreadPoolSystem lightingThread;
+
+        public int renderd = 0;
         public int RenderDistance { get; private set; } = 0;
         public int WorldDistance { get => RenderDistance + 1; }
         public int SimulationDistance { get; private set; } = 0;
@@ -38,8 +40,8 @@ namespace OurCraft.World.WorldData.ChunkManaging
         //chunk map data
         public int TotalRegions => RegionMap.Count;
         public int TotalChunks => ChunkMap.Count;
-        public int TotalRenderableChunks => (int)Math.Pow((RenderDistance * 2 + 1), 2);
-        public int TotalSimChunks => (int)Math.Pow((SimulationDistance * 2 + 1), 2);
+        public int TotalRenderableChunks => (int)Math.Pow((RenderDistance * 2) + 1, 2);
+        public int TotalSimChunks => (int)Math.Pow((SimulationDistance * 2) + 1, 2);
         public int TotalBufferChunks => TotalChunks - TotalRenderableChunks;
 
         //player refrences
@@ -62,24 +64,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             RenderDistance = renderDistance;
             SimulationDistance = simDistance;
             Generate();
-        }
-
-        //debugs information on the stats of chunks
-        public void Debug()
-        {
-            Console.WriteLine("\n---World Debug---");
-            Console.WriteLine("total tracked regions: " + TotalRegions);
-            Console.WriteLine("total tracked chunks: " + TotalChunks);
-            Console.WriteLine("total renderable chunks: " + TotalRenderableChunks);
-            Console.WriteLine("total sim chunks: " + TotalSimChunks);
-            Console.WriteLine("total buffer chunks: " + TotalBufferChunks);
-
-            Console.WriteLine("\ngen queued chunks: " + terrainGenerationQueue.Count);
-            Console.WriteLine("structure queued chunks: " + structurePlacementQueue.Count);
-            Console.WriteLine("lighting queued chunks: " + lightPropagationQueue.Count);
-            Console.WriteLine("remesh queued chunks: " + remeshGenerationQueue.Count);
-            Console.WriteLine("mesh queued chunks: " + meshGenerationQueue.Count);
-            Console.WriteLine("upload queued chunks: " + gpuUploadQueue.Count);
+            renderd = renderDistance;
         }
 
         //spiral chunk generation starting from player
@@ -124,13 +109,11 @@ namespace OurCraft.World.WorldData.ChunkManaging
                 //full deletion
                 if (ChunkDataHelper.ChunkOutOfWorldDistance(pair.Key, this))
                 {
-                    if (pair.Value.Deleted()) continue;
                     ChunkLifeManager.DeleteChunk(pair.Key, this);
                 }
                 //mesh deletion
                 else if (ChunkDataHelper.ChunkOutOfRenderDistance(pair.Key, this))
                 {
-                    if (pair.Value.Deleted()) continue;
                     ChunkLifeManager.DeleteChunkMesh(pair.Key, this);
                 }
             }
@@ -167,14 +150,16 @@ namespace OurCraft.World.WorldData.ChunkManaging
         {        
             ChunkCoord currentPlayerChunk = GetPlayerChunk();
             //moved between chunks
-            if (currentPlayerChunk.X != lastPlayerChunk.X || currentPlayerChunk.Z != lastPlayerChunk.Z)
+            if (currentPlayerChunk.X != lastPlayerChunk.X || currentPlayerChunk.Z != lastPlayerChunk.Z || renderd != RenderDistance)
             {
-                using (Profiler.Scope("World Update"))
+                using (Profiler.Scope("World Load"))
                 {
+                    RenderDistance = renderd;
                     UnloadFarChunks();
-                    Generate();
-                }              
-                lastPlayerChunk = currentPlayerChunk;               
+                    Generate();                
+                }    
+                if (currentPlayerChunk.X != lastPlayerChunk.X || currentPlayerChunk.Z != lastPlayerChunk.Z)
+                    lastPlayerChunk = currentPlayerChunk;               
             }
 
             //manage chunks

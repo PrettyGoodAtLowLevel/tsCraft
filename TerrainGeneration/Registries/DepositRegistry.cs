@@ -18,6 +18,7 @@ namespace OurCraft.TerrainGeneration.Registries
             }
         }
 
+        //returns a deposit by name, or an empty deposit if not found
         public static Deposit GetDeposit(string name)
         {
             if (depositMap.TryGetValue(name, out var deposit)) return deposit;
@@ -26,11 +27,13 @@ namespace OurCraft.TerrainGeneration.Registries
             return new Deposit(); //empty deposit
         }
 
+        //adds a new deposit to the registry, if it doesn't already exist
         public static void AddDeposit(Deposit deposit, string name)
         {
             depositMap.TryAdd(name, deposit);
         }
 
+        //returns all deposits in the registry
         public static IEnumerable<Deposit> GetAllDeposits()
         {
             return depositMap.Values;

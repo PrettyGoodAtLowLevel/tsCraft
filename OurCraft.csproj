@@ -17,10 +17,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Utility\FastNoiseLite.cs" />
+    <Compile Remove="Utils\FastNoiseLite.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Bytesized.OpenTK.DearImGui" Version="1.3.0" />
     <PackageReference Include="OpenTK" Version="4.9.4" />
     <PackageReference Include="OpenTK.Audio.OpenAL" Version="4.9.4" />
     <PackageReference Include="StbImageSharp" Version="2.30.16" />

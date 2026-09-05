@@ -7,7 +7,7 @@ var nativeSettings = new NativeWindowSettings()
 {
     //default size
     ClientSize = new OpenTK.Mathematics.Vector2i(1920, 1080),
-    Title = "OurCraft 0.5.9",
+    Title = "OurCraft 0.9.5",
 
     //newest version, supports bindless textures
     API = ContextAPI.OpenGL,

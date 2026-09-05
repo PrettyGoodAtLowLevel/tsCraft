@@ -23,11 +23,7 @@ namespace OurCraft.Entities.Internal
                 }
 
             //create component internally and assign it its entity refrence
-            T component = new()
-            {
-                GameObject = this,
-                Transform = Transform
-            };
+            T component = new() { GameObject = this, Transform = Transform };
 
             //tell the base system that uses these types of components to update
             Components.Add(component);
@@ -66,18 +62,7 @@ namespace OurCraft.Entities.Internal
             {
                 Components[i].Unregister();
             }
-
             Components.Clear();
-        }
-
-        //debug
-        public override string ToString()
-        {
-            string str = "";
-
-            str += $"Components: {Components.Count}, ";
-            str += $"Transform: {Transform.ToString()}";
-            return str;
         }
     }
 }

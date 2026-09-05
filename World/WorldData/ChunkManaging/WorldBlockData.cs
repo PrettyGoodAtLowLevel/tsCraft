@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldGeneration;
 
 namespace OurCraft.World.WorldData.ChunkManaging
@@ -16,7 +16,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             int chunkZ = (int)Math.Floor(pos.Z / WorldConstants.CHUNK_WIDTH);
             Chunk? chunk = world.GetChunk(new ChunkCoord(chunkX, chunkZ));
 
-            if (chunk == null) return Block.AIR;
+            if (chunk == null || !chunk.TerrainSet()) return Block.AIR;
 
             //get local coords
             int lx = ModPow2((int)Math.Floor(pos.X), WorldConstants.CHUNK_WIDTH);
@@ -52,7 +52,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             int chunkZ = (int)Math.Floor(pos.Z / WorldConstants.CHUNK_WIDTH);
             Chunk? chunk = world.GetChunk(new ChunkCoord(chunkX, chunkZ));
 
-            if (chunk == null) return 0;
+            if (chunk == null || chunk.GetState() != ChunkState.Render_Ready) return 0;
 
             //get local coords
             int lx = ModPow2((int)Math.Floor(pos.X), WorldConstants.CHUNK_WIDTH);
@@ -70,7 +70,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             int chunkZ = (int)Math.Floor(globalPos.Z / WorldConstants.CHUNK_WIDTH);
             Chunk? chunk = world.GetChunk(new ChunkCoord(chunkX, chunkZ));
 
-            if (chunk == null || chunk.GetState() != ChunkState.Render_Ready) return 15;
+            if (chunk == null || chunk.GetState() != ChunkState.Render_Ready || chunk.Deleted() || !chunk.HasAllBlocks()) return 15;
 
             //get local coords
             int lx = ModPow2((int)Math.Floor(globalPos.X), WorldConstants.CHUNK_WIDTH);
@@ -151,6 +151,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
 
             //if mesh only rebuild or full rebuild update mesh
             ChunkLifeManager.MarkPosDirty((Vector3i)pos, chunk, world);
+
             world.modificationQueue.Enqueue(chunk.ChunkPos);
             world.modificationQueue.Enqueue(new ChunkCoord(chunkX + 1, chunkZ));
             world.modificationQueue.Enqueue(new ChunkCoord(chunkX - 1, chunkZ));

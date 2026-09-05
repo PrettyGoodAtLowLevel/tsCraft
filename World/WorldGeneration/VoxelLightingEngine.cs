@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using System.Collections.Concurrent;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.VoxelLighting;
 using OurCraft.Blocks.BlockData;
@@ -94,7 +94,6 @@ namespace OurCraft.World.WorldGeneration
 
             //seed the removal with the old value that was at this pos
             skyRemoveQueue.Enqueue(new RemoveSkyNode(globalPos.X, globalPos.Y, globalPos.Z, oldSky));
-
             SkyLightingEngine.PropagateSkyLightRemoval(world, skyRemoveQueue, reSkyQueue);
             SkyLightingEngine.PropagateSkyLights(world, reSkyQueue, dirty: true);
         }

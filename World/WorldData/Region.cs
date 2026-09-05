@@ -18,6 +18,7 @@ namespace OurCraft.World.WorldData
         { get => WorldPosition + new Vector3i(REGION_SIZE_IN_BLOCKS, Chunk.CHUNK_HEIGHT, REGION_SIZE_IN_BLOCKS); }
         public int ChunkCount => regionChunks.Count;
 
+        //default constructor for a region, sets the region position
         public Region(RegionCoord coord)
         {
             RegionPosition = coord;

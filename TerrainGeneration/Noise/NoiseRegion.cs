@@ -1,4 +1,5 @@
 ﻿using OurCraft.TerrainGeneration.Data;
+using OurCraft.TerrainGeneration.Registries;
 
 namespace OurCraft.TerrainGeneration.Noise
 {
@@ -15,11 +16,12 @@ namespace OurCraft.TerrainGeneration.Noise
         public readonly int maxDepth;
 
         //what region of the world you are in
-        public readonly Biome biome;
+        public readonly Biome biome = BiomeRegistry.EmptyBiome;
 
         //how close are caves to surface, higher = more openings on surface
         public readonly float caveAmp;
 
+        //default constructor for noise region
         public NoiseRegion(float heightOffset, float amplification, Biome biome, int maxDepth, float caveAmp) : this()
         {
             this.heightOffset = heightOffset;

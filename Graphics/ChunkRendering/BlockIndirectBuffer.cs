@@ -1,6 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
-using OurCraft.Graphics.GLObjects;
+using OurCraft.Graphics.GpuObjects;
 using System.Runtime.InteropServices;
 
 namespace OurCraft.Graphics.ChunkRendering

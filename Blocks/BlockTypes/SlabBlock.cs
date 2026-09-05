@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockStates;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Blocks.BlockData;

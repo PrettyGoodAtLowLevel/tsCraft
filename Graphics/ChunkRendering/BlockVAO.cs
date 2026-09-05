@@ -8,8 +8,10 @@ namespace OurCraft.Graphics.ChunkRendering
         private int ID = 0;
         public BlockVAO() { ID = 0; }
 
+        //creates a new vao and stores its id
         public void Create() => ID = GL.GenVertexArray();
 
+        //deletes the vao from gpu memory
         public void Delete()
         {
             if (ID != 0)
@@ -19,28 +21,26 @@ namespace OurCraft.Graphics.ChunkRendering
             }
         }
 
-        public static void LinkAttrib(GlobalChunkMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, nint offset)
+        //links a float attribute to the vao
+        public static void LinkAttrib(ChunkMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, nint offset)
         {
-            vbo.Bind();
-            //use the IntPtr overload so offset is interpreted as a byte offset, not a pointer value accidentally.
+            vbo.Bind();           
             GL.VertexAttribPointer(layout, numComponents, type, normalize, stride, offset);
             GL.EnableVertexAttribArray(layout);
         }
 
-        //integer attribute, int, byte, short
-        public static void LinkAttribInt(GlobalChunkMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, nint offset)
+        //links an integer attribute to the vao
+        public static void LinkAttribInt(ChunkMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, nint offset)
         {
             vbo.Bind();
             GL.VertexAttribIPointer(layout, numComponents, type, stride, offset);
             GL.EnableVertexAttribArray(layout);
         }
 
+        //binds the vao to the current context
         public void Bind() => GL.BindVertexArray(ID);
-        public void Unbind() => GL.BindVertexArray(0);
 
-        public override string ToString()
-        {
-            return $"ID: {ID}";
-        }
+        //unbinds the currently linked vao
+        public void Unbind() => GL.BindVertexArray(0);
     }
 }

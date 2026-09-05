@@ -22,11 +22,6 @@ namespace OurCraft.World.WorldData
             return !(one == other);
         }
 
-        public override readonly string ToString()
-        {
-            return $"X: {X}, Z: {Z}";
-        }
-
         //hashing
         public readonly override bool Equals(object? obj)
         {

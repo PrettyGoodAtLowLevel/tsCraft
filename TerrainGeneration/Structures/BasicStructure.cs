@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.TerrainGeneration.StructureInfo;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.TerrainGen;
 using OurCraft.TerrainGeneration.Data;
@@ -33,7 +33,7 @@ namespace OurCraft.TerrainGeneration.Structures
             filePath = $"{FileConstants.WORLD_GEN_DATA_PATH}/Structures/" + filePath;
 
             StructureRotationType rot = (StructureRotationType)rng.Next(4);
-            int yPosition = (int)OverworldGenerator.GetTrueTerrainHeight(structureStart.StartPos.X, structureStart.StartPos.Z, out _);
+            int yPosition = OverworldGenerator.GetTrueTerrainHeight(structureStart.StartPos.X, structureStart.StartPos.Z, out _);
             TerrainPreparer.BuildNaturalSupport(chunk, structureStart.StartPos, yPosition, 10, 10, rot);
             StructurePlacer.PlacePieceInChunk(structureStart.StartPos, yPosition, filePath, chunk, rot);
         }

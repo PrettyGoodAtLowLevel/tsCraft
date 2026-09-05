@@ -1,0 +1,91 @@
+﻿namespace OurCraft.Utils
+{
+    //allows to safely run functions on seperate threads with a list of threads and a queue of tasks
+    public class ThreadPoolSystem : IDisposable
+    {
+        //threading data
+        private readonly List<Thread> workers;
+        private readonly Queue<Action> taskQueue;
+
+        //thread safety
+        private readonly object queueLock = new();
+        private volatile bool stopFlag = false;
+
+        //create a list of set threads and start their worker loop
+        public ThreadPoolSystem(int threadCount, string name)
+        {
+            workers = new List<Thread>(threadCount);
+            taskQueue = new Queue<Action>();
+
+            for (int i = 0; i < threadCount; i++)
+            {
+                //create thread and run the worker loop
+                var worker = new Thread(WorkerLoop)
+                {
+                    IsBackground = true,
+                    Name = $"ThreadPoolWorker_{name}_{i}"
+                };
+                workers.Add(worker);
+                worker.Start();
+            }
+        }
+
+        //join all threads back to the main thread
+        public void Stop()
+        {
+            stopFlag = true;
+            lock (queueLock)
+            {
+                //wake up all threads to exit
+                Monitor.PulseAll(queueLock);
+            }
+
+            foreach (var thread in workers)
+            {
+                if (thread.IsAlive) thread.Join();
+            }
+        }
+
+        //stop
+        public void Dispose()
+        {
+            Stop();
+        }
+
+        //methods
+        //worker loop for each thread
+        private void WorkerLoop()
+        {
+            while (!stopFlag)
+            {
+                Action task = null!;
+
+                lock (queueLock)
+                {
+                    while (!stopFlag && taskQueue.Count == 0)
+                    {
+                        Monitor.Wait(queueLock);
+                    }
+
+                    if (stopFlag && taskQueue.Count == 0) return;
+                    task = taskQueue.Dequeue();
+                }
+
+                task();
+            }
+        }
+
+        //adds a task to the task queue safely
+        public void Submit(Action task)
+        {
+            if (stopFlag) return;
+
+            lock (queueLock)
+            {
+                taskQueue.Enqueue(task);
+                //wake up a thread for new task
+                Monitor.Pulse(queueLock); 
+            }
+        }
+    }
+}

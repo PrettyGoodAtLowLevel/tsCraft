@@ -2,6 +2,7 @@
 
 namespace OurCraft.Graphics.ParticleRendering
 {
+    //represents a single particle spawn, which spawns in particles with the given properties 
     public struct ParticleSpawn
     {
         public Vector3 Position;

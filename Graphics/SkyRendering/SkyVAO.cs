@@ -2,13 +2,16 @@
 
 namespace OurCraft.Graphics.SkyRendering
 {
+    //vertex array object class, used to store vertex buffer objects and their attributes
     public class SkyVAO
     {
         private int ID = 0;
         public SkyVAO() { ID = 0; }
 
+        //creates a new vertex array object on the gpu and stores the id in the vao class
         public void Create() => ID = GL.GenVertexArray();
 
+        //deletes the vao from openGL context
         public void Delete()
         {
             if (ID != 0)
@@ -22,7 +25,6 @@ namespace OurCraft.Graphics.SkyRendering
         public void LinkAttrib(SkyVBO vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, IntPtr offset)
         {
             vbo.Bind();
-            //use the IntPtr overload so offset is interpreted as a byte offset, not a pointer value accidentally.
             GL.VertexAttribPointer(layout, numComponents, type, normalize, stride, offset);
             GL.EnableVertexAttribArray(layout);
             vbo.Unbind();
@@ -37,12 +39,10 @@ namespace OurCraft.Graphics.SkyRendering
             vbo.Unbind();
         }
 
+        //binds the vao to current openGL context
         public void Bind() => GL.BindVertexArray(ID);
-        public void Unbind() => GL.BindVertexArray(0);
 
-        public override string ToString()
-        {
-            return $"ID: {ID}";
-        }
+        //unbinds the vao from current openGL context
+        public void Unbind() => GL.BindVertexArray(0);
     }
 }

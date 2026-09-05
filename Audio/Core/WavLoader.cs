@@ -12,7 +12,7 @@ namespace OurCraft.Audio.Core
         public int BytesPerSample;
     }
 
-    //loads a wav file
+    //loads a wav file, found code online so its not my own, but I did modify it to fit my needs
     public static class WavLoader
     {
         public static WavData Load(string path)
@@ -57,7 +57,7 @@ namespace OurCraft.Audio.Core
                             if (audioFormat != 1)
                               throw new Exception($"Unsupported WAV format: {audioFormat}. " + "Only PCM WAV files are supported.");
 
-                            //skip any additional fmt data.
+                            //skip any additional fmt data
                             reader.BaseStream.Position = chunkDataStart + chunkSize;
                             break;
                         }
@@ -71,7 +71,7 @@ namespace OurCraft.Audio.Core
 
                     default:
                         {
-                            //ignore metadata/unknown chunks.
+                            //ignore metadata/unknown chunks
                             reader.BaseStream.Position = chunkDataStart + chunkSize;
                             break;
                         }
@@ -82,10 +82,8 @@ namespace OurCraft.Audio.Core
             }
 
             if (audioData == null) throw new Exception("WAV file contains no data chunk.");
-            if (channels != 1 && channels != 2)
-                throw new Exception($"Unsupported channel count: {channels}. " + "Only mono and stereo WAV files are supported.");
-            if (bitsPerSample != 8 && bitsPerSample != 16)
-                throw new Exception($"Unsupported bit depth: {bitsPerSample}. " + "Only 8-bit and 16-bit WAV files are supported.");
+            if (channels != 1 && channels != 2) throw new Exception($"Unsupported channel count: {channels}. " + "Only mono and stereo WAV files are supported.");
+            if (bitsPerSample != 8 && bitsPerSample != 16) throw new Exception($"Unsupported bit depth: {bitsPerSample}. " + "Only 8-bit and 16-bit WAV files are supported.");
             if (sampleRate <= 0) throw new Exception($"Invalid sample rate: {sampleRate}.");
 
             ALFormat format;

@@ -16,7 +16,7 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
         {
             if (!StructurePlacer.TryGetIntersection(worldStartPos, chunk, width, depth, rotation, out IntersectionData intersection)) return;
 
-            //iterate only the overlapping footprint in world space.
+            //iterate only the overlapping footprint in world space
             for (int worldX = intersection.StoredMinX; worldX < intersection.StoredMaxX; worldX++)
             {
                 int localX = worldX - intersection.ChunkMinX;
@@ -25,7 +25,7 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
                 {
                     int localZ = worldZ - intersection.ChunkMinZ;
 
-                    //build downward from the structure floor.
+                    //build downward from the structure floor
                     for (int y = yPos - 1; y >= 0; y--)
                     {
                         Vector3i localPos = new(localX, y, localZ);
@@ -84,7 +84,6 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
                 {
                     int localZ = worldZ - intersection.ChunkMinZ;
                     int y = OverworldGenerator.GetTrueTerrainHeight(worldX, worldZ, out _) - 1;
-
                     chunk.SetBlockUnsafe(new Vector3i(localX, y, localZ), pathBlock);
                 }
             }

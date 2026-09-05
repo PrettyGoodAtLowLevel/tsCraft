@@ -6,12 +6,15 @@ using OurCraft.Blocks.BlockInfo;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Entities.Internal;
 using OurCraft.Graphics;
-using OurCraft.Graphics.EntityRendering;
+using OurCraft.Graphics.EntityRendering.ModelLoading;
 using OurCraft.Graphics.Settings;
+using OurCraft.Graphics.UiRendering;
 using OurCraft.TerrainGeneration;
 using OurCraft.TerrainGeneration.Registries;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
+using ImGuiNET;
+using OpenTK.DearImGui;
 
 namespace OurCraft
 {
@@ -22,12 +25,16 @@ namespace OurCraft
         readonly ThreadPoolSystem chunkWorkerThread;
         readonly ChunkManager world;        
         readonly Renderer renderer;
+        readonly ImGuiController debugUI;
+        public static bool Debug { get; set; }
 
         //creates audio provider, block data, entity data, then chunk manager + renderer
         public Game(NativeWindowSettings settings): base(GameWindowSettings.Default, settings)
         {
             AudioProvider.Initialize();
+            debugUI = new ImGuiController(wnd:this);
 
+            UiTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/UI/", debug: false);
             EntityTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/Mc Skins/", debug: false);
             BlockTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/BlockTextures/", debug:false);       
             BlockRegistry.InitBlocks();
@@ -48,8 +55,6 @@ namespace OurCraft
             renderer = new Renderer(ref world, RenderingConstants.SCREEN_WIDTH, RenderingConstants.SCREEN_HEIGHT);
 
             ShaderLoader.LoadShaders();
-            RendererSkySettingsConfig.SetFogStart(world.RenderDistance * 16 - 30);
-            RendererSkySettingsConfig.SetFogEnd(world.RenderDistance * 16 - 10);
         }
 
         //first load, create resources here
@@ -62,8 +67,16 @@ namespace OurCraft
         //rendering one frame, called after update, render things here
         protected override void OnRenderFrame(FrameEventArgs args)
         {
-            base.OnRenderFrame(args);  
-            using (Profiler.Scope("Rendering")) renderer.RenderSceneFrame();                     
+            base.OnRenderFrame(args);          
+            using (Profiler.Scope("Rendering")) renderer.RenderSceneFrame();
+
+            ImGuiIOPtr io = ImGui.GetIO();
+            io.ConfigFlags |= ImGuiConfigFlags.ViewportsEnable;
+            io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;
+            if (Debug) debugUI.Render();
+
+            SkySettingsConfig.SetFogStart(world.RenderDistance * 16 - 30);
+            SkySettingsConfig.SetFogEnd(world.RenderDistance * 16 - 10);
             SwapBuffers();
         }
 
@@ -73,14 +86,19 @@ namespace OurCraft
             base.OnUpdateFrame(args);
 
             using (Profiler.Scope("Fixed Update")) EntityManager.FixedUpdate(world);
-            using (Profiler.Scope("Update")) EntityManager.Update(world, KeyboardState, MouseState);     
+            using (Profiler.Scope("Update")) EntityManager.Update(world, KeyboardState, MouseState);
 
             world.Update();
             Time.Increment(args);
             AudioProvider.Update();
+            debugUI.Update((float)Time.DeltaTime);
+            DebugUI.Render(world);
 
-            if (KeyboardState.IsKeyPressed(Keys.D0)) renderer.DebugChunkRender();
-            if (KeyboardState.IsKeyPressed(Keys.Escape)) Close();
+            if (KeyboardState.IsKeyPressed(Keys.Escape))
+            {
+                if (CursorState == CursorState.Normal) CursorState = CursorState.Grabbed;             
+                else CursorState = CursorState.Normal;
+            }             
         }
 
         //when closing the screen or done playing, manage resources here
@@ -91,13 +109,14 @@ namespace OurCraft
             AudioProvider.Dispose();
             chunkWorkerThread.Dispose();
             lightThread.Dispose();
+            debugUI.DestroyDeviceObjects();
         }
 
         //any logic when rezising the screen
         protected override void OnResize(ResizeEventArgs e)
         {
             base.OnResize(e);
-            renderer.ResizeScene(Size.X, Size.Y);
+            renderer.ResizeScene(e.Width, e.Height);
         }
     }
 }

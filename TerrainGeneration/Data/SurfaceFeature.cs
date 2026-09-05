@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
 
@@ -13,17 +13,17 @@ namespace OurCraft.TerrainGeneration.Data
 
         public Vector3i localMin = Vector3i.Zero;
         public Vector3i localMax = Vector3i.Zero;
+
         public bool canPlaceUnderWater = false;
         public bool canPlaceOnLand = true;
         public bool notCrossChunk = false; //only if surface feature is 1 by 1 on xz
 
         public SurfaceFeature() { }
 
-        public virtual bool CanPlaceFeature(Vector3i startPos, Chunk target)
-        {
-            return true;
-        }
+        //each surface feature will have its own implementation of how to check if it can be placed in the world
+        public virtual bool CanPlaceFeature(Vector3i startPos, Chunk target) { return true;  }
 
+        //each surface feature will have its own implementation of how to place itself in the world
         public virtual void PlaceFeature(Vector3i startPos, Chunk target, ChunkManager world){ }
 
         //sets blocks only in a target chunk

@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.TerrainGeneration.StructureInfo;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.TerrainGen;
 using OurCraft.TerrainGeneration.Data;

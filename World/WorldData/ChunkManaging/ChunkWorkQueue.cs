@@ -21,7 +21,6 @@ namespace OurCraft.World.WorldData.ChunkManaging
         public bool TryDequeue(out ChunkCoord coord)
         {
             if (!queue.TryDequeue(out coord)) return false;
-
             queued.TryRemove(coord, out _);
             return true;
         }

@@ -1,5 +1,4 @@
-﻿using OpenTK.Mathematics;
-using OurCraft.Blocks.BlockData;
+﻿using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
 
 namespace OurCraft.Blocks.BlockTypes

@@ -1,7 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
-using OurCraft.Graphics.ChunkRendering;
-using OurCraft.Graphics.GLObjects;
+using OurCraft.Graphics.GpuObjects;
 using System.Runtime.InteropServices;
 
 namespace OurCraft.Graphics.EntityRendering
@@ -15,7 +14,8 @@ namespace OurCraft.Graphics.EntityRendering
 
         //command data
         private DrawElementsIndirectCommand[] commands = [];
-        public int CommandCount { get { return commands.Length; } }
+        public int CommandCount 
+        { get { return commands.Length; } }
 
         //creates gl data
         public EntityIndirectBuffer()

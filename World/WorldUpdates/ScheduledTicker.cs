@@ -44,10 +44,10 @@ namespace OurCraft.World.WorldUpdates
                 if (executeTick > currentTick) break;
                 tickQueue.Dequeue();
 
-                //this is an obsolete queue entry. A newer tick for the same block replaced it
+                //this is an obsolete queue entry, like a newer tick for the same block replaced it
                 if (!scheduledPositions.TryGetValue(tick.Position, out long scheduledTick) || scheduledTick != tick.ExecuteTick) continue;
                 
-                //the tick is now being consumed.
+                //the tick is now being consumed
                 scheduledPositions.Remove(tick.Position);
                 ProcessTick(world, tick);
             }
@@ -60,7 +60,7 @@ namespace OurCraft.World.WorldUpdates
         private void ProcessTick(ChunkManager world, ScheduledBlockTick tick)
         {
             ChunkCoord chunkCoord = ChunkManager.WorldToChunk(tick.Position);
-            //chunk isn't loaded
+            //chunk isnt loaded
             if (!ChunkDataHelper.ChunkRandomTickable(chunkCoord, world))
             {
                 DeferTick(chunkCoord, tick);
@@ -69,7 +69,7 @@ namespace OurCraft.World.WorldUpdates
 
             BlockState state = WorldBlockData.GetBlockState(tick.Position, world);
 
-            //block changed since the tick was scheduled.
+            //block changed since the tick was scheduled
             if (state != tick.Block) return;
             state.ScheduledTick(tick.Position, world);
         }

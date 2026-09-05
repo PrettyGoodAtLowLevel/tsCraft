@@ -73,6 +73,7 @@ namespace OurCraft.TerrainGeneration.Data
         public List<Deposit> deposits = [];
     }
 
+    //the sky configuration for a biome, contains a list of colors for the sky at different heights
     public class BiomeSkyConfig
     {
         public Vector3 skyLightColor = Vector3.Zero;
@@ -234,11 +235,13 @@ namespace OurCraft.TerrainGeneration.Data
             return (int)((TemperatureIndex)Enum.Parse(typeof(TemperatureIndex), temp.ToUpper()));
         }
 
+        //parsing biome data enums
         static int HumidityIndexFromName(string humid)
         {
             return (int)((HumidityIndex)Enum.Parse(typeof(HumidityIndex), humid.ToUpper()));
         }
 
+        //parsing biome data enums
         static int VegetationIndexFromName(string humid)
         {
             return (int)((VegetationIndex)Enum.Parse(typeof(VegetationIndex), humid.ToUpper()));

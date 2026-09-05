@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockTypes;
 using OurCraft.Blocks.BlockStates;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.TerrainGeneration.Data;
 using OurCraft.World.WorldData;
@@ -14,10 +14,10 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
     public class FallenLog : SurfaceFeature
     {
         public BlockState logBlock;
-
         const int MAX_LENGTH = 6;
         const int HEIGHT = 1;
 
+        //ctr, sets the bounding box of the log and the log block type
         public FallenLog(BlockState logBlock)
         {
             this.logBlock = logBlock;

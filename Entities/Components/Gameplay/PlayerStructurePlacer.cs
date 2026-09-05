@@ -3,7 +3,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.TerrainGeneration.StructureInfo;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Gameplay
@@ -109,7 +109,7 @@ namespace OurCraft.Entities.Components.Gameplay
             wireFrameBounds = EntityManager.AddEntity("WireFrameBounds");
             wireFrameBounds.Transform.localPosition = min;
 
-            DebugRenderBox renderBox = wireFrameBounds.AddComponent<DebugRenderBox>();
+            DebugWireBox renderBox = wireFrameBounds.AddComponent<DebugWireBox>();
 
             renderBox.min = Vector3.Zero;
             renderBox.max = (Vector3)(max - min + Vector3i.One);

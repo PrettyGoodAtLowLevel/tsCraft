@@ -8,8 +8,10 @@ namespace OurCraft.Graphics.EntityRendering
         private int ID = 0;
         public EntityVAO() { ID = 0; }
 
+        //creates vao on gpu memory
         public void Create() => ID = GL.GenVertexArray();
 
+        //deletes vao from gpu memory
         public void Delete()
         {
             if (ID != 0)
@@ -19,28 +21,26 @@ namespace OurCraft.Graphics.EntityRendering
             }
         }
 
-        public static void LinkAttrib(GlobalEntityMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, IntPtr offset)
+        //link float attribute to vao
+        public static void LinkAttrib(EntityMeshBuffer vbo, int layout, int numComponents, VertexAttribPointerType type, bool normalize, int stride, IntPtr offset)
         {
             vbo.Bind();
-            //use the IntPtr overload so offset is interpreted as a byte offset, not a pointer value accidentally.
             GL.VertexAttribPointer(layout, numComponents, type, normalize, stride, offset);
             GL.EnableVertexAttribArray(layout);
         }
 
-        //integer attribute, int, byte, short
-        public static void LinkAttribInt(GlobalEntityMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, IntPtr offset)
+        //link int/short/byte/uint/(etc) attribute to vao
+        public static void LinkAttribInt(EntityMeshBuffer vbo, int layout, int numComponents, VertexAttribIntegerType type, int stride, IntPtr offset)
         {
             vbo.Bind();
             GL.VertexAttribIPointer(layout, numComponents, type, stride, offset);
             GL.EnableVertexAttribArray(layout);
         }
 
+        //sets as active vao in openGL context
         public void Bind() => GL.BindVertexArray(ID);
-        public static void Unbind() => GL.BindVertexArray(0);
 
-        public override string ToString()
-        {
-            return $"ID: {ID}";
-        }
+        //unbinds vao from openGL context
+        public static void Unbind() => GL.BindVertexArray(0);
     }
 }

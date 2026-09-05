@@ -1,5 +1,5 @@
 ﻿using OurCraft.TerrainGeneration;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.Blocks.BlockInfo;
 using OurCraft.World.WorldData;
@@ -17,6 +17,7 @@ namespace OurCraft.World.WorldGeneration.TerrainGen
         const int MAX_CAVE_HEIGHT = WorldGenConstants.DEFAULT_MAX_CAVE_HEIGHT;
         const float CAVE_THRESHOLD = 2.0f;
 
+        //optimization constants for cave generation, build a small grid and interpolate to carve caves faster
         public const int INTERP_STEP = ChunkGenerator.INTERP_STEP_CAVE;
         public const int INTERP_GRID = SUBCHUNK_SIZE / INTERP_STEP + 1;
 

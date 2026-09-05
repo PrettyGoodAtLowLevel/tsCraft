@@ -1,5 +1,5 @@
 ﻿using OpenTK.Windowing.Common;
-using OurCraft.Utility;
+using OurCraft.Utils;
 
 namespace OurCraft.Entities.Internal
 {

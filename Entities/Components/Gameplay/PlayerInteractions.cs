@@ -5,8 +5,7 @@ using OurCraft.Entities.Components.Rendering;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Physics.System;
-using OurCraft.TerrainGeneration.Noise;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
 using OurCraft.Blocks.BlockInfo;
@@ -19,7 +18,6 @@ namespace OurCraft.Entities.Components.Gameplay
     {
         int currentBlockID = 0;
         readonly float reach = 4.0f;
-        bool slowTime = false;
         public Vector3 camOffset = Vector3.UnitY * RenderingConstants.CAM_HEIGHT_OFFSET;
         public BlockState waterBlock;
         public Transform? orientation;
@@ -188,21 +186,11 @@ namespace OurCraft.Entities.Components.Gameplay
         void DebugInteractions(ChunkManager world, KeyboardState ks, Transform orientation)
         {
             DebugChunkState(world, ks);
-
-            if (ks.IsKeyPressed(Keys.D5)) DebugProfiling();
-
-            if (ks.IsKeyPressed(Keys.R))
-            {
-                Console.Clear();
-                NoiseRouter.DebugPrint((int)Transform.WorldPosition.X, (int)Transform.WorldPosition.Z);
-            }
-
-            if (ks.IsKeyPressed(Keys.T)) Console.WriteLine(EntityManager.EntityCount);
+            if (ks.IsKeyPressed(Keys.F3)) DebugProfiling();
 
             //debug, will remove this later
             SpawnTestEntity(ks, orientation);
             DebugRigidBody(ks);
-            ManageTime(ks);
         }
 
         static void SpawnTestEntity(KeyboardState ks, Transform orientation)
@@ -212,7 +200,8 @@ namespace OurCraft.Entities.Components.Gameplay
                 int rand = RandomNumberGenerator.GetInt32(1000);
 
                 Entity entCenter = EntityManager.AddEntity("phys " + rand);
-                entCenter.Transform.localPosition = orientation.WorldPosition;       
+                entCenter.Transform.localPosition = orientation.WorldPosition;    
+                entCenter.Transform.localRotation *= orientation.localRotation;
                 /*
                 EntityRender model = entCenter.AddComponent<EntityRender>();
 
@@ -243,10 +232,25 @@ namespace OurCraft.Entities.Components.Gameplay
                 rb.boundsMax = boundsMax;
                 rb.AddImpulse(orientation.Forward * 25);
 
-                DebugRenderBox aabbbox = entCenter.AddComponent<DebugRenderBox>();
-                aabbbox.min = (Vector3)boundsMin;
-                aabbbox.max = (Vector3)boundsMax;
-                aabbbox.SetUpRenderBox(orientation.Forward);
+                if (rand % 2 == 1)
+                {
+                    DebugBox aabbbox = entCenter.AddComponent<DebugBox>();
+                    aabbbox.min = (Vector3)boundsMin;
+                    aabbbox.max = (Vector3)boundsMax;
+                    aabbbox.SetUpRenderBox(orientation.Forward);
+                }
+                else
+                {
+                    DebugWireBox aabbbox = entCenter.AddComponent<DebugWireBox>();
+                    aabbbox.min = (Vector3)boundsMin;
+                    aabbbox.max = (Vector3)boundsMax;
+                    aabbbox.SetUpRenderBox(orientation.Forward);
+                }
+
+                DebugLine line = entCenter.AddComponent<DebugLine>();
+                line.to = Vector3.Zero;
+                line.from = -(Vector3.UnitZ * 1.5f);
+                line.SetUpLine(orientation.Forward);  
             }
         }
 
@@ -270,16 +274,6 @@ namespace OurCraft.Entities.Components.Gameplay
             }
         }
 
-        void ManageTime(KeyboardState ks)
-        {
-            if (ks.IsKeyPressed(Keys.X))
-            {
-                slowTime = !slowTime;
-                if (slowTime) Time.TimeScale = 0.25;
-                else Time.TimeScale = 1.0;
-            }
-        }
-
         static void DebugChunkState(ChunkManager world, KeyboardState ks)
         {
             if (ks.IsKeyPressed(Keys.G))
@@ -288,39 +282,25 @@ namespace OurCraft.Entities.Components.Gameplay
                 ChunkCoord coord = world.GetPlayerChunk();
                 Chunk? chunk = world.GetChunk(coord);
 
-                if (chunk != null) Console.WriteLine("Current Player Chunk State: " + chunk.GetState()
-                + " Chunk Currently Generating? : " + chunk.terrainGenerating + " Chunk Block Entity Count: " + chunk.BlockEntities.Count +
+                if (chunk == null) return;
+                Console.WriteLine("Current Player Chunk State: " + chunk.GetState()
+                + " Chunk Currently Generating? : " + chunk.Working() + " Chunk Block Entity Count: " + chunk.BlockEntities.Count +
                 "\nChunk Build Count: " + chunk.buildCount + " Chunk sent to remesh? " + chunk.hasBeenSentToRemesh +
                 " Chunk Built With Neighbors? " + chunk.builtWithAllNeighbors);
-                //ChunkEnqueuer.RemeshEnqueue(coord, world);
-                world.Debug();
+
+                int vcount = 0;
+                foreach(var subchunk in chunk.SubChunks)
+                {
+                    vcount += subchunk.SolidGeoGPU.vertexCount;
+                }
+                Console.WriteLine("Chunk Vertex Count: " + vcount);
             }
         }
 
         //log a message on how much on average each "expensive" task takes
         static void DebugProfiling()
         {
-            Console.Clear();
-            Console.WriteLine("--------Chunk Generation--------");
-            Console.WriteLine("Average Terrain Gen Time: " + (int)Profiler.GetProfileEntry("Terrain Gen").AverageMs + " ms");
-            Console.WriteLine("Average Structure Gen Time: " + (int)Profiler.GetProfileEntry("Structure Gen").AverageMs + " ms");
-            Console.WriteLine("Average Lighting Time: " + (int)Profiler.GetProfileEntry("Lighting").AverageMs + " ms");
-            Console.WriteLine("Average Mesh Gen Time: " + (int)Profiler.GetProfileEntry("Mesh Gen").AverageMs + " ms");
-            Console.WriteLine("Average GL Upload Time: " + (float)Profiler.GetProfileEntry("GL Upload").AverageMs + " ms");
-
-            Console.WriteLine();
-            Console.WriteLine("--------Game Logic--------");
-            Console.WriteLine("Average World Update Time: " + (float)Profiler.GetProfileEntry("World Update").AverageMs + " ms");
-            Console.WriteLine("Average Physics Update Time: " + (float)Profiler.GetProfileEntry("Fixed Update").AverageMs + " ms");
-            Console.WriteLine("Average Entity Update Time: " + (float)Profiler.GetProfileEntry("Update").AverageMs + " ms");
-
-            Console.WriteLine();
-            Console.WriteLine("--------Rendering--------");
-            Console.WriteLine("Current FPS: " + (int)(1 / Time.UnscaledDeltaTime));
-            Console.WriteLine("Average Render Time: " + (float)Profiler.GetProfileEntry("Rendering").AverageMs + " ms");
-            Console.WriteLine("Average Opaque Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Opaque").AverageMs + " ms");
-            Console.WriteLine("Average Trasnparent Chunk Render Time: " + (float)Profiler.GetProfileEntry("Chunk Rendering Transparent").AverageMs + " ms");
-            Console.WriteLine("Average Entity Render Time: " + (float)Profiler.GetProfileEntry("Entity Rendering").AverageMs + " ms");
+            Game.Debug = !Game.Debug;
         }
     }
 }

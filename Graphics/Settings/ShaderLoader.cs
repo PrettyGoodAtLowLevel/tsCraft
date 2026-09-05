@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Utility;
-using OurCraft.Graphics.GLObjects;
+using OurCraft.Utils;
+using OurCraft.Graphics.GpuObjects;
 
 namespace OurCraft.Graphics.Settings
 {   
@@ -28,11 +28,12 @@ namespace OurCraft.Graphics.Settings
             Renderer.blockShader.Create("BlockRendering/block.vert", "BlockRendering/block.frag");
             Renderer.transparentBlockShader.Create("BlockRendering/block.vert", "BlockRendering/blockOIT.frag");
 
-            Renderer.debugAABBShader.Create("DebugDrawing/DebugAABB.vert", "DebugDrawing/DebugAABB.frag");
+            Renderer.debugShader.Create("DebugDrawing/DebugAABB.vert", "DebugDrawing/DebugAABB.frag");
             Renderer.entityShader.Create("EntityDrawing/Entity.vert", "EntityDrawing/Entity.frag");
 
             Renderer.oitResolveShader.Create("Post Processing/fullscreen.vert", "Post Processing/oit_resolve.frag");
             Renderer.postShader.Create("Post Processing/fullscreen.vert", "Post Processing/postFX.frag");
+            Renderer.uiShader.Create("UIRendering/Ui.vert", "UIRendering/Ui.frag");
 
             Renderer.skyShader.Create("Sky/sky.vert", "Sky/sky.frag");
         }

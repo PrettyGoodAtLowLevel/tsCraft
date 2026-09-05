@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.TerrainGeneration.StructureInfo;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.TerrainGen;
 using OurCraft.TerrainGeneration.Data;
@@ -18,6 +18,7 @@ namespace OurCraft.TerrainGeneration.Structures
             return center.caveAmp < 2.5f && center.heightOffset > 110;
         }
 
+        //places random walk dungeon with rooms and hallways
         public override void PlaceStructureInChunk(StructureStart structureStart, Chunk chunk)
         {
             Random rng = new Random(structureStart.Seed << 17);

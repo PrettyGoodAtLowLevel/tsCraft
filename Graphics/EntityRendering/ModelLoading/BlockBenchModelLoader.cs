@@ -1,6 +1,5 @@
 ﻿using OpenTK.Mathematics;
 using System.Text.Json;
-using OurCraft.Graphics.GLObjects;
 using OurCraft.Physics.PhysicsData;
 
 namespace OurCraft.Graphics.EntityRendering.ModelLoading
@@ -163,6 +162,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
                     mesh.min = -size / 2f;
                     mesh.max = size / 2f;
 
+                    //create mesh with per face uvs
                     if (cube.uv is JsonElement elem && elem.ValueKind == JsonValueKind.Object)
                     {
                         Vector2[,] faceUVs = BlockBenchTextureHelper.BuildPerFaceUVs(elem, texW, texH);

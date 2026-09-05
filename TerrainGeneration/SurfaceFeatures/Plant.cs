@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.TerrainGeneration.Data;
 using OurCraft.World.WorldData.ChunkManaging;
@@ -14,11 +14,13 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         public readonly BlockState plantBlock = Block.AIR;
         public readonly BlockState altPlaceOn = Block.AIR;
 
+        //ctr, defines place on blocks, and the plant block to place
         public Plant(BlockState placeOn, BlockState plantBlock, BlockState altPlaceOn)
         {
             this.placeOn = placeOn;
             this.plantBlock = plantBlock;           
             this.altPlaceOn = altPlaceOn;
+
             notCrossChunk = true; //since its only one block on xz, cant cross chunks
         }
 

@@ -1,6 +1,5 @@
-﻿using OpenTK.Windowing.GraphicsLibraryFramework;
-using OurCraft.Physics;
-using OurCraft.Entities.Internal;
+﻿using OurCraft.Entities.Internal;
+using OurCraft.Physics.PhysicsData;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Entities.Components.Gameplay
@@ -9,6 +8,7 @@ namespace OurCraft.Entities.Components.Gameplay
     public class ConstantMovement : Component
     {
         public int speed = 1;
+        public PhysicsObj? rb;
 
         internal override void Register()
         {
@@ -20,10 +20,9 @@ namespace OurCraft.Entities.Components.Gameplay
             BaseSystem<ConstantMovement>.Unregister(this);
         }
 
-        //move entity in forward vector
-        public override void OnUpdate(ChunkManager world,  KeyboardState kb, MouseState ms)
+        public override void OnFixedUpdate(ChunkManager world)
         {
-            Transform.localPosition += speed * Transform.Forward * (float)Time.DeltaTime;
+            rb?.AddForce(Transform.Forward * speed);
         }
     }
 }

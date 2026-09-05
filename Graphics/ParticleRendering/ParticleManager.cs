@@ -4,7 +4,7 @@ using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Graphics.ParticleRendering
 {
-    //manages all particles
+    //manages all particles and simulates them on the cpu side
     public sealed class ParticleManager
     {
         private readonly Particle[] particles;

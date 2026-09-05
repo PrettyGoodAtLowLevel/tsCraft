@@ -17,6 +17,7 @@ namespace OurCraft.Graphics.EntityRendering
             this.textureID = textureID;
         }
 
+        //gets the size of the struct in bytes, useful for buffer allocation
         public static int GetSize()
         {
             return Marshal.SizeOf<EntityVertex>();

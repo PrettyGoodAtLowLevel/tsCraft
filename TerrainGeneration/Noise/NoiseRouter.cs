@@ -192,56 +192,7 @@ namespace OurCraft.TerrainGeneration.Noise
             }
         }
 
-        //shows all of the noisemap values at a certain point
-        public static void DebugPrint(int x, int z)
-        {
-            //find terrain shaper noise values
-            float reg = GetRegionalNoise(x, z);
-            float ero = GetErosionNoise(x, z);
-            float riv = GetRiverNoise(x, z);
-            float w = GetWeirdnessNoise(x, z);
-            float fracture = GetFractureNoise(x, z);
-            float ca = GetCaveSizeNoise(x, z);
-
-            //find biome noise values
-            float temp = GetTemperatureNoise(x, z);
-            float humid = GetHumidityNoise(x, z);
-            float veg = GetVegetationNoise(x, z);
-
-            float amp =
-            SplineRouter.weirdnessSpline.Evaluate(w) +
-            SplineRouter.fractureSpline.Evaluate(fracture) +
-            SplineRouter.erosionAmplificationSpline.Evaluate(ero);
-            float caveAmp = SplineRouter.caveSizeSpline.Evaluate(ca);
-
-            //convert into a less messy float format
-            string formattedReg = DebugRegionalNoise(reg);
-            string formattedEro = DebugErosionNoise(ero);
-            string formattedRiv = DebugRiverNoise(riv);
-            string formattedAmp = DebugAmplification(amp);
-            string formattedCA = DebugCaveSize(caveAmp);
-
-            //find the current biome based on noisemap values
-            float ft = SplineRouter.temperatureSpline.Evaluate(temp);
-            float fh = SplineRouter.humiditySpline.Evaluate(humid);
-            float fv = SplineRouter.vegetationSpline.Evaluate(veg);          
-            Biome biome = OverworldGenerator.GetBiome((int)ft, (int)fh, (int)fv);        
-
-            //print
-            Console.WriteLine("========Terrain Builder========");
-            Console.WriteLine("Regional: " + formattedReg);
-            Console.WriteLine("Erosion: " + formattedEro);
-            Console.WriteLine("River: " + formattedRiv);
-            Console.WriteLine("Terrain amplification: " + formattedAmp);
-            Console.WriteLine("Cave Amplification: " + formattedCA + '\n');
-
-            Console.WriteLine("========Biome Builder========");
-            Console.WriteLine("Temperature: " + (TemperatureIndex)ft);
-            Console.WriteLine("Humidity: " + (HumidityIndex)fh);
-            Console.WriteLine("Vegetation: " + (VegetationIndex)fv);
-            Console.WriteLine("Biome: " + biome.Name);            
-        }
-
+        //debugging methods to help visualize the noise values
         public static string DebugRegionalNoise(float r)
         {
             if (r <= -0.4f)       return "Off Mainland";
@@ -250,6 +201,7 @@ namespace OurCraft.TerrainGeneration.Noise
             else                  return "Far Mainland";
         }
 
+        //debugging methods to help visualize the noise values
         public static string DebugErosionNoise(float e)
         {
             if (e <= -0.35f)     return "Highland";
@@ -257,12 +209,14 @@ namespace OurCraft.TerrainGeneration.Noise
             return "Lowland";
         }
 
+        //debugging methods to help visualize the noise values
         public static string DebugRiverNoise(float r)
         {
             if (r <= 0.2f && r >= 0) return "River";
             return "None";
         }
 
+        //debugging methods to help visualize the noise values
         public static string DebugAmplification(float a)
         {
             if (a <= 10.5f)   return "Flat";
@@ -272,6 +226,7 @@ namespace OurCraft.TerrainGeneration.Noise
             else              return "Fractured";
         }
 
+        //debugging methods to help visualize the noise values
         public static string DebugCaveSize(float a)
         {
             if (a <= 1.25f) return "No Caves";            

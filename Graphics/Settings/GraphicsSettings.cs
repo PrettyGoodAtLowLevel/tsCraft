@@ -7,10 +7,7 @@ namespace OurCraft.Graphics.Settings
     {
         //master toggles
         public bool UseExposure = true;     
-        public bool UseBloom = true;
-
-        public bool RenderShadows = true;
-        public bool RenderClouds = true;
+        public bool DrawWireFrame = false;
 
         //quality preset
         public GraphicsQuality Quality = GraphicsQuality.High;
@@ -25,7 +22,8 @@ namespace OurCraft.Graphics.Settings
     //auto adjusts some graphics settings 
     public enum GraphicsQuality
     {
-        Performance, Medium, High, Ultra,
+        Performance, Medium,
+        High, Ultra,
     }
 
     //fog and sky color

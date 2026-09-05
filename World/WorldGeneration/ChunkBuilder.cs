@@ -1,5 +1,5 @@
 ﻿using OurCraft.Graphics;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldGeneration.MeshBuilding;
 
@@ -11,8 +11,7 @@ namespace OurCraft.World.WorldGeneration
         const int HEIGHT_IN_SUBCHUNKS = WorldConstants.CHUNK_HEIGHT_IN_SUBCHUNKS;
 
         //creates the cpu side mesh of each subchunk in a chunk
-        public static void CreateChunkMesh(Chunk chunk, Chunk? leftC, Chunk? rightC, Chunk? frontC, Chunk? backC,
-        Chunk? c1, Chunk? c2, Chunk? c3, Chunk? c4)
+        public static void CreateChunkMesh(Chunk chunk, Chunk? leftC, Chunk? rightC, Chunk? frontC, Chunk? backC, Chunk? c1, Chunk? c2, Chunk? c3, Chunk? c4)
         {
             ChunkSectionNeighbors neighbors = new(chunk)
             {

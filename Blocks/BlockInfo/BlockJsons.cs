@@ -1,8 +1,9 @@
-using OurCraft.Utility;
+using OurCraft.Utils;
 
 //all json representations of different block types in c#
 namespace OurCraft.Blocks.BlockInfo
 {
+    //default block json, this is the base for majority of all blocks
     public class BlockJson
     {
         public string Name { get; set; } = "";

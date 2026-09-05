@@ -22,6 +22,7 @@
     }
 
     //contains global settings for world generation
+    //change these before world generation starts, do not change when a world is currently being played
     public static class WorldGenSettings
     {
         static bool generateStructures = true;

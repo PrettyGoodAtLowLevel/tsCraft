@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockTypes;
 using OurCraft.Blocks.BlockStates;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;
@@ -15,6 +15,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         const int MEGA_SPRUCE_WIDTH = 6;
         const int MAX_SPRUCE_HEIGHT = 28;
 
+        //ctr, sets the blocks to use for the tree
         public MegaSpruceTree(BlockState placeOn, BlockState logBlock, BlockState leavesBlock) : base(placeOn, logBlock, leavesBlock)
         {
             this.localMin = new Vector3i(-MEGA_SPRUCE_WIDTH, 0, -MEGA_SPRUCE_WIDTH);
@@ -37,8 +38,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
                         if (target.GetBlockStateUnsafe(localX, startPos.Y + i, localZ) != Block.AIR) return false;
                     }
                 }
-            }
-                
+            }         
             return true;
         }
 

@@ -4,7 +4,7 @@ using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Blocks.Meshing;
 using OurCraft.Blocks.Meshing.ModelShapes;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using System.Text.Json;
 
 namespace OurCraft.Blocks.BlockInfo

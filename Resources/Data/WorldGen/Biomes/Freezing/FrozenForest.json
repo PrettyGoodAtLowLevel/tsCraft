@@ -1,0 +1,107 @@
+﻿{
+  "UseInWorldGen": true,
+  "Name": "Frozen Forest",
+  "Temperature": "Freezing",
+  "Humidity": "Humid",
+  "Vegetation": "Dense",
+
+  "SkyConfig": {
+    "SkyLightColor": {
+      "R": 0.725,
+      "G": 0.725,
+      "B": 0.8
+    },
+
+    "ZenithColor": {
+      "R": 0.425,
+      "G": 0.425,
+      "B": 0.5
+    },
+
+    "MidSkyColor": {
+      "R": 0.54,
+      "G": 0.54,
+      "B": 0.6
+    },
+
+    "HorizonColor": {
+      "R": 0.65,
+      "G": 0.65,
+      "B": 0.72
+    },
+
+    "HorizonHazeColor": {
+      "R": 0.74,
+      "G": 0.76,
+      "B": 0.82
+    }
+  },
+
+  "Heights": {
+    "Regular": 130,
+    "Ocean": 110,
+    "Shore": 127,
+    "Peak": 210
+  },
+
+  "Blocks": {
+    "Water": "Water",
+    "WaterSurface": "Water",
+    "Surface": "Snow",
+    "SubSurface": "Snow",
+    "PeakSurface": "Ice Block",
+    "PeakSubSurface": "Ice Block",
+    "ShoreSurface": "Gravel Block",
+    "ShoreSubSurface": "Gravel Block",
+    "OceanSurface": "Ice Block",
+    "OceanSubSurface": "Ice Block"
+  },
+
+  "SurfaceFeatures": [
+    {
+      "Name": "Ice Boulder",
+      "Chance": 11000
+    },
+    {
+      "Name": "Stone Boulder",
+      "Chance": 10000
+    },
+    {
+      "Name": "Frozen Mega Spruce Tree",
+      "Chance": 500
+    },
+    {
+      "Name": "Mega Spruce Tree",
+      "Chance": 400
+    },
+    {
+      "Name": "Frozen Oak Tree",
+      "Chance": 260
+    },
+    {
+      "Name": "Spruce Oak Tree",
+      "Chance": 200
+    },
+    {
+      "Name": "Frozen Spruce Tree",
+      "Chance": 150
+    },
+    {
+      "Name": "Spruce Tree",
+      "Chance": 90
+    }
+  ],
+
+  "Deposits": [
+    "Dirt Ore",
+    "Gravel Ore",
+
+    "Redstone Ore",
+    "Lapiz Ore",
+    "Emerald Ore",
+
+    "Surface Gravel",
+    "Ice Patch",
+    "Surface Ice"
+  ]
+}

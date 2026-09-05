@@ -2,7 +2,7 @@
 using OurCraft.Blocks.BlockTypes;
 using OurCraft.Blocks.BlockStates;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.World.WorldData.ChunkManaging;
 
@@ -14,6 +14,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         const int BUSH_WIDTH = 2;
         const int MAX_BUSH_HEIGHT = 5;
 
+        //ctr, sets the blocks to use for the bush
         public Bush(BlockState placeOn, BlockState logBlock, BlockState leavesBlock) : base(placeOn, logBlock, leavesBlock)
         {
             this.localMin = new Vector3i(-BUSH_WIDTH, 0, -BUSH_WIDTH);

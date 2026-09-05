@@ -11,8 +11,7 @@ namespace OurCraft.World.WorldGeneration.MeshBuilding
     public static class BlockMeshBuilder
     {
         //builds geometry from cached block model uses ao helper methods and uv sampling helpers
-        public static void BuildFromCachedModel(CachedBlockModel model, Vector3 pos, NeighborBlocks nb,
-        SubChunkMesh mesh, ChunkSectionNeighbors nc)
+        public static void BuildFromCachedModel(CachedBlockModel model, Vector3 pos, NeighborBlocks nb, SubChunkMesh mesh, ChunkSectionNeighbors nc)
         {
             //neighbors array indexed by CubeFaces order used across your code
             BlockState[] neighbors = [nb.bottom, nb.top, nb.front, nb.back, nb.right, nb.left];

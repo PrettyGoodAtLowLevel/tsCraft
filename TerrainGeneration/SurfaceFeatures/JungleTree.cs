@@ -1,7 +1,7 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockTypes;
 using OurCraft.Blocks.BlockStates;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.World.WorldData;
 using OurCraft.Blocks.BlockData;
@@ -15,6 +15,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         const int JUNGLE_WIDTH = 5;
         const int MAX_JUNGLE_HEIGHT = 26;
 
+        //ctr, sets the blocks to use for the tree
         public JungleTree(BlockState placeOn, BlockState logBlock, BlockState leavesBlock) : base(placeOn, logBlock, leavesBlock)
         {
             this.localMin = new Vector3i(-JUNGLE_WIDTH, 0, -JUNGLE_WIDTH);
@@ -38,8 +39,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
                         if (target.GetBlockStateUnsafe(localX, startPos.Y + i, localZ) != Block.AIR) return false;
                     }
                 }
-            }
-                
+            }               
             return true;
         }
 

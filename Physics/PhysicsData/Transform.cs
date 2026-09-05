@@ -74,20 +74,5 @@ namespace OurCraft.Physics.PhysicsData
         {
             localRotation = Quaternion.FromEulerAngles(pitch, yaw, roll);
         }
-
-        public override string ToString()
-        {
-            string str = "";
-
-            str += $"LocalPosition: {localPosition}, ";
-            str += $"LocalRotation: {localRotation}, ";
-            str += $"LocalScale: {localScale} \n";
-
-            str += $"WorldPosition: {WorldPosition}, ";
-            str += $"WorldRotation: {WorldRotation}, ";
-            str += $"WorldScale: {WorldScale}";
-
-            return str;
-        }
     }
 }

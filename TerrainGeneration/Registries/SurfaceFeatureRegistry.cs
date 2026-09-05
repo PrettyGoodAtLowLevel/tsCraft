@@ -8,16 +8,14 @@ namespace OurCraft.TerrainGeneration.Registries
     public static class SurfaceFeatureRegistry
     {
         static readonly Dictionary<string, SurfaceFeature> featureMap = [];      
+        public static int Count => featureMap.Count;
 
         //loads all surface features, put surface features you want in game here
         public static void InitSurfaceFeatures(string rootFolder)
         {
             string[] files = Directory.GetFiles(rootFolder, "*.json", SearchOption.AllDirectories);
 
-            foreach (string file in files)
-            {
-                RegisterFeature(file);
-            }
+            foreach (string file in files) RegisterFeature(file);         
         }
 
         //finds correct surface feature and then registers it to surface feature registry

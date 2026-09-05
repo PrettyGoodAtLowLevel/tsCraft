@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Utility;
+using OurCraft.Utils;
 
 namespace OurCraft.Blocks.Meshing
 {

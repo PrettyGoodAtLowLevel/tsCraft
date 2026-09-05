@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.TerrainGeneration.Data;
 using OurCraft.World.WorldData;
@@ -14,6 +14,7 @@ namespace OurCraft.TerrainGeneration.SurfaceFeatures
         public readonly BlockState stoneBlock;
         const int MAX_RADIUS = 5;
 
+        //ctr, sets the bounding box and the block type to place
         public Boulder(BlockState stoneBlock)
         {
             this.stoneBlock = stoneBlock;

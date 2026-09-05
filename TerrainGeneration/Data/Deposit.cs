@@ -33,6 +33,7 @@ namespace OurCraft.TerrainGeneration.Data
 
         public Deposit() { }
 
+        //loads a deposit from a json file and registers it
         public static void RegisterDeposit(string fileName)
         {
             DepositJson depositJson = DepositJson.LoadDepositConfig(fileName);
@@ -41,6 +42,7 @@ namespace OurCraft.TerrainGeneration.Data
             DepositRegistry.AddDeposit(deposit, depositJson.Name);
         }
 
+        //loads a deposit from a json object
         public static Deposit LoadDeposit(DepositJson json)
         {
             Deposit deposit = new()
@@ -129,5 +131,4 @@ namespace OurCraft.TerrainGeneration.Data
             Seed = seed;
         }
     }
-
 }

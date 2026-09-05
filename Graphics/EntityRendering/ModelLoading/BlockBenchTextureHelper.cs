@@ -24,6 +24,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
                 float h = sizeArr[1].GetSingle();
 
                 var rect = MakeFace(x, y, w, h, texW, texH);
+
                 //invert top and bottom textures
                 if (key.Equals("down") || key.Equals("up")) rect = FlipVertical(FlipHorizontal(rect));
                 for (int i = 0; i < 4; i++) faceUVs[faceIndex, i] = rect[i];

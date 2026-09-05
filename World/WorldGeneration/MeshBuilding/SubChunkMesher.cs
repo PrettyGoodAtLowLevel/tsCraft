@@ -2,7 +2,7 @@
 using OurCraft.Blocks.BlockInfo;
 using OurCraft.Blocks.BlockData;
 using OurCraft.Graphics.ChunkRendering;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 
 namespace OurCraft.World.WorldGeneration.MeshBuilding

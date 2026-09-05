@@ -2,7 +2,7 @@
 using OurCraft.TerrainGeneration.Noise;
 using OurCraft.TerrainGeneration.Registries;
 using OurCraft.TerrainGeneration.StructureInfo;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData;
 using OurCraft.TerrainGeneration.Data;
 

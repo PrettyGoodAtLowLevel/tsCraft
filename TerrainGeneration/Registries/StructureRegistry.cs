@@ -27,6 +27,7 @@ namespace OurCraft.TerrainGeneration.Registries
             return new BasicStructure(); //empty structure
         }
 
+        //adds a structure to the registry
         public static void AddStructure(Structure structure, string name)
         {
             structureMap.TryAdd(name, structure);

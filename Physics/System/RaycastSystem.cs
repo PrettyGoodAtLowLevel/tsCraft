@@ -81,7 +81,7 @@ namespace OurCraft.Physics.System
                 { z += stepZ; tMaxZ += deltaZ;  }
             }
 
-            //uses EntityPhysicsResolver's existing broadphase.
+            //uses EntityPhysicsResolver's existing broadphase
             if (EntityPhysicsResolver.Raycast(origin, direction, closestDistance, ignoreEntity, out PhysicsObj entity, out double entityDistance))
             {
                 foundHit = true;
@@ -98,8 +98,7 @@ namespace OurCraft.Physics.System
         }
 
         //checks if a ray intersects with an AABB, and returns the distance to the intersection and the face normal of the hit face
-        public static bool RayAABB(Vector3d origin, Vector3 direction, Vector3d min, Vector3d max,
-        out double distance, out Vector3i faceNormal)
+        public static bool RayAABB(Vector3d origin, Vector3 direction, Vector3d min, Vector3d max, out double distance, out Vector3i faceNormal)
         {
             double tMin = 0.0;
             double tMax = double.MaxValue;

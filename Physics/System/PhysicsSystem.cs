@@ -2,7 +2,7 @@
 using OurCraft.Blocks.BlockData;
 using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
-using OurCraft.Utility;
+using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Physics.System
