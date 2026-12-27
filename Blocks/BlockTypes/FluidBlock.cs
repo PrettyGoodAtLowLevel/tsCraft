@@ -49,7 +49,7 @@ namespace OurCraft.Blocks.BlockTypes
         }
 
         //bucket/manual placement always creates a REAL source
-        public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
+        public override void PlaceBlockState(Vector3i globalPos, Vector3i hitNormal, BlockState thisBlock, ChunkManager world)
         {
             Vector3i position = (Vector3i)globalPos + (Vector3i)hitNormal;
             FluidState source = new FluidState(FluidLevel.Full, falling:false, isFlowing:false);

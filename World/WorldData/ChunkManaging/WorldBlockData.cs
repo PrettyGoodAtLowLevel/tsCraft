@@ -70,7 +70,7 @@ namespace OurCraft.World.WorldData.ChunkManaging
             int chunkZ = (int)Math.Floor(globalPos.Z / WorldConstants.CHUNK_WIDTH);
             Chunk? chunk = world.GetChunk(new ChunkCoord(chunkX, chunkZ));
 
-            if (chunk == null || chunk.GetState() != ChunkState.Render_Ready || chunk.Deleted() || !chunk.HasAllBlocks()) return 15;
+            if (chunk == null || chunk.GetState() != ChunkState.Render_Ready) return 15;
 
             //get local coords
             int lx = ModPow2((int)Math.Floor(globalPos.X), WorldConstants.CHUNK_WIDTH);

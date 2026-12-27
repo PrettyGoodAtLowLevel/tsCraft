@@ -51,6 +51,8 @@ namespace OurCraft.World.WorldData.ChunkManaging
             world.chunkWorkerThread.Submit(() =>
             {
                 using (Profiler.Scope("Structure Gen")) ChunkGenerator.PlaceFeatures(chunk, world);
+                chunk.initalizedLightMap = true;               
+
                 chunk.placingStructures = false;
                 chunk.SetState(ChunkState.Structures_Placed);
                 world.lightPropagationQueue.Enqueue(chunk.ChunkPos);
@@ -63,10 +65,10 @@ namespace OurCraft.World.WorldData.ChunkManaging
             if (!world.lightPropagationQueue.TryDequeue(out ChunkCoord coord)) return;
 
             Chunk? chunk = world.GetChunk(coord);
-            if (chunk == null || chunk.Deleted() || chunk.IsLit()) return;
+            if (chunk == null || chunk.Deleted()) return;
             if (ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world)) return;
 
-            if (chunk.Working() || !chunk.HasAllBlocks())
+            if (chunk.Working() || !chunk.HasAllBlocks() || !chunk.initalizedLightMap)
             {
                 world.lightPropagationQueue.Enqueue(chunk.ChunkPos);
                 return;
@@ -77,9 +79,11 @@ namespace OurCraft.World.WorldData.ChunkManaging
             world.lightingThread.Submit(() =>
             {
                 using (Profiler.Scope("Lighting")) VoxelLightingEngine.LightChunk(chunk, world);
+                chunk.ranLighting = true;
+                
                 chunk.lighting = false;
                 chunk.SetState(ChunkState.Lit);
-                
+
                 ChunkLifeManager.UpdateNeighborChunks(coord, world);             
                 world.meshGenerationQueue.Enqueue(chunk.ChunkPos);
             });

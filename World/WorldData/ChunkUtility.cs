@@ -43,6 +43,11 @@ namespace OurCraft.World.WorldData
                 return hash;
             }
         }
+
+        public override readonly string ToString()
+        {
+            return $"X: {X}, Z: {Z}";
+        }
     }
 
     //represents a region position

@@ -1,5 +1,5 @@
 ﻿using OpenTK.Mathematics;
-using OurCraft.Entities.Internal;
+using OurCraft.Entities;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utils;
 using OurCraft.World.WorldUpdates;
@@ -162,6 +162,10 @@ namespace OurCraft.World.WorldData.ChunkManaging
                     lastPlayerChunk = currentPlayerChunk;               
             }
 
+            //stops the world from having a long deadlock of generating chunks
+            //could change this to be respective of render distance, but this is a good safety net for now
+            if (terrainGenerationQueue.Count > 10_000) DropAllChunks();
+
             //manage chunks
             ChunkProcessor.ProcessTerrainGenQueue(this);
             ChunkProcessor.ProcessStructureQueue(this);
@@ -183,6 +187,28 @@ namespace OurCraft.World.WorldData.ChunkManaging
 
                 chunkRandomTickTimer -= BlockUpdateTime;
             }
+        }
+
+        //deletes all chunks, regions, and queues, and regenerates the world
+        public void DropAllChunks(bool regenerate = true)
+        {
+            foreach (var pair in ChunkMap)
+            {
+                ChunkLifeManager.DeleteChunk(pair.Key, this, ignoreDistCheck:true, removeFromChunkMap:false);
+            }
+
+            ChunkMap.Clear();
+            RegionMap.Clear();
+
+            terrainGenerationQueue.Delete();
+            structurePlacementQueue.Delete();
+            lightPropagationQueue.Delete();
+            meshGenerationQueue.Delete();
+            gpuUploadQueue.Delete();
+            remeshGenerationQueue.Delete();
+            modificationQueue.Delete();
+            
+            if (regenerate) Generate();
         }
 
         //safely fetch a chunk from chunk coordinates
@@ -207,6 +233,15 @@ namespace OurCraft.World.WorldData.ChunkManaging
             if (pZ < 0) chunkZ -= 1;
 
             return new ChunkCoord(chunkX, chunkZ);
+        }
+
+        //checks if achunk is loaded at a certain position
+        public bool IsChunkLoaded(Vector3i position)
+        {
+            ChunkCoord coord = WorldToChunk(position);
+            Chunk? chunk = GetChunk(coord);
+
+            return chunk != null && chunk.Modifiyable();
         }
 
         //gets the chunk from xz

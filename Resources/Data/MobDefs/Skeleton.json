@@ -1,0 +1,21 @@
+{
+  "Name": "Test Skeleton",
+  "Description": "A basic ranged hostile mob.",
+  "Model": "Skeleton",
+  "Texture": "Skeleton",
+  "MaxHealth": 20,
+  "AttackDamage": 4.0,
+  "AttackRange": 16.0,
+  "AttackCooldown": 2.0,
+  "ProjectileSpeed": 12.0,
+  "ProjectileRange": 24.0,
+  "MovementSpeed": 2.2,
+  "Hostility": "Hostile",
+  "BrainType": "Simple",
+  "AttackType": "Ranged",
+  "PathfindingType": "Ground",
+  "SightRange": 20.0,
+  "CanWander": true,
+  "CanRetreat": true,
+  "LootTable": "Skeleton"
+}

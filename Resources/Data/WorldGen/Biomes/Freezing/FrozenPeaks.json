@@ -69,6 +69,10 @@
     {
       "Name": "Frozen Spruce Tree",
       "Chance": 1400
+    },
+    {
+      "Name": "Snowy Spruce Tree",
+      "Chance": 1000
     }
   ],
 

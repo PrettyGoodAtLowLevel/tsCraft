@@ -1,8 +1,8 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
-using OurCraft.Entities.Components;
-using OurCraft.Entities.Components.Rendering;
-using OurCraft.Entities.Internal;
+using OurCraft.Entities;
+using OurCraft.Gameplay.RenderComponents;
+using OurCraft.Gameplay.Visuals;
 using OurCraft.Graphics.ChunkRendering;
 using OurCraft.Graphics.EntityRendering;
 using OurCraft.Graphics.GpuObjects;
@@ -19,7 +19,7 @@ namespace OurCraft.Graphics
     public class Renderer
     {
         //render objects
-        private readonly CameraRender? sceneCamera;                  //camera for view-projection matrix
+        private CameraRender? sceneCamera;                           //camera for view-projection matrix
         private readonly SkyIcoSphere skySphere;                     //skybox
         public readonly ChunkManager world;                          //all chunks to draw
         public readonly FullscreenQuad postProcessingQuad;           //post processing image layered on everything
@@ -32,6 +32,7 @@ namespace OurCraft.Graphics
         public static readonly ChunkRenderer transparentChunkRenderer = new(maxBytes: 800_000_000);
         public static readonly EntityRenderer entityRenderer = new(maxBytes: 50_000_000);
         public static readonly UiRenderer uiRenderer = new(maxBytes:5_000_000);
+        public static readonly UiHolder uiHolder = new();
 
         //objects to render
         private static readonly List<SubChunk> visibleSubChunks = [];
@@ -69,14 +70,21 @@ namespace OurCraft.Graphics
         float currentExposure;  
         public static Vector3 sunDirection = Vector3.Normalize(new Vector3(0.4f, -0.8f, 0.2f));
 
+        //render entities
+        public BaseSystem<DebugWireBox>? WireBoxes;
+        public BaseSystem<DebugBox>? Boxes;
+        public BaseSystem<DebugLine>? Lines;
+        public BaseSystem<DebugSphere>? Spheres;
+        public BaseSystem<DebugWireSphere>? WireSpheres;
+        public BaseSystem<EntityRender>? EntityRender;
+
         //loads all openGL objects, get object refrences
         public Renderer(ref ChunkManager world,  int width, int height)
         {
             //assign values create shaders
             this.world = world;
-            sceneCamera = CameraRenderSystem.Current;
             screenWidth = width;
-            screenHeight = height;
+            screenHeight = height;        
 
             //configure openGL and post processing
             ConfigureOpenGL(width, height);
@@ -105,6 +113,7 @@ namespace OurCraft.Graphics
         //draws a frame in a current world
         public void RenderSceneFrame()
         {
+            sceneCamera = EntityManager.GetSystem<CameraRender>()?.Components[0];
             if (sceneCamera == null) return;
 
             UpdateSwayTime();
@@ -158,7 +167,7 @@ namespace OurCraft.Graphics
 
             DrawSky();
             if (Settings.DrawWireFrame) GL.PolygonMode(TriangleFace.FrontAndBack, PolygonMode.Line);
-            DrawDebugBoxes(sceneCamera);
+            DrawDebugMeshes(sceneCamera);
             using (Profiler.Scope("Entity Rendering")) DrawEntityMeshes(sceneCamera);
             using (Profiler.Scope("Chunk Rendering Opaque")) DrawRawChunksOpaque(sceneCamera, blockShader);
             
@@ -250,30 +259,33 @@ namespace OurCraft.Graphics
         }
 
         //get all render boxes and draw them
-        private static void DrawDebugBoxes(CameraRender sceneCamera)
-        {
-            var wireBoxes = DebugWireBoxRenderSystem.AllRenderBoxes;
-            var boxes = DebugBoxRenderSystem.AllRenderBoxes;
-            var lines = DebugLineRenderSystem.AllLines;
-            var spheres = DebugSphereRenderSystem.AllSpheres;
-            var wireSpheres = DebugWireSphereRenderSystem.AllSpheres;
+        private void DrawDebugMeshes(CameraRender sceneCamera)
+        {           
+            WireBoxes = EntityManager.GetSystem<DebugWireBox>();
+            Boxes = EntityManager.GetSystem<DebugBox>();
+            Lines = EntityManager.GetSystem<DebugLine>();
+            Spheres = EntityManager.GetSystem<DebugSphere>();
+            WireSpheres = EntityManager.GetSystem<DebugWireSphere>();
 
             debugShader.Activate();
-            foreach (var line in lines) line.mesh.Draw(debugShader, line.Transform, sceneCamera.Transform.WorldPosition);
+            if (Lines != null) foreach (var line in Lines.Components) line.mesh.Draw(debugShader, line.Transform, sceneCamera.Transform.WorldPosition);
 
-            foreach (var box in wireBoxes) box.mesh.Draw(debugShader, box.Transform, sceneCamera.Transform.WorldPosition);    
-            foreach(var box in boxes) box.mesh.Draw(debugShader, box.Transform, sceneCamera.Transform.WorldPosition);
+            if (WireBoxes != null) foreach (var box in WireBoxes.Components) box.mesh.Draw(debugShader, box.Transform, sceneCamera.Transform.WorldPosition);
+            if (Boxes != null) foreach (var box in Boxes.Components) box.mesh.Draw(debugShader, box.Transform, sceneCamera.Transform.WorldPosition);
 
-            foreach (var sphere in wireSpheres) sphere.mesh.Draw(debugShader, sphere.Transform, sceneCamera.Transform.WorldPosition);
-            foreach (var sphere in spheres) sphere.mesh.Draw(debugShader, sphere.Transform, sceneCamera.Transform.WorldPosition);
+            if (WireSpheres != null) foreach (var sphere in WireSpheres.Components) sphere.mesh.Draw(debugShader, sphere.Transform, sceneCamera.Transform.WorldPosition);
+            if (Spheres != null) foreach (var sphere in Spheres.Components) sphere.mesh.Draw(debugShader, sphere.Transform, sceneCamera.Transform.WorldPosition);
         }
 
         //get all entity meshes and draw them
-        private static void DrawEntityMeshes(CameraRender sceneCamera)
+        private void DrawEntityMeshes(CameraRender sceneCamera)
         {
-            var models = EntityRenderSystem.AllModels;
+            EntityRender = EntityManager.GetSystem<EntityRender>();
+            if (this.EntityRender == null) return;
+
+            var models = EntityRender.Components;
             var frustum = sceneCamera.GetFrustum();
-            Vector3 camPos = (Vector3)sceneCamera.Transform.WorldPosition;           
+            Vector3d camPos = sceneCamera.Transform.WorldPosition;           
 
             VisibleEntityPartCount = 0;
             VisibleEntities = 0;
@@ -285,8 +297,8 @@ namespace OurCraft.Graphics
                 Vector3d modelMin = mod.Transform.WorldPosition - new Vector3d(mod.relativeSize, mod.relativeSize, mod.relativeSize);
                 Vector3d modelMax = mod.Transform.WorldPosition + new Vector3d(mod.relativeSize, mod.relativeSize, mod.relativeSize);
 
-                Vector3 min = (Vector3)modelMin - camPos;
-                Vector3 max = (Vector3)modelMax - camPos;
+                Vector3 min = (Vector3)(modelMin - camPos);
+                Vector3 max = (Vector3)(modelMax - camPos);
 
                 if (!FrustumCulling.IsBoxInFrustum(frustum, min, max)) continue;
                 visibleEntities.Add(mod);
@@ -353,17 +365,9 @@ namespace OurCraft.Graphics
                 sceneCamera.height = height;
             }
 
-            foreach (var mesh in uiMeshes) { FreeUiMesh(mesh); }
+            uiHolder.FreeResources();
             uiMeshes.Clear();
-            //put crosshair on the screen
-            int crosshairTexture = UiTextureManager.GetTextureIndex("Crosshair");
-            UiMesh crosshair = new();
-
-            float centerX = screenWidth * 0.5f;
-            float centerY = screenHeight * 0.5f;
-
-            crosshair.SetUpMesh(new Vector2(centerX + 12, centerY + 12), new Vector2(centerX - 12, centerY - 12), UiOriginType.Center, crosshairTexture);
-            AddUiMesh(crosshair);
+            uiHolder.SetupUi();
         }
 
         //update camera matrix for shader
@@ -383,13 +387,13 @@ namespace OurCraft.Graphics
         {            
             visibleSubChunks.Clear();
 
-            Vector3 camPos = (Vector3)sceneCamera.Transform.WorldPosition;
+            Vector3d camPos = sceneCamera.Transform.WorldPosition;
             var frustum = sceneCamera.GetFrustum();
 
             foreach(Region region in world.RegionMap.Values)
             {
-                Vector3 rMin = (Vector3)region.RegionMin - camPos;
-                Vector3 rMax = (Vector3)region.RegionMax - camPos;
+                Vector3 rMin = (Vector3)(region.RegionMin - camPos);
+                Vector3 rMax = (Vector3)(region.RegionMax - camPos);
                 if (!FrustumCulling.IsBoxInFrustum(frustum, rMin, rMax)) continue;
 
                 foreach (Chunk chunk in region.regionChunks.Values)
@@ -397,8 +401,8 @@ namespace OurCraft.Graphics
                     if (chunk.GetState() != ChunkState.Render_Ready) continue;
                     if (ChunkDataHelper.ChunkOutOfRenderDistance(chunk.ChunkPos, world)) continue;
 
-                    Vector3 cMin = (Vector3)chunk.ChunkMin - camPos;
-                    Vector3 cMax = (Vector3)chunk.ChunkMax - camPos;
+                    Vector3 cMin = (Vector3)(chunk.ChunkMin - camPos);
+                    Vector3 cMax = (Vector3)(chunk.ChunkMax - camPos);
                     if (!FrustumCulling.IsBoxInFrustum(frustum, cMin, cMax)) continue;
 
                     foreach (SubChunk sub in chunk.SubChunks)
@@ -406,8 +410,8 @@ namespace OurCraft.Graphics
                         if (!sub.HasMesh()) continue;
 
                         //shift chunk bounds into camera-relative space
-                        Vector3 sMin = (Vector3)sub.ChunkMin - camPos;
-                        Vector3 sMax = (Vector3)sub.ChunkMax - camPos;
+                        Vector3 sMin = (Vector3)(sub.ChunkMin - camPos);
+                        Vector3 sMax = (Vector3)(sub.ChunkMax - camPos);
 
                         if (!FrustumCulling.IsBoxInFrustum(frustum, sMin, sMax)) continue;
                         visibleSubChunks.Add(sub);
@@ -483,7 +487,6 @@ namespace OurCraft.Graphics
         public static void FreeUiMesh(UiMesh mesh)
         {
             uiRenderer.Free(ref mesh.handle);
-            //uiMeshes.Remove(mesh);
         }
 
         //adds an entity mesh to global entity buffer

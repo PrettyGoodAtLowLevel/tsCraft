@@ -111,33 +111,28 @@ namespace OurCraft.Physics.System
             }
             else
             {
-                //deterministic fallback if centers are exactly identical.
+                //deterministic fallback if centers are exactly identical
                 direction = new Vector3d(1.0, 0.0, 0.0);
             }
 
-            //how much the bodies overlap.
+            //how much the bodies overlap
             //this makes the push gentle when barely touching
-            //and stronger when significantly intersecting.
+            //and stronger when significantly intersecting
             double penetration = Math.Min(overlapX, overlapZ);
             const double PushStrength = 300.5;
 
-            //clamp so bad overlaps don't generate absurd acceleration.
+            //clamp so bad overlaps don't generate absurd acceleration
             double strength = Math.Min(penetration * PushStrength, 300.0);
 
-            //split the push between the two objects.
-            double aMass = Math.Max(a.mass, 0.001);
-            double bMass = Math.Max(b.mass, 0.001);
-
-            double totalMass = aMass + bMass;
-            double aWeight = bMass / totalMass;
-            double bWeight = aMass / totalMass;
-
+            //split the push between the two objects
+            double aMass = Math.Max(a.mass, 0.01);
+            double bMass = Math.Max(b.mass, 0.01);
             Vector3d push = direction * strength;
 
             //addForce() in your current PhysicsObj is really
-            //"add acceleration", so divide by mass here.
-            a.AddForce(push * (aWeight / aMass));
-            b.AddForce(-push * (bWeight / bMass));
+            //"add acceleration", so divide by mass here
+            a.AddForce(push);
+            b.AddForce(-push);
         }
 
         //tries to get a cell of bodies, returns false if the cell is empty
@@ -160,7 +155,7 @@ namespace OurCraft.Physics.System
         }
 
         //raycast entities, respects broadphase grid, ignores noClip entities, and ignores a specific entity if provided
-        public static bool Raycast(Vector3d origin, Vector3 direction, double maxDistance, PhysicsObj? ignore, out PhysicsObj hitBody, out double hitDistance)
+        public static bool Raycast(Vector3d origin, Vector3d direction, double maxDistance, PhysicsObj? ignore, out PhysicsObj hitBody, out double hitDistance)
         {
             hitBody = null!;
             hitDistance = maxDistance;

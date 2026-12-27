@@ -1,6 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
-using OurCraft.Entities.Components.Rendering;
+using OurCraft.Gameplay.RenderComponents;
 using OurCraft.Graphics.GpuObjects;
 using System.Runtime.InteropServices;
 

@@ -17,7 +17,7 @@ namespace OurCraft.Blocks.BlockTypes
         }
 
         //nothing special just add the block on the face the player is looking at
-        public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
+        public override void PlaceBlockState(Vector3i globalPos, Vector3i hitNormal, BlockState thisBlock, ChunkManager world)
         {
             WorldBlockData.SetBlockState(globalPos + hitNormal, DefaultState, world);
         }

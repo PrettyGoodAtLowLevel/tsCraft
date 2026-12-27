@@ -71,6 +71,10 @@
       "Chance": 500
     },
     {
+      "Name": "Snowy Mega Spruce Tree",
+      "Chance": 450
+    },
+    {
       "Name": "Mega Spruce Tree",
       "Chance": 400
     },
@@ -85,6 +89,10 @@
     {
       "Name": "Frozen Spruce Tree",
       "Chance": 150
+    },
+    {
+      "Name": "Snowy Spruce Tree",
+      "Chance": 100
     },
     {
       "Name": "Spruce Tree",

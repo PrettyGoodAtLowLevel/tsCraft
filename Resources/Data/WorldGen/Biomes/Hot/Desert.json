@@ -63,12 +63,20 @@
       "Chance": 20000
     },
     {
+      "Name": "Dead Bush",
+      "Chance": 15000
+    },
+    {
       "Name": "Oak Bush",
       "Chance": 10000
     },
     {
       "Name": "Cactus",
       "Chance": 1000
+    },
+    {
+      "Name": "Dead Plant",
+      "Chance": 300
     }
   ],
 

@@ -29,18 +29,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="FastNoiseLiteRef">
-      <HintPath>..\FastNoiseLiteRef\bin\Debug\FastNoiseLiteRef.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
-  <ItemGroup>
     <Folder Include="Resources\Assets\Audio\Entity\" />
     <Folder Include="Resources\Assets\Audio\Event\" />
     <Folder Include="Resources\Assets\Audio\Ambient\" />
     <Folder Include="Resources\Assets\Audio\Menu\" />
     <Folder Include="Resources\Assets\Audio\Player\" />
     <Folder Include="Resources\Data\WorldGen\Structures\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="FastNoiseLiteRef">
+      <HintPath>..\FastNoiseLiteRef\bin\Debug\FastNoiseLiteRef.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

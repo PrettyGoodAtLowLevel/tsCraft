@@ -7,7 +7,7 @@ namespace OurCraft.Graphics.EntityRendering.ModelLoading
     //root of all blockbench json files, contains geometry array
     public class GeoRoot
     {
-        private static readonly string geoFilePath = FileConstants.ASSETS_PATH;
+        private static readonly string geoFilePath = FileConstants.ASSETS_PATH + "EntityModels/";
 
         [JsonPropertyName("minecraft:geometry")]
         public GeoGeometry[]? MinecraftGeometry { get; set; }

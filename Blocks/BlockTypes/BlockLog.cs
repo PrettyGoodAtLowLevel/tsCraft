@@ -28,7 +28,7 @@ namespace OurCraft.Blocks.BlockTypes
         }
 
         //just add regular block to chunk, switch axis based on hit normal
-        public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
+        public override void PlaceBlockState(Vector3i globalPos, Vector3i hitNormal, BlockState thisBlock, ChunkManager world)
         {
             Axis axis = Axis.Y;
             if (Math.Abs(hitNormal.Y) > 0.5f) axis = Axis.Y;

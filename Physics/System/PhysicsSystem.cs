@@ -1,6 +1,5 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
-using OurCraft.Entities.Internal;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
@@ -8,19 +7,22 @@ using OurCraft.World.WorldData.ChunkManaging;
 namespace OurCraft.Physics.System
 {
     //system class for physics
-    public class PhysicsSystem : BaseSystem<PhysicsObj>
+    public class PhysicsSystem
     {
+        public static int ActiveBodies { get; private set; } = 0;
         static readonly double FixedTimestep = PhysicsConstants.PHYSICS_TICK;
         static readonly double BounceThreshold = -0.5f;
         static readonly Vector3d Gravity = PhysicsConstants.GRAVITY;
 
         //go through each body and run a physics frame
-        public static void StepPhysics(ChunkManager world)
+        public static void StepPhysics(ChunkManager world, List<PhysicsObj> components)
         {
-            foreach (var body in Components)
+            ActiveBodies = components.Count;
+            foreach (var body in components)
             {
                 //get previous pos for interpolation
                 body.previousPosition = body.position;
+                body.previousVelocity = body.velocity;
 
                 //air drag, and friction               
                 ResolveAirDrag(body);
@@ -31,18 +33,18 @@ namespace OurCraft.Physics.System
                 }               
 
                 //add acceleration and velocity, then reset accel
-                body.velocity += body.acceleration * FixedTimestep;
-                body.acceleration = Vector3d.Zero;
+                body.velocity += body.simAcceleration * FixedTimestep;
+                body.simAcceleration = Vector3d.Zero;
 
                 //clamp vel and do collision detections
                 PhysicsHelpers.ClampVelocity(body);
                 ResolveCollisions(world, body);
 
-                body.acceleration -= Gravity * body.gravityModifer;
+                body.simAcceleration -= Gravity * body.gravityModifer;
             }
 
             //build spatial hash from the newly resolved positions.
-            EntityPhysicsResolver.Broadphase(Components);
+            EntityPhysicsResolver.Broadphase(components);
 
             //add horizontal entity pushing acceleration.
             EntityPhysicsResolver.ResolvePushes();
@@ -51,9 +53,9 @@ namespace OurCraft.Physics.System
         //adds air friction you skibidi
         public static void ResolveAirDrag(PhysicsObj body)
         {
-            body.acceleration.X -= body.velocity.X * body.dragX;
-            body.acceleration.Y -= body.velocity.Y * body.dragY;
-            body.acceleration.Z -= body.velocity.Z * body.dragZ;
+            body.simAcceleration.X -= body.velocity.X * body.dragX;
+            body.simAcceleration.Y -= body.velocity.Y * body.dragY;
+            body.simAcceleration.Z -= body.velocity.Z * body.dragZ;
         }
 
         //adds extra drag when grounded and not in water you skibidi
@@ -63,8 +65,8 @@ namespace OurCraft.Physics.System
 
             double friction = PhysicsHelpers.GetGroundFriction(world, body);
             if (friction <= 0.01) return;
-            body.acceleration.X -= body.velocity.X * friction;
-            body.acceleration.Z -= body.velocity.Z * friction;
+            body.simAcceleration.X -= body.velocity.X * friction;
+            body.simAcceleration.Z -= body.velocity.Z * friction;
         }
 
         //adds extra drag when coasting along walls, and not in water you skibidi
@@ -74,9 +76,9 @@ namespace OurCraft.Physics.System
 
             double friction = PhysicsHelpers.GetWallFriction(world, body);
             if (friction <= 0.01) return;
-            body.acceleration.Y -= body.velocity.Y * friction;
-            body.acceleration.X -= body.velocity.X * friction;
-            body.acceleration.Z -= body.velocity.Z * friction;
+            body.simAcceleration.Y -= body.velocity.Y * friction;
+            body.simAcceleration.X -= body.velocity.X * friction;
+            body.simAcceleration.Z -= body.velocity.Z * friction;
         }
 
         //solves for position on each axis for a rigid body after applying forces
@@ -153,7 +155,7 @@ namespace OurCraft.Physics.System
             for (int y = minY; y <= maxY; y++)
             for (int z = minZ; z <= maxZ; z++)
             {
-                 BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
+                 BlockState block = WorldBlockData.GetBlockState(new Vector3d(x, y, z), world);
                  CollisionShape colShape = block.GetCollisionShape();
 
                  foreach (var aabb in colShape.aabbs)

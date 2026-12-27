@@ -4,7 +4,6 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using OurCraft.Audio.Core;
 using OurCraft.Blocks.BlockInfo;
 using OurCraft.Blocks.Meshing;
-using OurCraft.Entities.Internal;
 using OurCraft.Graphics;
 using OurCraft.Graphics.EntityRendering.ModelLoading;
 using OurCraft.Graphics.Settings;
@@ -15,6 +14,8 @@ using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
 using ImGuiNET;
 using OpenTK.DearImGui;
+using OurCraft.Entities;
+using OurCraft.Gameplay.Mobs;
 
 namespace OurCraft
 {
@@ -38,14 +39,15 @@ namespace OurCraft
             EntityTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/Mc Skins/", debug: false);
             BlockTextureManager.LoadAllTextures(FileConstants.ASSETS_PATH + "/Textures/BlockTextures/", debug:false);       
             BlockRegistry.InitBlocks();
-
+            
             OverworldGenerator.SetGlobalBlocks();
             StructureRegistry.InitStructures(FileConstants.WORLD_GEN_DATA_PATH + "StructureJsons/");
             SurfaceFeatureRegistry.InitSurfaceFeatures(FileConstants.WORLD_GEN_DATA_PATH + "SurfaceFeatures");
             DepositRegistry.InitDeposits(FileConstants.WORLD_GEN_DATA_PATH + "Deposits/");
             BiomeRegistry.Init(FileConstants.WORLD_GEN_DATA_PATH + "Biomes/");
+            MobRegistry.InitMobDefs(FileConstants.DATA_PATH + "MobDefs/");
 
-            EntityManager.InitPlayer();
+            EntityManager.InitPlayer();            
             Time.Reset();
         
             lightThread = new(threadCount: 1, "lighting");
@@ -53,7 +55,7 @@ namespace OurCraft
 
             world = new ChunkManager(renderDistance:12, simDistance:6, chunkWorkerThread, lightThread);          
             renderer = new Renderer(ref world, RenderingConstants.SCREEN_WIDTH, RenderingConstants.SCREEN_HEIGHT);
-
+          
             ShaderLoader.LoadShaders();
         }
 

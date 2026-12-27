@@ -33,6 +33,8 @@ namespace OurCraft.World.WorldData
         public int buildCount = 0;
         public bool hasBeenSentToRemesh = false;
         public bool builtWithAllNeighbors = false;
+        public bool initalizedLightMap = false;
+        public bool ranLighting = false;
 
         //state data
         volatile ChunkState state;

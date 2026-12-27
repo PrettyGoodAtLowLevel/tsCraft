@@ -1,0 +1,18 @@
+{
+  "Name": "Test Zombie",
+  "Description": "A basic hostile melee mob.",
+  "Model": "Zombie",
+  "Texture": "Zombie",
+  "MaxHealth": 30,
+  "AttackDamage": 5.0,
+  "AttackRange": 1.5,
+  "MovementSpeed": 20.0,
+  "Hostility": "Hostile",
+  "Importance": "NonBoss",
+  "BrainType": "Simple",
+  "AttackType": "Melee",
+  "PathfindingType": "Ground",
+  "CanWander": true,
+  "CanRetreat": false,
+  "LootTable": "Zombie"
+}

@@ -80,7 +80,7 @@ namespace OurCraft.Blocks.BlockData
         public virtual void OnRemoved(Vector3i pos, ChunkManager world, BlockState state) { }
 
         //determines each block's way of changing the chunk block state data when placed
-        public virtual void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world) { }
+        public virtual void PlaceBlockState(Vector3i globalPos, Vector3i hitNormal, BlockState thisBlock, ChunkManager world) { }
         //determines which block state will be placed in the world if block was placed by player
         public virtual CollisionShape GetPredictedCollisionShape(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world) 
         { return DefaultState.GetCollisionShape(); }

@@ -88,6 +88,17 @@ namespace OurCraft.TerrainGeneration
             return MIN_HEIGHT;
         }
 
+        //helper to get the real height of the terrain with 3d density noise in mind (not cave noise tho)
+        public static int GetTrueTerrainHeight(int x, int z, NoiseRegion region)
+        {
+            for (int y = (int)region.heightOffset + region.maxDepth; y > MIN_HEIGHT - 1; y--)
+            {
+                float density = GetDensity(x, y, z, region.heightOffset, region.amplification);
+                if (density > 0.0f) return y + 1;
+            }
+            return MIN_HEIGHT;
+        }
+
         //indexes into the biome table with the current temp, humidity, and vegetation
         public static Biome GetBiome(int temp, int humid, int veg)
         {

@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
-using OurCraft.Entities.Internal;
+using OurCraft.Entities;
 using OurCraft.World.WorldData.ChunkManaging;
 
 namespace OurCraft.Physics.PhysicsData
@@ -10,9 +10,10 @@ namespace OurCraft.Physics.PhysicsData
     {
         //force data
         public Vector3d previousPosition;
-        public Vector3d position;     
+        public Vector3d position;
+        public Vector3d previousVelocity;
         public Vector3d velocity;
-        public Vector3d acceleration;
+        public Vector3d simAcceleration;
 
         //local collision shape
         public Vector3d headOffset;
@@ -26,8 +27,9 @@ namespace OurCraft.Physics.PhysicsData
         //physics settings
         public PhysicsMaterial physicsMaterial;
         public float gravityModifer = 2.25f;
-        public float mass = 1.0f;
+        public float mass = 1.0f; //setting this to zero would be a bad idea, so we clamp it to 0.01 in calculations
 
+        //custom drag coefficients on each axis
         public double dragX = 1.5;
         public double dragZ = 1.5;
         public double dragY = 0.1;
@@ -44,16 +46,8 @@ namespace OurCraft.Physics.PhysicsData
         public bool underWater = false;
         public bool touchingClimbable = false;
         public Vector3d HeadPosition { get => position + headOffset; }
-
-        internal override void Register()
-        {
-            BaseSystem<PhysicsObj>.Register(this);
-        }
-
-        internal override void Unregister()
-        {
-            BaseSystem<PhysicsObj>.Unregister(this);
-        }
+        public Vector3d DerivedVelocity { get => (position - previousPosition) / Time.FixedDeltaTime; }
+        public Vector3d DerivedAcceleration { get => (velocity - previousVelocity) / Time.FixedDeltaTime; }
 
         //initialize all physical properties
         public override void OnCreation()
@@ -61,8 +55,9 @@ namespace OurCraft.Physics.PhysicsData
             previousPosition = Transform.WorldPosition;
             position = Transform.WorldPosition;
 
+            previousVelocity = Vector3d.Zero;
             velocity = Vector3d.Zero;          
-            acceleration = Vector3d.Zero;
+            simAcceleration = Vector3d.Zero;
             
             boundsMin = Vector3d.Zero;
             boundsMax = Vector3d.One;
@@ -85,7 +80,7 @@ namespace OurCraft.Physics.PhysicsData
         public override void OnDestroy()
         {
             velocity = Vector3d.Zero;
-            acceleration = Vector3d.Zero;
+            simAcceleration = Vector3d.Zero;
         }
 
         //set transform position to interpolated position
@@ -97,13 +92,13 @@ namespace OurCraft.Physics.PhysicsData
         //instantly changes the velocity to a rigid body, respects mass
         public void AddImpulse(Vector3d force)
         {
-            velocity += force / Math.Max(mass, 0.0001);
+            velocity += force / Math.Max(mass, 0.01);
         }
 
         //adds a force over time to a rigid body, respects mass
         public void AddForce(Vector3d force)
         {
-            acceleration += force / Math.Max(mass, 0.0001);
+            simAcceleration += force / Math.Max(mass, 0.01);
         }
 
         //instantly changes the velocity to a rigid body, disregards mass
@@ -115,18 +110,18 @@ namespace OurCraft.Physics.PhysicsData
         //adds a force over time to a rigid body, disregards mass
         public void AddAcceleration(Vector3d force)
         {
-            acceleration += force;
+            simAcceleration += force;
         }
 
         //adds an explosion force to the rigidbody, strongest at the center, zero at the edge
-        public void AddExplosionForce(Vector3d explosionPosition, double force, double radius, bool respectMass = true)
+        public void AddExplosionForce(Vector3d explosionPosition, double force, double radius, bool respectMass = true, float upwardsBias = 0.25f)
         {
             Vector3d direction = GetCenter() - explosionPosition;
             double distanceSq = direction.LengthSquared;
 
-            if (distanceSq < 1e-12)
-            {
-                //avoid undefined direction if we're exactly at the explosion
+            //avoid undefined direction if we're exactly at the explosion
+            if (distanceSq < 1e-6)
+            {           
                 direction = Vector3d.UnitY;
                 distanceSq = 0.0;
             }
@@ -137,7 +132,7 @@ namespace OurCraft.Physics.PhysicsData
             //strongest at the center, zero at the edge
             double falloff = 1.0 - (distance / radius);
             direction /= Math.Max(distance, 0.0001);
-            direction.Y += 0.25; //slight bias upwards to make explosions feel more natural
+            direction.Y += upwardsBias; //slight bias upwards to make explosions feel more natural
 
             double length = direction.Length;
             if (length > 0.0001) direction /= length;
@@ -184,7 +179,7 @@ namespace OurCraft.Physics.PhysicsData
             SetPosition(newPosition);
 
             velocity = Vector3d.Zero;
-            acceleration = Vector3d.Zero;
+            simAcceleration = Vector3d.Zero;
         }
 
         //sets the velocity of the rigidbody, disregards mass

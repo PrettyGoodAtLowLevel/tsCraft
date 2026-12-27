@@ -98,7 +98,7 @@ namespace OurCraft.Physics.System
                 for (int y = minY; y <= maxY; y++)
                     for (int z = minZ; z <= maxZ; z++)
                     {
-                        BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
+                        BlockState block = WorldBlockData.GetBlockState(new Vector3d(x, y, z), world);
 
                         if (!block.DetectsCollision || !block.IsPhysicsSolid) continue;
                         foreach (var shape in block.GetCollisionShape().aabbs)
@@ -131,7 +131,7 @@ namespace OurCraft.Physics.System
                 for (int y = minY; y <= maxY; y++)
                     for (int z = minZ; z <= maxZ; z++)
                     {
-                        BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
+                        BlockState block = WorldBlockData.GetBlockState(new Vector3d(x, y, z), world);
 
                         if (!block.DetectsCollision || !block.IsPhysicsSolid) continue;
                         foreach (var shape in block.GetCollisionShape().aabbs)

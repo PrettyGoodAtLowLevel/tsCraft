@@ -1,7 +1,8 @@
 ﻿using FastNoiseLiteRef;
-using OurCraft.TerrainGeneration.Registries;
-using System.Security.Cryptography;
 using OurCraft.TerrainGeneration.Data;
+using OurCraft.TerrainGeneration.Registries;
+using System;
+using System.Security.Cryptography;
 
 namespace OurCraft.TerrainGeneration.Noise
 {
@@ -77,7 +78,7 @@ namespace OurCraft.TerrainGeneration.Noise
         //get the regional noise (2d heightmap)
         public static float GetRegionalNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             regionalNoise.DomainWarp(ref wx, ref wz);
             return regionalNoise.GetNoise(wx, wz);
         }
@@ -85,7 +86,7 @@ namespace OurCraft.TerrainGeneration.Noise
         //get erosion level (2d heightmap)
         public static float GetErosionNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             erosionNoise.DomainWarp(ref wx, ref wz);
             return erosionNoise.GetNoise(wx, wz);
         }
@@ -93,7 +94,7 @@ namespace OurCraft.TerrainGeneration.Noise
         //get river cutout (2d heightmap)
         public static float GetRiverNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             riverNoise.DomainWarp(ref wx, ref wz);
             return riverNoise.GetNoise(wx, wz);
         }
@@ -101,7 +102,7 @@ namespace OurCraft.TerrainGeneration.Noise
         //get weirdness value (2d heightmap)
         public static float GetWeirdnessNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             weirdnessNoise.DomainWarp(ref wx, ref wz);
             return weirdnessNoise.GetNoise(wx, wz);
         }
@@ -109,7 +110,7 @@ namespace OurCraft.TerrainGeneration.Noise
         //get fracture value (extra 2d heightmap layered on weirdness)
         public static float GetFractureNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             fractureNoise.DomainWarp(ref wx, ref wz);
             return fractureNoise.GetNoise(wx, wz);
         }
@@ -117,7 +118,7 @@ namespace OurCraft.TerrainGeneration.Noise
         //gets multiplier for cave size
         public static float GetCaveSizeNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             caveSizeNoise.DomainWarp(ref wx, ref wz);
             return caveSizeNoise.GetNoise(wx, wz);
         }
@@ -125,35 +126,35 @@ namespace OurCraft.TerrainGeneration.Noise
         //get detail nose (3d density map)
         public static float GetDetailNoise(int x, int y, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             return detailNoise.GetNoise(wx, y * 1.25f, wz);
         }
 
         //get cave noise
         public static float GetCaveNoise(int x, int y, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             return caveNoise.GetNoise(wx, y * 1.25f, wz);
         }
 
         //get heat of world
         public static float GetTemperatureNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             return temperatureNoise.GetNoise(wx, wz);
         }
 
         //get rainfall amount
         public static float GetHumidityNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             return humidityNoise.GetNoise(wx, wz);
         }
 
         //get forest density
         public static float GetVegetationNoise(int x, int z)
         {
-            float wx = x + offsetX, wz = z + offsetZ;
+            double wx = x + offsetX, wz = z + offsetZ;
             return vegetationNoise.GetNoise(wx, wz);
         }
 

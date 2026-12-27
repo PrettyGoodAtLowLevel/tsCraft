@@ -33,7 +33,7 @@ namespace OurCraft.TerrainGeneration.Registries
         public static Biome GetBiome(int temp, int humid, int veg)
         {
             return biomeMap[temp, humid, veg];
-        } 
+        }
 
         //creates lookup table
         private static void LoadBiomeTable()
@@ -69,7 +69,7 @@ namespace OurCraft.TerrainGeneration.Registries
         //computes the distance between temperature values of the world and a biome
         private static float BiomeDistance(int t, int h, int v, Biome biome)
         {          
-            const float tempWeight = 2.75f;   //temp is the most powerful biome factor
+            const float tempWeight = 3.5f;   //temp is the most powerful biome factor
             const float humidWeight = 0.75f;  //humidity is a strong biome factor
             const float vegWeight = 0.25f;     //vegetation to make small differences, (forest vs plains or snowy forest vs snowy plain)
 

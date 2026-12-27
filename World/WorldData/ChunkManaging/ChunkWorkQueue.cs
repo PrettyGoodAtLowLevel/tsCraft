@@ -25,6 +25,12 @@ namespace OurCraft.World.WorldData.ChunkManaging
             return true;
         }
 
+        public void Delete()
+        {
+            queue.Clear();
+            queued.Clear();
+        }
+
         //checks if a chunk is queued or not
         public bool IsQueued(ChunkCoord coord) => queued.ContainsKey(coord);
 

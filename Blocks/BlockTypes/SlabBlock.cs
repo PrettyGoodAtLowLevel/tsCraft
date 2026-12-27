@@ -29,7 +29,7 @@ namespace OurCraft.Blocks.BlockTypes
         }
 
         //determines how we place a slab in the world based on the block we hit
-        public override void PlaceBlockState(Vector3 globalPos, Vector3 hitNormal, BlockState thisBlock, ChunkManager world)
+        public override void PlaceBlockState(Vector3i globalPos, Vector3i hitNormal, BlockState thisBlock, ChunkManager world)
         {
             SlabType thisBlockState = thisBlock.GetProperty(SLAB_TYPE);
             SlabType stateToPlace = SlabType.Bottom;

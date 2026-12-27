@@ -9,11 +9,11 @@ namespace OurCraft.Physics.System
     public static class RaycastSystem
     {
         //casts a ray into the world and returns the closest hit, either a block or an entity
-        public static bool Raycast(ChunkManager world, Vector3d origin, Vector3 direction, double maxDistance, out RaycastHit hit, PhysicsObj? ignoreEntity = null)
+        public static bool Raycast(ChunkManager world, Vector3d origin, Vector3d direction, double maxDistance, out RaycastHit hit, PhysicsObj? ignoreEntity = null)
         {
             hit = default;
             if (direction.LengthSquared < 1e-12) return false;
-            direction = Vector3.Normalize(direction);
+            direction = Vector3d.Normalize(direction);
 
             double closestDistance = maxDistance;
             bool foundHit = false;
@@ -42,7 +42,7 @@ namespace OurCraft.Physics.System
             double distance = 0.0;
             while (distance <= closestDistance && distance <= maxDistance)
             {
-                BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z),world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3d(x, y, z),world);
 
                 if (!block.Replaceable)
                 {
@@ -98,7 +98,7 @@ namespace OurCraft.Physics.System
         }
 
         //checks if a ray intersects with an AABB, and returns the distance to the intersection and the face normal of the hit face
-        public static bool RayAABB(Vector3d origin, Vector3 direction, Vector3d min, Vector3d max, out double distance, out Vector3i faceNormal)
+        public static bool RayAABB(Vector3d origin, Vector3d direction, Vector3d min, Vector3d max, out double distance, out Vector3i faceNormal)
         {
             double tMin = 0.0;
             double tMax = double.MaxValue;

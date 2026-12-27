@@ -47,9 +47,11 @@ namespace OurCraft.Blocks.BlockInfo
             BlockLoader.RegisterDefaultBlock("Natural/SpruceLeaves.json");
             BlockLoader.RegisterDefaultBlock("Natural/BirchLeaves.json");
             BlockLoader.RegisterDefaultBlock("Natural/JungleLeaves.json");
+            BlockLoader.RegisterDefaultBlock("Natural/SnowyLeaves.json");
             BlockLoader.RegisterDefaultBlock("Natural/AutumnLeaves.json");
             BlockLoader.RegisterDefaultBlock("Natural/CrimsonLeaves.json");
             BlockLoader.RegisterDefaultBlock("Natural/CherryLeaves.json");
+            BlockLoader.RegisterDefaultBlock("Natural/DeadLeaves.json");
 
             BlockLoader.RegisterLogBlock("Logs/OakLog.json");
             BlockLoader.RegisterLogBlock("Logs/SpruceLog.json");

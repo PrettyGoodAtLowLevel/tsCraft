@@ -1,5 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using OurCraft.Blocks.BlockData;
+using OurCraft.Gameplay.Mobs;
 using OurCraft.Physics.PhysicsData;
 using OurCraft.Utils;
 using OurCraft.World.WorldData.ChunkManaging;
@@ -28,19 +29,19 @@ namespace OurCraft.Physics.System
         public static bool BoxCollidesWorld(ChunkManager world, AABB box)
         {
             int minX = (int)Math.Floor(box.min.X);
-            int maxX = (int)Math.Floor(box.max.X);
+            int maxX = (int)Math.Floor(box.max.X - 0.0001);
 
             int minY = (int)Math.Floor(box.min.Y);
-            int maxY = (int)Math.Floor(box.max.Y);
+            int maxY = (int)Math.Floor(box.max.Y - 0.0001);
 
             int minZ = (int)Math.Floor(box.min.Z);
-            int maxZ = (int)Math.Floor(box.max.Z);
+            int maxZ = (int)Math.Floor(box.max.Z - 0.0001);
 
             for (int x = minX; x <= maxX; x++)
             for (int y = minY; y <= maxY; y++)
             for (int z = minZ; z <= maxZ; z++)
             {
-                BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3d(x, y, z), world);
 
                 if (!block.DetectsCollision) continue;
                 if (!block.IsPhysicsSolid) continue;
@@ -55,6 +56,94 @@ namespace OurCraft.Physics.System
 
             //no collisions
             return false; 
+        }
+
+        //checks if a mob can occupy a spot in the world
+        public static bool MobCanStandAt(ChunkManager world, Vector3d worldPos, MobDefinition mobDef, float dropDistance = 0.5f)
+        {
+            AABB box = new()
+            {
+                min = new Vector3d(-mobDef.Width / 2, 0, -mobDef.Width / 2) + worldPos,
+                max = new Vector3d(mobDef.Width / 2, mobDef.Height, mobDef.Width / 2) + worldPos
+            };
+
+            bool res = AABBHasGroundBelow(world, box.Offset(new Vector3d(0.5, 0, 0.5)), dropDistance) && !BoxCollidesWorld(world, box.Offset(new Vector3d(0.5, 0, 0.5)));
+            return res;
+        }
+
+        //gets the solid block the mob is "most" standing on
+        public static Vector3i GetSupportBlock(ChunkManager world, AABB box)
+        {
+            //look slightly below the mob's feet
+            double y = box.min.Y - 0.001;
+
+            //use the four corners of the mob's footprint
+            Vector3d[] points =
+            [
+                new(box.min.X + 0.001, y, box.min.Z + 0.001),
+                new(box.max.X - 0.001, y, box.min.Z + 0.001),
+                new(box.min.X + 0.001, y, box.max.Z - 0.001),
+                new(box.max.X - 0.001, y, box.max.Z - 0.001)
+            ];
+
+            Dictionary<Vector3i, int> supportCounts = new();
+
+            foreach (Vector3d point in points)
+            {
+                Vector3i blockPosition = new((int)Math.Floor(point.X), (int)Math.Floor(point.Y), (int)Math.Floor(point.Z));
+                BlockState block = WorldBlockData.GetBlockState(new Vector3d(blockPosition.X, blockPosition.Y, blockPosition.Z),world);
+
+                if (!block.DetectsCollision || !block.IsPhysicsSolid) continue;
+                if (!supportCounts.TryAdd(blockPosition, 1)) supportCounts[blockPosition]++;
+            }
+
+            //get closest air support if no ground support
+            if (supportCounts.Count == 0) return GetAirSupportBlock(world, box, points);
+
+            //return reverse
+            return supportCounts.OrderByDescending(x => x.Value).First().Key;
+        }
+
+        //gets the air block that the mob is "most" standing on
+        private static Vector3i GetAirSupportBlock(ChunkManager world, AABB box, Vector3d[] points)
+        {
+            //look slightly below the mob's feet
+            double y = box.min.Y - 0.001;
+            Dictionary<Vector3i, int> supportCounts = new();
+
+            foreach (Vector3d point in points)
+            {
+                Vector3i blockPosition = new((int)Math.Floor(point.X), (int)Math.Floor(point.Y), (int)Math.Floor(point.Z));
+                BlockState block = WorldBlockData.GetBlockState(new Vector3d(blockPosition.X, blockPosition.Y, blockPosition.Z), world);
+                if (!supportCounts.TryAdd(blockPosition, 1)) supportCounts[blockPosition]++;
+            }
+
+            if (supportCounts.Count == 0) return Vector3i.Zero; //null check
+            return supportCounts.OrderByDescending(x => x.Value).First().Key;
+        }
+
+        //gets a support block from a mob definition + position
+        public static Vector3i GetSupportBlock(ChunkManager world, Vector3d position, MobDefinition mobDef)
+        {
+            AABB box = new()
+            {
+                min = new Vector3d(-mobDef.Width / 2, 0, -mobDef.Width / 2) + position,
+                max = new Vector3d(mobDef.Width / 2, mobDef.Height, mobDef.Width / 2) + position 
+            };
+
+            return GetSupportBlock(world, box);
+        }
+
+        //gets the support block from a rigidbody component
+        public static Vector3i GetSupportBlock(ChunkManager world, Vector3d position, PhysicsObj rb)
+        {
+            AABB box = new()
+            {
+                min = rb.boundsMin + position,
+                max = rb.boundsMax + position
+            };
+
+            return GetSupportBlock(world, box);
         }
 
         //checks if a point collides with the world at all
@@ -112,7 +201,7 @@ namespace OurCraft.Physics.System
 
             for (int y = yBot; y <= yTop; y++)
             {
-                BlockState block = WorldBlockData.GetBlockState(new Vector3(x, y, z), world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3d(x, y, z), world);
                 if (block.DetectsCollision && block.IsPhysicsSolid) return true;
             }
             return false;
@@ -148,7 +237,7 @@ namespace OurCraft.Physics.System
             for (int z = minZ; z <= maxZ; z++)             
             for (int y = minY; y <= maxY; y++)
             {
-                 Vector3d blockPos = new Vector3(x, y, z);
+                 Vector3d blockPos = new Vector3d(x, y, z);
                  BlockState block = WorldBlockData.GetBlockState(blockPos, world);
 
                  if (!block.IsPhysicsSolid) continue;
@@ -205,7 +294,7 @@ namespace OurCraft.Physics.System
                 {
                     for (int y = minY; y <= maxY; y++)
                     {
-                        Vector3d blockPos = new Vector3(x, y, z);
+                        Vector3d blockPos = new Vector3d(x, y, z);
                         BlockState block = WorldBlockData.GetBlockState(blockPos, world);
                         if (!block.IsPhysicsSolid) continue;
 
@@ -249,7 +338,7 @@ namespace OurCraft.Physics.System
 
             void SampleFace(int bx, int by, int bz, bool checkX, bool posDir)
             {
-                BlockState block = WorldBlockData.GetBlockState(new Vector3(bx, by, bz), world);
+                BlockState block = WorldBlockData.GetBlockState(new Vector3d(bx, by, bz), world);
                 if (!block.DetectsCollision || !block.IsPhysicsSolid) return;
 
                 foreach (var blockBox in block.GetCollisionShape().aabbs)

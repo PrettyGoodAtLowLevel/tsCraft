@@ -44,18 +44,18 @@ namespace OurCraft.World.WorldData.ChunkManaging
         }
 
         //fully deletes a chunk
-        public static void DeleteChunk(ChunkCoord coord, ChunkManager world)
+        public static void DeleteChunk(ChunkCoord coord, ChunkManager world, bool ignoreDistCheck = false, bool removeFromChunkMap = true)
         {
             Chunk? chunk = world.GetChunk(coord);
             if (chunk == null) return;
 
             ChunkState oldState = chunk.GetState();           
-            if (ChunkDataHelper.ChunkOutOfWorldDistance(coord, world))
-            {
+            if (ignoreDistCheck || ChunkDataHelper.ChunkOutOfWorldDistance(coord, world))
+            {               
                 chunk.MarkForDeletion();
                 if (oldState == ChunkState.Render_Ready) chunk.DeleteGpuMesh();               
                 world.RemoveChunkFromRegion(chunk);
-                world.ChunkMap.Remove(coord, out _);             
+                if (removeFromChunkMap) world.ChunkMap.Remove(coord, out _);             
             }
         }
 

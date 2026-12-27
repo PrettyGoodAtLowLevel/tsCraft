@@ -59,8 +59,16 @@
 
   "SurfaceFeatures": [
     {
+      "Name": "Snowy Mega Spruce Tree",
+      "Chance": 5000
+    },
+    {
       "Name": "Crimson Mega Spruce Tree",
       "Chance": 2500
+    },
+    {
+      "Name": "Snowy Spruce Tree",
+      "Chance": 1200
     },
     {
       "Name": "Crimson Oak Tree",

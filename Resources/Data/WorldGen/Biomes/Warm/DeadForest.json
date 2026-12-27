@@ -1,0 +1,114 @@
+﻿{
+  "UseInWorldGen": true,
+  "Name": "Dead Forest",
+  "Temperature": "Warm",
+  "Humidity": "Arid",
+  "Vegetation": "Sparse",
+
+  "SkyConfig": {
+    "SkyLightColor": {
+      "R": 0.83,
+      "G": 0.72,
+      "B": 0.61
+    },
+
+    "ZenithColor": {
+      "R": 0.52,
+      "G": 0.43,
+      "B": 0.40
+    },
+
+    "MidSkyColor": {
+      "R": 0.60,
+      "G": 0.51,
+      "B": 0.46
+    },
+
+    "HorizonColor": {
+      "R": 0.78,
+      "G": 0.68,
+      "B": 0.60
+    },
+
+    "HorizonHazeColor": {
+      "R": 0.84,
+      "G": 0.73,
+      "B": 0.64
+    }
+  },
+
+  "Heights": {
+    "Regular": 130,
+    "Ocean": 110,
+    "Shore": 127,
+    "Peak": 235
+  },
+
+  "Blocks": {
+    "Water": "Water",
+    "WaterSurface": "Water",
+    "Surface": "Grass Block",
+    "SubSurface": "Dirt",
+    "PeakSurface": "Stone",
+    "PeakSubSurface": "Stone",
+    "ShoreSurface": "Sand",
+    "ShoreSubSurface": "Sand",
+    "OceanSurface": "Gravel Block",
+    "OceanSubSurface": "Gravel Block"
+  },
+
+  "SurfaceFeatures": [
+    {
+      "Name": "Stone Boulder",
+      "Chance": 3000
+    },
+    {
+      "Name": "Autumn Oak Tree",
+      "Chance": 2500
+    },
+    {
+      "Name": "Crimson Spruce Tree",
+      "Chance": 2250
+    },
+    {
+      "Name": "Fallen Oak Log",
+      "Chance": 300
+    },
+    {
+      "Name": "Dead Bush",
+      "Chance": 250
+    },
+    {
+      "Name": "Dead Spruce Tree",
+      "Chance": 150
+    },
+    {
+      "Name": "Dead Oak Tree",
+      "Chance": 100
+    },
+    {
+      "Name": "Dead Plant",
+      "Chance": 50
+    },
+    {
+      "Name": "Grass Plant",
+      "Chance": 25
+    }
+  ],
+
+  "Deposits": [
+    "Dirt Ore",
+    "Gravel Ore",
+
+    "Redstone Ore",
+    "Lapiz Ore",
+    "Emerald Ore",
+
+    "Abundant Surface Dirt",
+    "Abundant Surface Gravel",
+    "Abundant Surface Sand",
+    "Surface Dirt",
+    "Surface Gravel",
+    "Surface Sand"
+  ]
+}

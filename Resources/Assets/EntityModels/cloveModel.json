@@ -147,7 +147,6 @@
 					"name": "Right Leg",
 					"parent": "Waist",
 					"pivot": [-1.9, 12, 0],
-					"rotation": [-21.55613, 6.60796, 16.24074],
 					"cubes": [
 						{
 							"origin": [-3.9, 0, -2],
@@ -180,7 +179,6 @@
 					"name": "Left Leg",
 					"parent": "Waist",
 					"pivot": [1.9, 12, 0],
-					"rotation": [9.91615, 1.29876, -7.38733],
 					"cubes": [
 						{
 							"origin": [-0.1, 0, -2],
